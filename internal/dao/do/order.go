@@ -1,0 +1,57 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package do
+
+import (
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+// Order is the golang structure of table dd_order for DAO operations like Where/Data.
+type Order struct {
+	g.Meta               `orm:"table:dd_order, do:true"`
+	Id                   any         // 自增编号
+	OrderId              any         // 订单编号
+	OrderType            any         // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+	RegionId             any         // 区域编号
+	UserId               any         // 用户编号
+	OrdererPhoneNumber   any         // 下单人手机号码
+	OrdererName          any         // 下单人名称
+	PassengerPhoneNumber any         // 乘车人电话号码
+	PassengerName        any         // 乘车人名称
+	OriginAddress        any         // 出发地
+	OriginLongitude      any         // 出发地经度
+	OriginLatitude       any         // 出发地纬度
+	DestinationAddress   any         // 目的地
+	DestinationLongitude any         // 目的地经度
+	DestinationLatitude  any         // 目的地纬度
+	EndAddress           any         // 结束地
+	EndLongitude         any         // 结束地经度
+	EndLatitude          any         // 结束地纬度
+	EstimateId           any         // 预估编号
+	BillingId            any         // 计费编号
+	DriverId             any         // 司机编号
+	DriverPhoneNumber    any         // 司机手机号码
+	DriverName           any         // 司机名称
+	PaymentType          any         // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+	PaymentMethod        any         // 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+	PaymentAmount        any         // 支付金额；单位：元
+	TotalAmount          any         // 总金额；单位：元
+	IsEvaluate           any         // 是否已评价；0=否，1=是
+	IsInvoice            any         // 是否已开票；0=否，1=是
+	Status               any         // 状态；DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等待中，DRIVING=行驶中，WAITING_MIDWAY=中途等待， ARRIVED=已到达，UNPAID‌=未支付，PAID=已支付，CANCELLED=已取消
+	CancelType           any         // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+	CancelReason         any         // 取消原因
+	DispatchedAt         *gtime.Time // 派单时间
+	AcceptedAt           *gtime.Time // 接单时间
+	ReadiedAt            *gtime.Time // 就位时间
+	DrivenAt             *gtime.Time // 行驶时间
+	ArrivedAt            *gtime.Time // 到达时间
+	PaidAt               *gtime.Time // 支付时间
+	CancelledAt          *gtime.Time // 取消时间
+	CreatedAt            *gtime.Time // 创建时间
+	UpdatedAt            *gtime.Time // 更新时间
+	Version              any         // 乐观锁版本号
+}

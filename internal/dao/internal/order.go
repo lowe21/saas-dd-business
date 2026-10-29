@@ -1,0 +1,161 @@
+// ==========================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// ==========================================================================
+
+package internal
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
+)
+
+// OrderDao is the data access object for the table dd_order.
+type OrderDao struct {
+	table    string             // table is the underlying table name of the DAO.
+	group    string             // group is the database configuration group name of the current DAO.
+	columns  OrderColumns       // columns contains all the column names of Table for convenient usage.
+	handlers []gdb.ModelHandler // handlers for customized model modification.
+}
+
+// OrderColumns defines and stores column names for the table dd_order.
+type OrderColumns struct {
+	Id                   string // 自增编号
+	OrderId              string // 订单编号
+	OrderType            string // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+	RegionId             string // 区域编号
+	UserId               string // 用户编号
+	OrdererPhoneNumber   string // 下单人手机号码
+	OrdererName          string // 下单人名称
+	PassengerPhoneNumber string // 乘车人电话号码
+	PassengerName        string // 乘车人名称
+	OriginAddress        string // 出发地
+	OriginLongitude      string // 出发地经度
+	OriginLatitude       string // 出发地纬度
+	DestinationAddress   string // 目的地
+	DestinationLongitude string // 目的地经度
+	DestinationLatitude  string // 目的地纬度
+	EndAddress           string // 结束地
+	EndLongitude         string // 结束地经度
+	EndLatitude          string // 结束地纬度
+	EstimateId           string // 预估编号
+	BillingId            string // 计费编号
+	DriverId             string // 司机编号
+	DriverPhoneNumber    string // 司机手机号码
+	DriverName           string // 司机名称
+	PaymentType          string // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+	PaymentMethod        string // 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+	PaymentAmount        string // 支付金额；单位：元
+	TotalAmount          string // 总金额；单位：元
+	IsEvaluate           string // 是否已评价；0=否，1=是
+	IsInvoice            string // 是否已开票；0=否，1=是
+	Status               string // 状态；DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等待中，DRIVING=行驶中，WAITING_MIDWAY=中途等待， ARRIVED=已到达，UNPAID‌=未支付，PAID=已支付，CANCELLED=已取消
+	CancelType           string // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+	CancelReason         string // 取消原因
+	DispatchedAt         string // 派单时间
+	AcceptedAt           string // 接单时间
+	ReadiedAt            string // 就位时间
+	DrivenAt             string // 行驶时间
+	ArrivedAt            string // 到达时间
+	PaidAt               string // 支付时间
+	CancelledAt          string // 取消时间
+	CreatedAt            string // 创建时间
+	UpdatedAt            string // 更新时间
+	Version              string // 乐观锁版本号
+}
+
+// orderColumns holds the columns for the table dd_order.
+var orderColumns = OrderColumns{
+	Id:                   "id",
+	OrderId:              "order_id",
+	OrderType:            "order_type",
+	RegionId:             "region_id",
+	UserId:               "user_id",
+	OrdererPhoneNumber:   "orderer_phone_number",
+	OrdererName:          "orderer_name",
+	PassengerPhoneNumber: "passenger_phone_number",
+	PassengerName:        "passenger_name",
+	OriginAddress:        "origin_address",
+	OriginLongitude:      "origin_longitude",
+	OriginLatitude:       "origin_latitude",
+	DestinationAddress:   "destination_address",
+	DestinationLongitude: "destination_longitude",
+	DestinationLatitude:  "destination_latitude",
+	EndAddress:           "end_address",
+	EndLongitude:         "end_longitude",
+	EndLatitude:          "end_latitude",
+	EstimateId:           "estimate_id",
+	BillingId:            "billing_id",
+	DriverId:             "driver_id",
+	DriverPhoneNumber:    "driver_phone_number",
+	DriverName:           "driver_name",
+	PaymentType:          "payment_type",
+	PaymentMethod:        "payment_method",
+	PaymentAmount:        "payment_amount",
+	TotalAmount:          "total_amount",
+	IsEvaluate:           "is_evaluate",
+	IsInvoice:            "is_invoice",
+	Status:               "status",
+	CancelType:           "cancel_type",
+	CancelReason:         "cancel_reason",
+	DispatchedAt:         "dispatched_at",
+	AcceptedAt:           "accepted_at",
+	ReadiedAt:            "readied_at",
+	DrivenAt:             "driven_at",
+	ArrivedAt:            "arrived_at",
+	PaidAt:               "paid_at",
+	CancelledAt:          "cancelled_at",
+	CreatedAt:            "created_at",
+	UpdatedAt:            "updated_at",
+	Version:              "version",
+}
+
+// NewOrderDao creates and returns a new DAO object for table data access.
+func NewOrderDao(handlers ...gdb.ModelHandler) *OrderDao {
+	return &OrderDao{
+		group:    "default",
+		table:    "dd_order",
+		columns:  orderColumns,
+		handlers: handlers,
+	}
+}
+
+// DB retrieves and returns the underlying raw database management object of the current DAO.
+func (dao *OrderDao) DB() gdb.DB {
+	return g.DB(dao.group)
+}
+
+// Table returns the table name of the current DAO.
+func (dao *OrderDao) Table() string {
+	return dao.table
+}
+
+// Columns returns all column names of the current DAO.
+func (dao *OrderDao) Columns() OrderColumns {
+	return dao.columns
+}
+
+// Group returns the database configuration group name of the current DAO.
+func (dao *OrderDao) Group() string {
+	return dao.group
+}
+
+// Ctx creates and returns a Model for the current DAO. It automatically sets the context for the current operation.
+func (dao *OrderDao) Ctx(ctx context.Context) *gdb.Model {
+	model := dao.DB().Model(dao.table)
+	for _, handler := range dao.handlers {
+		model = handler(model)
+	}
+	return model.Safe().Ctx(ctx)
+}
+
+// Transaction wraps the transaction logic using function f.
+// It rolls back the transaction and returns the error if function f returns a non-nil error.
+// It commits the transaction and returns nil if function f returns nil.
+//
+// Note: Do not commit or roll back the transaction in function f,
+// as it is automatically handled by this function.
+func (dao *OrderDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+	return dao.Ctx(ctx).Transaction(ctx, f)
+}

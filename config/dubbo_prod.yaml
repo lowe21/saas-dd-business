@@ -1,0 +1,9 @@
+dubbo:
+  config-center:
+    protocol: nacos
+    address: nacos:8848
+    data-id: SAAS_DD_BUSINESS
+    group: DEFAULT_GROUP
+    namespace: dubbo
+    params:
+      nacos.logLevel: error

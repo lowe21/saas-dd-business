@@ -1,0 +1,23 @@
+// =================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// =================================================================================
+
+package do
+
+import (
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+// Billing is the golang structure of table dd_billing for DAO operations like Where/Data.
+type Billing struct {
+	g.Meta      `orm:"table:dd_billing, do:true"`
+	Id          any         // 自增编号
+	BillingId   any         // 计费编号
+	BillingName any         // 计费名称
+	IsDefault   any         // 是否默认；0=否，1=是
+	Status      any         // 状态；0=禁用，1=启用
+	CreatedAt   *gtime.Time // 创建时间
+	UpdatedAt   *gtime.Time // 更新时间
+	Version     any         // 乐观锁版本号
+}

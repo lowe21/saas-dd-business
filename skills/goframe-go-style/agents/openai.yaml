@@ -1,0 +1,4 @@
+interface:
+  display_name: "GoFrame Go Style"
+  short_description: "Strict GoFrame and idiomatic Go code generation"
+  default_prompt: "Use $goframe-go-style to implement this GoFrame feature with generated API, DAO, and service layers."
