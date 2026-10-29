@@ -17,8 +17,10 @@ type (
 		List []*GeoSearchIdleDriverItem // 列表
 	}
 	GeoSearchIdleDriverItem struct {
-		DriverID string  // 司机编号
-		Distance float64 // 距离；单位：公里
+		DriverID  string  // 司机编号
+		Distance  float64 // 距离；单位：公里
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
 	}
 )
 
