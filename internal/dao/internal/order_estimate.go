@@ -21,48 +21,52 @@ type OrderEstimateDao struct {
 
 // OrderEstimateColumns defines and stores column names for the table dd_order_estimate.
 type OrderEstimateColumns struct {
-	Id                   string // 自增编号
-	EstimateId           string // 预估编号
-	RegionId             string // 区域编号
-	UserId               string // 用户编号
-	OriginAddress        string // 出发地
-	OriginLongitude      string // 出发地经度
-	OriginLatitude       string // 出发地纬度
-	DestinationAddress   string // 目的地
-	DestinationLongitude string // 目的地经度
-	DestinationLatitude  string // 目的地纬度
-	BillingId            string // 计费编号
-	BillingRule          string // 计费规则
-	EstimateMileage      string // 预估里程；单位：公里
-	EstimateDuration     string // 预估时长：单位：分钟
-	EstimateDetail       string // 预估明细
-	EstimateAmount       string // 预估金额；单位：元
-	CreatedAt            string // 创建时间
-	UpdatedAt            string // 更新时间
-	Version              string // 乐观锁版本号
+	Id                           string // 自增编号
+	EstimateId                   string // 预估编号
+	RegionId                     string // 区域编号
+	UserId                       string // 用户编号
+	OriginAddress                string // 出发地
+	OriginLongitude              string // 出发地经度
+	OriginLatitude               string // 出发地纬度
+	DestinationAddress           string // 目的地
+	DestinationLongitude         string // 目的地经度
+	DestinationLatitude          string // 目的地纬度
+	BillingId                    string // 计费编号
+	BillingRule                  string // 计费规则
+	EstimateMileage              string // 预估里程；单位：公里
+	EstimateMileageWithinRegion  string // 预估区域内里程；单位：公里
+	EstimateMileageWithoutRegion string // 预估区域外里程；单位：公里
+	EstimateDuration             string // 预估时长：单位：分钟
+	EstimateDetail               string // 预估明细
+	EstimateAmount               string // 预估金额；单位：元
+	CreatedAt                    string // 创建时间
+	UpdatedAt                    string // 更新时间
+	Version                      string // 乐观锁版本号
 }
 
 // orderEstimateColumns holds the columns for the table dd_order_estimate.
 var orderEstimateColumns = OrderEstimateColumns{
-	Id:                   "id",
-	EstimateId:           "estimate_id",
-	RegionId:             "region_id",
-	UserId:               "user_id",
-	OriginAddress:        "origin_address",
-	OriginLongitude:      "origin_longitude",
-	OriginLatitude:       "origin_latitude",
-	DestinationAddress:   "destination_address",
-	DestinationLongitude: "destination_longitude",
-	DestinationLatitude:  "destination_latitude",
-	BillingId:            "billing_id",
-	BillingRule:          "billing_rule",
-	EstimateMileage:      "estimate_mileage",
-	EstimateDuration:     "estimate_duration",
-	EstimateDetail:       "estimate_detail",
-	EstimateAmount:       "estimate_amount",
-	CreatedAt:            "created_at",
-	UpdatedAt:            "updated_at",
-	Version:              "version",
+	Id:                           "id",
+	EstimateId:                   "estimate_id",
+	RegionId:                     "region_id",
+	UserId:                       "user_id",
+	OriginAddress:                "origin_address",
+	OriginLongitude:              "origin_longitude",
+	OriginLatitude:               "origin_latitude",
+	DestinationAddress:           "destination_address",
+	DestinationLongitude:         "destination_longitude",
+	DestinationLatitude:          "destination_latitude",
+	BillingId:                    "billing_id",
+	BillingRule:                  "billing_rule",
+	EstimateMileage:              "estimate_mileage",
+	EstimateMileageWithinRegion:  "estimate_mileage_within_region",
+	EstimateMileageWithoutRegion: "estimate_mileage_without_region",
+	EstimateDuration:             "estimate_duration",
+	EstimateDetail:               "estimate_detail",
+	EstimateAmount:               "estimate_amount",
+	CreatedAt:                    "created_at",
+	UpdatedAt:                    "updated_at",
+	Version:                      "version",
 }
 
 // NewOrderEstimateDao creates and returns a new DAO object for table data access.
