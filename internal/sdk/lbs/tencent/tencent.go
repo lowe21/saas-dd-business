@@ -139,6 +139,26 @@ func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivin
 	return
 }
 
+func (t *Tencent) ParseCoords(ctx context.Context, req *lbs.ParseCoordsReq) (res *lbs.ParseCoordsRes, err error) {
+	result := &ParseCoordsResult{}
+
+	if err = t.httpGet(ctx, "/ws/geocoder/v1", &ParseCoordsParams{
+		Location: fmt.Sprintf("%f,%f", req.Latitude, req.Longitude),
+	}, result); err != nil {
+		return
+	}
+
+	address := result.Address
+	if result.FormattedAddresses.Recommend != "" {
+		address = result.FormattedAddresses.Recommend
+	}
+
+	return &lbs.ParseCoordsRes{
+		AdCode:  result.AdInfo.Adcode,
+		Address: address,
+	}, nil
+}
+
 func (t *Tencent) buildURL(path string) (url string) {
 	if !gregex.IsMatchString(`^https?://`, path) {
 		url = gstr.TrimRight(t.options.APIBaseURL, "/") + "/" + gstr.TrimLeft(path, "/")

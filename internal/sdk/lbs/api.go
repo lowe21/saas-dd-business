@@ -51,3 +51,14 @@ type (
 		Latitude  float64 // 纬度
 	}
 )
+
+type (
+	ParseCoordsReq struct {
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+	ParseCoordsRes struct {
+		AdCode  string // 行政区划编码
+		Address string // 地址
+	}
+)
