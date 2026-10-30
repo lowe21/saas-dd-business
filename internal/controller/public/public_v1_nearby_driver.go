@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) NearbyDriver(ctx context.Context, req *v1.NearbyDriverReq) (res *v1.NearbyDriverRes, err error) {
-	out, err := service.Public().NearbyDriver(ctx, &dto.PublicNearbyDriverIn{
+	out, err := service.API().PublicNearbyDriver(ctx, &dto.APIPublicNearbyDriverIn{
 		Longitude: req.Longitude,
 		Latitude:  req.Latitude,
 	})

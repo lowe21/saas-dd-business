@@ -11,8 +11,8 @@ import (
 )
 
 type (
-	IPublic interface {
-		// NearbyDriver 附近司机
+	IAPI interface {
+		// PublicNearbyDriver 附近司机
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -23,21 +23,21 @@ type (
 		//   - out.DriverCount: 司机数量
 		//   - out.EstimateFastest: 预计最快；单位：分钟
 		//   - err: 错误
-		NearbyDriver(ctx context.Context, in *dto.PublicNearbyDriverIn) (out *dto.PublicNearbyDriverOut, err error)
+		PublicNearbyDriver(ctx context.Context, in *dto.APIPublicNearbyDriverIn) (out *dto.APIPublicNearbyDriverOut, err error)
 	}
 )
 
 var (
-	localPublic IPublic
+	localAPI IAPI
 )
 
-func Public() IPublic {
-	if localPublic == nil {
-		panic("implement not found for interface IPublic, forgot register?")
+func API() IAPI {
+	if localAPI == nil {
+		panic("implement not found for interface IAPI, forgot register?")
 	}
-	return localPublic
+	return localAPI
 }
 
-func RegisterPublic(i IPublic) {
-	localPublic = i
+func RegisterAPI(i IAPI) {
+	localAPI = i
 }
