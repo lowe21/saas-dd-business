@@ -1,6 +1,28 @@
 package dto
 
 type (
+	LBSDirectionCyclingIn struct {
+		OriginLongitude      float64 // 出发地经度
+		OriginLatitude       float64 // 出发地纬度
+		DestinationLongitude float64 // 目的地经度
+		DestinationLatitude  float64 // 目的地纬度
+	}
+	LBSDirectionCyclingOut struct {
+		Distance float64                    // 距离；单位：公里
+		Duration float64                    // 时长；单位：分钟
+		Steps    []*LBSDirectionCyclingStep // 路段
+	}
+	LBSDirectionCyclingStep struct {
+		Distance float64                     // 路段距离，单位：米
+		Polyline []*LBSDirectionCyclingPoint // 线段
+	}
+	LBSDirectionCyclingPoint struct {
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+)
+
+type (
 	LBSParseCoordsIn struct {
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度

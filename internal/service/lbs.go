@@ -12,6 +12,21 @@ import (
 
 type (
 	ILBS interface {
+		// DirectionCycling 位置服务骑行路线规划
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OriginLongitude: 出发地经度
+		//   - in.OriginLatitude: 出发地纬度
+		//   - in.DestinationLongitude: 目的地经度
+		//   - in.DestinationLatitude: 目的地纬度
+		//
+		// 返回:
+		//   - out.Distance: 距离；单位：公里
+		//   - out.Duration: 时长；单位：分钟
+		//   - out.Steps: 路段
+		//   - err: 错误
+		DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingIn) (out *dto.LBSDirectionCyclingOut, err error)
 		// ParseCoords 位置服务解析坐标
 		//
 		// 参数:
