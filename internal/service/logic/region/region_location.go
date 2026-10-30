@@ -12,7 +12,7 @@ import (
 
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
-	"saas-dd-business/internal/sdk/lbs"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -49,11 +49,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		return
 	}
 
-	lbsInstance, err := lbs.Instance()
-	if err != nil {
-		return
-	}
-	lbsParseCoordsRes, err := lbsInstance.ParseCoords(ctx, &lbs.ParseCoordsReq{
+	lbsParseCoordsOut, err := service.LBS().ParseCoords(ctx, &dto.LBSParseCoordsIn{
 		Longitude: in.Longitude,
 		Latitude:  in.Latitude,
 	})
@@ -62,7 +58,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	}
 
 	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
-		dao.Region.RegionCode, lbsParseCoordsRes.AdCode,
+		dao.Region.RegionCode, lbsParseCoordsOut.AdCode,
 	))
 	if err != nil {
 		return
