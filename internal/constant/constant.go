@@ -3,6 +3,7 @@ package constant
 const (
 	GeoIdleDriverKey    = "geo:idle:driver"
 	GeoIdleDriverRadius = 5
+	LbsParseCoordsKey   = "lbs:parse:coords"
 )
 
 // 路线规划策略
