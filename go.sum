@@ -580,6 +580,10 @@ github.com/lightstep/lightstep-tracer-common/golang/gogo v0.0.0-20190605223551-b
 github.com/lightstep/lightstep-tracer-go v0.18.1/go.mod h1:jlF1pusYV4pidLvZ+XD0UBX0ZE6WURAspgAczcDHrL4=
 github.com/lowe21/lxv v0.0.0-20261029091802-ed8e0bdaa3f7 h1:OcKtZDYTdIXkO3X6vLKaAISmgbWRJ4QJzzfeidMvJRc=
 github.com/lowe21/lxv v0.0.0-20261029091802-ed8e0bdaa3f7/go.mod h1:9xjDqZFsS6sX66qQ8BFS23B0GAD95vKMnN5pC2WoBqw=
+github.com/lowe21/lxv v0.0.0-20261030054311-b2c8b8b5fa68 h1:FQAE+1wW7P8bSeoWb41vRBhkNqICEt5Ot1kl/TCoVUk=
+github.com/lowe21/lxv v0.0.0-20261030054311-b2c8b8b5fa68/go.mod h1:9xjDqZFsS6sX66qQ8BFS23B0GAD95vKMnN5pC2WoBqw=
+github.com/lowe21/lxv v0.0.0-20261030064851-9e49004a40ce h1:GJqi4BD8fYXkfiEEzrGQ1GRFU5t/Y/non4Mf26jWkBo=
+github.com/lowe21/lxv v0.0.0-20261030064851-9e49004a40ce/go.mod h1:9xjDqZFsS6sX66qQ8BFS23B0GAD95vKMnN5pC2WoBqw=
 github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0/go.mod h1:zJYVVT2jmtg6P3p1VtQj7WsuWi/y4VnjVBn7F8KPB3I=
 github.com/lufia/plan9stats v0.0.0-20260802145828-341c2f0c90b5 h1:eveIIGn4BGM3qknO74omf6HYr30/exH+eVUTuAgwjZ0=
 github.com/lufia/plan9stats v0.0.0-20260802145828-341c2f0c90b5/go.mod h1:autxFIvghDt3jPTLoqZ9OZ7s9qTGNAWmYCjVFWPX/zg=

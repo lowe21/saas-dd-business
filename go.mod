@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/gogf/gf/v2 v2.10.3
-	github.com/lowe21/lxv v0.0.0-20261029091802-ed8e0bdaa3f7
+	github.com/lowe21/lxv v0.0.0-20261030064851-9e49004a40ce
 )
 
 require (
