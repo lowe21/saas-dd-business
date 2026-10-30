@@ -5,9 +5,10 @@ import (
 	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
-
 	"github.com/lowe21/lxv/pkg/errcode"
+
 	"github.com/lowe21/lxv/pkg/model"
 
 	"saas-dd-business/internal/dao"
@@ -62,6 +63,16 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	))
 	if err != nil {
 		return
+	}
+	if regionEntity == nil || !gconv.Bool(regionEntity.Status) {
+		if !gstr.HasSuffix(lbsParseCoordsOut.AdCode, "00") {
+			regionEntity, err = model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
+				dao.Region.RegionCode, lbsParseCoordsOut.AdCode[:len(lbsParseCoordsOut.AdCode)-2]+"00",
+			))
+			if err != nil {
+				return
+			}
+		}
 	}
 	if regionEntity == nil || !gconv.Bool(regionEntity.Status) {
 		err = errcode.New(errcode.ErrValidationFailed, "抱歉，当前区域暂未开通服务")
