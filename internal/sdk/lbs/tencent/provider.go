@@ -23,6 +23,6 @@ func (p *provider) Options() *Options {
 func (p *provider) New(options *Options) (lbs.LBS, error) {
 	return &Tencent{
 		options: options,
-		client:  gclient.New().ContentJson().SetTimeout(options.Timeout),
+		client:  gclient.New().SetTimeout(options.Timeout),
 	}, nil
 }
