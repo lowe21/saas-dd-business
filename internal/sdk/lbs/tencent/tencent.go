@@ -27,8 +27,8 @@ func (t *Tencent) DirectionCycling(ctx context.Context, req *lbs.DirectionCyclin
 	result := &DirectionCyclingResult{}
 
 	if err = t.httpGet(ctx, "/ws/direction/v1/ebicycling", &DirectionCyclingParams{
-		From: fmt.Sprintf("%f,%f", req.OriginLatitude, req.OriginLongitude),
-		To:   fmt.Sprintf("%f,%f", req.DestinationLatitude, req.DestinationLongitude),
+		From: fmt.Sprintf("%.6f,%.6f", req.OriginLatitude, req.OriginLongitude),
+		To:   fmt.Sprintf("%.6f,%.6f", req.DestinationLatitude, req.DestinationLongitude),
 	}, result); err != nil {
 		return
 	}
@@ -86,8 +86,8 @@ func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivin
 	}
 
 	if err = t.httpGet(ctx, "/ws/direction/v1/driving", &DirectionDrivingParams{
-		From:     fmt.Sprintf("%f,%f", req.OriginLatitude, req.OriginLongitude),
-		To:       fmt.Sprintf("%f,%f", req.DestinationLatitude, req.DestinationLongitude),
+		From:     fmt.Sprintf("%.6f,%.6f", req.OriginLatitude, req.OriginLongitude),
+		To:       fmt.Sprintf("%.6f,%.6f", req.DestinationLatitude, req.DestinationLongitude),
 		Policy:   policy,
 		GetSpeed: 1,
 	}, result); err != nil {
@@ -143,7 +143,7 @@ func (t *Tencent) ParseCoords(ctx context.Context, req *lbs.ParseCoordsReq) (res
 	result := &ParseCoordsResult{}
 
 	if err = t.httpGet(ctx, "/ws/geocoder/v1", &ParseCoordsParams{
-		Location: fmt.Sprintf("%f,%f", req.Latitude, req.Longitude),
+		Location: fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude),
 	}, result); err != nil {
 		return
 	}
