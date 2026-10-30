@@ -27,7 +27,7 @@ import (
 //   - out.Address: 地址
 //   - err: 错误
 func (l *LBS) ParseCoords(ctx context.Context, in *dto.LBSParseCoordsIn) (out *dto.LBSParseCoordsOut, err error) {
-	key := fmt.Sprintf("%s:%.5f:%.5f", constant.LbsParseCoordsKey, in.Longitude, in.Latitude)
+	key := fmt.Sprintf("%s:%.5f,%.5f", constant.LbsParseCoordsKey, in.Longitude, in.Latitude)
 
 	data, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
