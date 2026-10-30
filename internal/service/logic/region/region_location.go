@@ -27,12 +27,12 @@ import (
 //   - out.RegionID: 区域编号
 //   - err: 错误
 func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error) {
-	coords := fmt.Sprintf("POINT(%f %f)", in.Longitude, in.Latitude)
+	point := fmt.Sprintf("POINT(%f %f)", in.Longitude, in.Latitude)
 
 	regionEntities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
 		dao.Region.RegionId,
 	), model.WithCondition(gdb.Map{
-		model.WherePointInPolygon(dao.Region.RegionFence): []string{coords, coords},
+		model.WherePointInPolygon(dao.Region.RegionFence): []string{point, point},
 		dao.Region.Status: true,
 	}), model.WithOrder(
 		dao.Region.Sort, model.Asc,
