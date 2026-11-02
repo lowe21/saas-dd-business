@@ -139,10 +139,10 @@ func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivin
 	return
 }
 
-func (t *Tencent) ParseCoords(ctx context.Context, req *lbs.ParseCoordsReq) (res *lbs.ParseCoordsRes, err error) {
-	result := &ParseCoordsResult{}
+func (t *Tencent) ParseCoordinates(ctx context.Context, req *lbs.ParseCoordinatesReq) (res *lbs.ParseCoordinatesRes, err error) {
+	result := &ParseCoordinatesResult{}
 
-	if err = t.httpGet(ctx, "/ws/geocoder/v1", &ParseCoordsParams{
+	if err = t.httpGet(ctx, "/ws/geocoder/v1", &ParseCoordinatesParams{
 		Location: fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude),
 	}, result); err != nil {
 		return
@@ -153,7 +153,7 @@ func (t *Tencent) ParseCoords(ctx context.Context, req *lbs.ParseCoordsReq) (res
 		address = result.FormattedAddresses.Recommend
 	}
 
-	return &lbs.ParseCoordsRes{
+	return &lbs.ParseCoordinatesRes{
 		AdCode:  result.AdInfo.Adcode,
 		Address: address,
 	}, nil

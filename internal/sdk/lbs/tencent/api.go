@@ -46,10 +46,10 @@ type (
 )
 
 type (
-	ParseCoordsParams struct {
+	ParseCoordinatesParams struct {
 		Location string `json:"location"` // 经纬度
 	}
-	ParseCoordsResult struct {
+	ParseCoordinatesResult struct {
 		Address            string `json:"address"` // 标准地址
 		FormattedAddresses struct {
 			Recommend string `json:"recommend"` // 推荐地址

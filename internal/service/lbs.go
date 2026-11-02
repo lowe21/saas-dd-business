@@ -27,7 +27,7 @@ type (
 		//   - out.Steps: 路段
 		//   - err: 错误
 		DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingIn) (out *dto.LBSDirectionCyclingOut, err error)
-		// ParseCoords 位置服务解析坐标
+		// ParseCoordinates 位置服务解析坐标
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -38,7 +38,7 @@ type (
 		//   - out.AdCode: 行政区划编码
 		//   - out.Address: 地址
 		//   - err: 错误
-		ParseCoords(ctx context.Context, in *dto.LBSParseCoordsIn) (out *dto.LBSParseCoordsOut, err error)
+		ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesIn) (out *dto.LBSParseCoordinatesOut, err error)
 	}
 )
 

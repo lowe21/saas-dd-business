@@ -44,13 +44,12 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		return
 	}
 	if len(regionEntities) > 0 {
-		out = &dto.RegionLocationOut{
+		return &dto.RegionLocationOut{
 			RegionID: regionEntities[0].RegionId,
-		}
-		return
+		}, nil
 	}
 
-	lbsParseCoordsOut, err := service.LBS().ParseCoords(ctx, &dto.LBSParseCoordsIn{
+	lbsParseCoordinatesOut, err := service.LBS().ParseCoordinates(ctx, &dto.LBSParseCoordinatesIn{
 		Longitude: in.Longitude,
 		Latitude:  in.Latitude,
 	})
@@ -59,15 +58,15 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	}
 
 	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
-		dao.Region.RegionCode, lbsParseCoordsOut.AdCode,
+		dao.Region.RegionCode, lbsParseCoordinatesOut.AdCode,
 	))
 	if err != nil {
 		return
 	}
 	if regionEntity == nil || !gconv.Bool(regionEntity.Status) {
-		if !gstr.HasSuffix(lbsParseCoordsOut.AdCode, "00") {
+		if !gstr.HasSuffix(lbsParseCoordinatesOut.AdCode, "00") {
 			regionEntity, err = model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
-				dao.Region.RegionCode, lbsParseCoordsOut.AdCode[:len(lbsParseCoordsOut.AdCode)-2]+"00",
+				dao.Region.RegionCode, lbsParseCoordinatesOut.AdCode[:len(lbsParseCoordinatesOut.AdCode)-2]+"00",
 			))
 			if err != nil {
 				return

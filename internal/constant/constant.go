@@ -3,7 +3,7 @@ package constant
 const (
 	GeoIdleDriverKey       = "geo:idle:driver"
 	GeoIdleDriverRadius    = 5
-	LbsParseCoordsKey      = "lbs:parse:coords"
+	LbsParseCoordinatesKey = "lbs:parse:coordinates"
 	LbsDirectionCyclingKey = "lbs:direction:cycling"
 	RegionFenceKey         = "region:fence"
 )

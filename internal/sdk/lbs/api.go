@@ -53,11 +53,11 @@ type (
 )
 
 type (
-	ParseCoordsReq struct {
+	ParseCoordinatesReq struct {
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
 	}
-	ParseCoordsRes struct {
+	ParseCoordinatesRes struct {
 		AdCode  string // 行政区划编码
 		Address string // 地址
 	}

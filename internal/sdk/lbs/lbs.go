@@ -9,7 +9,7 @@ import (
 type LBS interface {
 	DirectionCycling(context.Context, *DirectionCyclingReq) (*DirectionCyclingRes, error)
 	DirectionDriving(context.Context, *DirectionDrivingReq) (*DirectionDrivingRes, error)
-	ParseCoords(context.Context, *ParseCoordsReq) (*ParseCoordsRes, error)
+	ParseCoordinates(context.Context, *ParseCoordinatesReq) (*ParseCoordinatesRes, error)
 }
 
 var lbsFactory = factory.New[LBS]()

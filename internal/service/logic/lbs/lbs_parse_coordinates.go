@@ -15,7 +15,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// ParseCoords 位置服务解析坐标
+// ParseCoordinates 位置服务解析坐标
 //
 // 参数:
 //   - ctx: 上下文
@@ -26,15 +26,15 @@ import (
 //   - out.AdCode: 行政区划编码
 //   - out.Address: 地址
 //   - err: 错误
-func (l *LBS) ParseCoords(ctx context.Context, in *dto.LBSParseCoordsIn) (out *dto.LBSParseCoordsOut, err error) {
-	key := fmt.Sprintf("%s:%.5f,%.5f", constant.LbsParseCoordsKey, in.Longitude, in.Latitude)
+func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesIn) (out *dto.LBSParseCoordinatesOut, err error) {
+	key := fmt.Sprintf("%s:%.5f,%.5f", constant.LbsParseCoordinatesKey, in.Longitude, in.Latitude)
 
 	data, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
 		if err != nil {
 			return
 		}
-		return instance.ParseCoords(ctx, &lbs.ParseCoordsReq{
+		return instance.ParseCoordinates(ctx, &lbs.ParseCoordinatesReq{
 			Longitude: in.Longitude,
 			Latitude:  in.Latitude,
 		})
@@ -47,12 +47,12 @@ func (l *LBS) ParseCoords(ctx context.Context, in *dto.LBSParseCoordsIn) (out *d
 		return
 	}
 
-	res := &lbs.ParseCoordsRes{}
+	res := &lbs.ParseCoordinatesRes{}
 	if err = data.Scan(res); err != nil {
 		return
 	}
 
-	return &dto.LBSParseCoordsOut{
+	return &dto.LBSParseCoordinatesOut{
 		AdCode:  res.AdCode,
 		Address: res.Address,
 	}, nil

@@ -38,15 +38,15 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 		if !gstr.IsNumeric(fields[1].String()) {
 			continue
 		}
-		coords := fields[2].Vars()
-		if len(coords) != 2 {
+		coordinates := fields[2].Vars()
+		if len(coordinates) != 2 {
 			continue
 		}
 		list = append(list, &dto.GeoSearchIdleDriverItem{
 			DriverID:  fields[0].String(),
 			Distance:  fields[1].Float64(),
-			Longitude: coords[0].Float64(),
-			Latitude:  coords[1].Float64(),
+			Longitude: coordinates[0].Float64(),
+			Latitude:  coordinates[1].Float64(),
 		})
 	}
 

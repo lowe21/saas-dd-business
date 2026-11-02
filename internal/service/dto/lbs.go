@@ -23,11 +23,11 @@ type (
 )
 
 type (
-	LBSParseCoordsIn struct {
+	LBSParseCoordinatesIn struct {
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
 	}
-	LBSParseCoordsOut struct {
+	LBSParseCoordinatesOut struct {
 		AdCode  string // 行政区划编码
 		Address string // 地址
 	}
