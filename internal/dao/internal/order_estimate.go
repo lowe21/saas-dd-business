@@ -31,13 +31,13 @@ type OrderEstimateColumns struct {
 	DestinationAddress           string // 目的地
 	DestinationLongitude         string // 目的地经度
 	DestinationLatitude          string // 目的地纬度
-	BillingId                    string // 计费编号
-	BillingRule                  string // 计费规则
+	BillingRuleId                string // 计费规则编号
+	BillingRules                 string // 计费规则
 	EstimateMileage              string // 预估里程；单位：公里
-	EstimateMileageWithinRegion  string // 预估区域内里程；单位：公里
-	EstimateMileageWithoutRegion string // 预估区域外里程；单位：公里
+	EstimateMileageInsideRegion  string // 预估区域内里程；单位：公里
+	EstimateMileageOutsideRegion string // 预估区域外里程；单位：公里
 	EstimateDuration             string // 预估时长：单位：分钟
-	EstimateDetail               string // 预估明细
+	EstimateDetails              string // 预估明细
 	EstimateAmount               string // 预估金额；单位：元
 	CreatedAt                    string // 创建时间
 	UpdatedAt                    string // 更新时间
@@ -56,13 +56,13 @@ var orderEstimateColumns = OrderEstimateColumns{
 	DestinationAddress:           "destination_address",
 	DestinationLongitude:         "destination_longitude",
 	DestinationLatitude:          "destination_latitude",
-	BillingId:                    "billing_id",
-	BillingRule:                  "billing_rule",
+	BillingRuleId:                "billing_rule_id",
+	BillingRules:                 "billing_rules",
 	EstimateMileage:              "estimate_mileage",
-	EstimateMileageWithinRegion:  "estimate_mileage_within_region",
-	EstimateMileageWithoutRegion: "estimate_mileage_without_region",
+	EstimateMileageInsideRegion:  "estimate_mileage_inside_region",
+	EstimateMileageOutsideRegion: "estimate_mileage_outside_region",
 	EstimateDuration:             "estimate_duration",
-	EstimateDetail:               "estimate_detail",
+	EstimateDetails:              "estimate_details",
 	EstimateAmount:               "estimate_amount",
 	CreatedAt:                    "created_at",
 	UpdatedAt:                    "updated_at",

@@ -21,26 +21,30 @@ type BillingRuleDao struct {
 
 // BillingRuleColumns defines and stores column names for the table dd_billing_rule.
 type BillingRuleColumns struct {
-	Id          string // 自增编号
-	BillingId   string // 计费编号
-	RegionId    string // 地区编号
-	BillingRule string // 计费规则
-	Status      string // 状态；0=禁用，1=启用
-	CreatedAt   string // 创建时间
-	UpdatedAt   string // 更新时间
-	Version     string // 乐观锁版本号
+	Id              string // 自增编号
+	BillingRuleId   string // 计费规则编号
+	RegionId        string // 地区编号
+	BillingRuleName string // 计费规则名称
+	BillingRules    string // 计费规则
+	IsDefault       string // 是否默认；0=否，1=是
+	Status          string // 状态；0=禁用，1=启用
+	CreatedAt       string // 创建时间
+	UpdatedAt       string // 更新时间
+	Version         string // 乐观锁版本号
 }
 
 // billingRuleColumns holds the columns for the table dd_billing_rule.
 var billingRuleColumns = BillingRuleColumns{
-	Id:          "id",
-	BillingId:   "billing_id",
-	RegionId:    "region_id",
-	BillingRule: "billing_rule",
-	Status:      "status",
-	CreatedAt:   "created_at",
-	UpdatedAt:   "updated_at",
-	Version:     "version",
+	Id:              "id",
+	BillingRuleId:   "billing_rule_id",
+	RegionId:        "region_id",
+	BillingRuleName: "billing_rule_name",
+	BillingRules:    "billing_rules",
+	IsDefault:       "is_default",
+	Status:          "status",
+	CreatedAt:       "created_at",
+	UpdatedAt:       "updated_at",
+	Version:         "version",
 }
 
 // NewBillingRuleDao creates and returns a new DAO object for table data access.

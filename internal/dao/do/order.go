@@ -31,7 +31,7 @@ type Order struct {
 	EndLongitude         any         // 结束地经度
 	EndLatitude          any         // 结束地纬度
 	EstimateId           any         // 预估编号
-	BillingId            any         // 计费编号
+	BillingRuleId        any         // 计费规则编号
 	DriverId             any         // 司机编号
 	DriverPhoneNumber    any         // 司机手机号码
 	DriverName           any         // 司机名称

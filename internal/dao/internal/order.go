@@ -40,7 +40,7 @@ type OrderColumns struct {
 	EndLongitude         string // 结束地经度
 	EndLatitude          string // 结束地纬度
 	EstimateId           string // 预估编号
-	BillingId            string // 计费编号
+	BillingRuleId        string // 计费规则编号
 	DriverId             string // 司机编号
 	DriverPhoneNumber    string // 司机手机号码
 	DriverName           string // 司机名称
@@ -86,7 +86,7 @@ var orderColumns = OrderColumns{
 	EndLongitude:         "end_longitude",
 	EndLatitude:          "end_latitude",
 	EstimateId:           "estimate_id",
-	BillingId:            "billing_id",
+	BillingRuleId:        "billing_rule_id",
 	DriverId:             "driver_id",
 	DriverPhoneNumber:    "driver_phone_number",
 	DriverName:           "driver_name",

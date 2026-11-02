@@ -11,19 +11,19 @@ import (
 
 // OrderBilling is the golang structure of table dd_order_billing for DAO operations like Where/Data.
 type OrderBilling struct {
-	g.Meta                    `orm:"table:dd_order_billing, do:true"`
-	Id                        any         // 自增编号
-	OrderId                   any         // 订单编号
-	DriveMileage              any         // 行驶里程；单位：公里
-	DriveMileageWithinRegion  any         // 区域内行驶里程；单位：公里
-	DriveMileageWithoutRegion any         // 区域外行驶里程；单位：公里
-	DriveDuration             any         // 行驶时长；单位：分钟
-	WaitDuration              any         // 等待时长；单位：分钟
-	BillingId                 any         // 计费编号
-	BillingRule               any         // 计费规则
-	BillingDetail             any         // 计费明细
-	TotalAmount               any         // 总金额；单位：元
-	CreatedAt                 *gtime.Time // 创建时间
-	UpdatedAt                 *gtime.Time // 更新时间
-	Version                   any         // 乐观锁版本号
+	g.Meta                      `orm:"table:dd_order_billing, do:true"`
+	Id                          any         // 自增编号
+	OrderId                     any         // 订单编号
+	DrivingMileage              any         // 行驶里程；单位：公里
+	DrivingMileageInsideRegion  any         // 区域内行驶里程；单位：公里
+	DrivingMileageOutsideRegion any         // 区域外行驶里程；单位：公里
+	DrivingDuration             any         // 行驶时长；单位：分钟
+	WaitingDuration             any         // 等候时长；单位：分钟
+	BillingRuleId               any         // 计费编号
+	BillingRules                any         // 计费规则
+	BillingDetails              any         // 计费明细
+	TotalAmount                 any         // 总金额；单位：元
+	CreatedAt                   *gtime.Time // 创建时间
+	UpdatedAt                   *gtime.Time // 更新时间
+	Version                     any         // 乐观锁版本号
 }

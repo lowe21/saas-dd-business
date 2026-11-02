@@ -21,38 +21,38 @@ type OrderBillingDao struct {
 
 // OrderBillingColumns defines and stores column names for the table dd_order_billing.
 type OrderBillingColumns struct {
-	Id                        string // 自增编号
-	OrderId                   string // 订单编号
-	DriveMileage              string // 行驶里程；单位：公里
-	DriveMileageWithinRegion  string // 区域内行驶里程；单位：公里
-	DriveMileageWithoutRegion string // 区域外行驶里程；单位：公里
-	DriveDuration             string // 行驶时长；单位：分钟
-	WaitDuration              string // 等待时长；单位：分钟
-	BillingId                 string // 计费编号
-	BillingRule               string // 计费规则
-	BillingDetail             string // 计费明细
-	TotalAmount               string // 总金额；单位：元
-	CreatedAt                 string // 创建时间
-	UpdatedAt                 string // 更新时间
-	Version                   string // 乐观锁版本号
+	Id                          string // 自增编号
+	OrderId                     string // 订单编号
+	DrivingMileage              string // 行驶里程；单位：公里
+	DrivingMileageInsideRegion  string // 区域内行驶里程；单位：公里
+	DrivingMileageOutsideRegion string // 区域外行驶里程；单位：公里
+	DrivingDuration             string // 行驶时长；单位：分钟
+	WaitingDuration             string // 等候时长；单位：分钟
+	BillingRuleId               string // 计费编号
+	BillingRules                string // 计费规则
+	BillingDetails              string // 计费明细
+	TotalAmount                 string // 总金额；单位：元
+	CreatedAt                   string // 创建时间
+	UpdatedAt                   string // 更新时间
+	Version                     string // 乐观锁版本号
 }
 
 // orderBillingColumns holds the columns for the table dd_order_billing.
 var orderBillingColumns = OrderBillingColumns{
-	Id:                        "id",
-	OrderId:                   "order_id",
-	DriveMileage:              "drive_mileage",
-	DriveMileageWithinRegion:  "drive_mileage_within_region",
-	DriveMileageWithoutRegion: "drive_mileage_without_region",
-	DriveDuration:             "drive_duration",
-	WaitDuration:              "wait_duration",
-	BillingId:                 "billing_id",
-	BillingRule:               "billing_rule",
-	BillingDetail:             "billing_detail",
-	TotalAmount:               "total_amount",
-	CreatedAt:                 "created_at",
-	UpdatedAt:                 "updated_at",
-	Version:                   "version",
+	Id:                          "id",
+	OrderId:                     "order_id",
+	DrivingMileage:              "driving_mileage",
+	DrivingMileageInsideRegion:  "driving_mileage_inside_region",
+	DrivingMileageOutsideRegion: "driving_mileage_outside_region",
+	DrivingDuration:             "driving_duration",
+	WaitingDuration:             "waiting_duration",
+	BillingRuleId:               "billing_rule_id",
+	BillingRules:                "billing_rules",
+	BillingDetails:              "billing_details",
+	TotalAmount:                 "total_amount",
+	CreatedAt:                   "created_at",
+	UpdatedAt:                   "updated_at",
+	Version:                     "version",
 }
 
 // NewOrderBillingDao creates and returns a new DAO object for table data access.

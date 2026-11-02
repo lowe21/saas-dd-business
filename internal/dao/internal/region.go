@@ -21,30 +21,32 @@ type RegionDao struct {
 
 // RegionColumns defines and stores column names for the table dd_region.
 type RegionColumns struct {
-	Id          string // 自增编号
-	RegionId    string // 区域编号
-	RegionCode  string // 区域编码
-	RegionName  string // 区域名称
-	RegionFence string // 区域围栏
-	Status      string // 状态；0=禁用，1=启用
-	Sort        string // 排序
-	CreatedAt   string // 创建时间
-	UpdatedAt   string // 更新时间
-	Version     string // 乐观锁版本号
+	Id            string // 自增编号
+	RegionId      string // 区域编号
+	RegionCode    string // 区域编码
+	RegionName    string // 区域名称
+	RegionFence   string // 区域围栏
+	BillingRuleId string // 计费规则编号
+	Status        string // 状态；0=禁用，1=启用
+	Sort          string // 排序
+	CreatedAt     string // 创建时间
+	UpdatedAt     string // 更新时间
+	Version       string // 乐观锁版本号
 }
 
 // regionColumns holds the columns for the table dd_region.
 var regionColumns = RegionColumns{
-	Id:          "id",
-	RegionId:    "region_id",
-	RegionCode:  "region_code",
-	RegionName:  "region_name",
-	RegionFence: "region_fence",
-	Status:      "status",
-	Sort:        "sort",
-	CreatedAt:   "created_at",
-	UpdatedAt:   "updated_at",
-	Version:     "version",
+	Id:            "id",
+	RegionId:      "region_id",
+	RegionCode:    "region_code",
+	RegionName:    "region_name",
+	RegionFence:   "region_fence",
+	BillingRuleId: "billing_rule_id",
+	Status:        "status",
+	Sort:          "sort",
+	CreatedAt:     "created_at",
+	UpdatedAt:     "updated_at",
+	Version:       "version",
 }
 
 // NewRegionDao creates and returns a new DAO object for table data access.

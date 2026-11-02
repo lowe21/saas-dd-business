@@ -20,13 +20,13 @@ type OrderEstimate struct {
 	DestinationAddress           string      `json:"destination_address"             orm:"destination_address"             ` // 目的地
 	DestinationLongitude         float64     `json:"destination_longitude"           orm:"destination_longitude"           ` // 目的地经度
 	DestinationLatitude          float64     `json:"destination_latitude"            orm:"destination_latitude"            ` // 目的地纬度
-	BillingId                    string      `json:"billing_id"                      orm:"billing_id"                      ` // 计费编号
-	BillingRule                  string      `json:"billing_rule"                    orm:"billing_rule"                    ` // 计费规则
+	BillingRuleId                string      `json:"billing_rule_id"                 orm:"billing_rule_id"                 ` // 计费规则编号
+	BillingRules                 string      `json:"billing_rules"                   orm:"billing_rules"                   ` // 计费规则
 	EstimateMileage              float64     `json:"estimate_mileage"                orm:"estimate_mileage"                ` // 预估里程；单位：公里
-	EstimateMileageWithinRegion  float64     `json:"estimate_mileage_within_region"  orm:"estimate_mileage_within_region"  ` // 预估区域内里程；单位：公里
-	EstimateMileageWithoutRegion float64     `json:"estimate_mileage_without_region" orm:"estimate_mileage_without_region" ` // 预估区域外里程；单位：公里
+	EstimateMileageInsideRegion  float64     `json:"estimate_mileage_inside_region"  orm:"estimate_mileage_inside_region"  ` // 预估区域内里程；单位：公里
+	EstimateMileageOutsideRegion float64     `json:"estimate_mileage_outside_region" orm:"estimate_mileage_outside_region" ` // 预估区域外里程；单位：公里
 	EstimateDuration             int         `json:"estimate_duration"               orm:"estimate_duration"               ` // 预估时长：单位：分钟
-	EstimateDetail               string      `json:"estimate_detail"                 orm:"estimate_detail"                 ` // 预估明细
+	EstimateDetails              string      `json:"estimate_details"                orm:"estimate_details"                ` // 预估明细
 	EstimateAmount               float64     `json:"estimate_amount"                 orm:"estimate_amount"                 ` // 预估金额；单位：元
 	CreatedAt                    *gtime.Time `json:"created_at"                      orm:"created_at"                      ` // 创建时间
 	UpdatedAt                    *gtime.Time `json:"updated_at"                      orm:"updated_at"                      ` // 更新时间

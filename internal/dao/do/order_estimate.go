@@ -22,13 +22,13 @@ type OrderEstimate struct {
 	DestinationAddress           any         // 目的地
 	DestinationLongitude         any         // 目的地经度
 	DestinationLatitude          any         // 目的地纬度
-	BillingId                    any         // 计费编号
-	BillingRule                  any         // 计费规则
+	BillingRuleId                any         // 计费规则编号
+	BillingRules                 any         // 计费规则
 	EstimateMileage              any         // 预估里程；单位：公里
-	EstimateMileageWithinRegion  any         // 预估区域内里程；单位：公里
-	EstimateMileageWithoutRegion any         // 预估区域外里程；单位：公里
+	EstimateMileageInsideRegion  any         // 预估区域内里程；单位：公里
+	EstimateMileageOutsideRegion any         // 预估区域外里程；单位：公里
 	EstimateDuration             any         // 预估时长：单位：分钟
-	EstimateDetail               any         // 预估明细
+	EstimateDetails              any         // 预估明细
 	EstimateAmount               any         // 预估金额；单位：元
 	CreatedAt                    *gtime.Time // 创建时间
 	UpdatedAt                    *gtime.Time // 更新时间
