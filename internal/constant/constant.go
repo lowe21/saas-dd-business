@@ -5,6 +5,7 @@ const (
 	GeoIdleDriverRadius    = 5
 	LbsParseCoordsKey      = "lbs:parse:coords"
 	LbsDirectionCyclingKey = "lbs:direction:cycling"
+	RegionFenceKey         = "region:fence"
 )
 
 // 路线规划策略

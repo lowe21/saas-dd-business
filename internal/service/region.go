@@ -12,6 +12,16 @@ import (
 
 type (
 	IRegion interface {
+		// Fence 区域围栏
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.Polygon: 多边形
+		//   - err: 错误
+		Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.RegionFenceOut, err error)
 		// Location 区域定位
 		//
 		// 参数:
