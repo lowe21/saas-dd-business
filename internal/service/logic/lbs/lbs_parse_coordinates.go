@@ -27,9 +27,7 @@ import (
 //   - out.Address: 地址
 //   - err: 错误
 func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesIn) (out *dto.LBSParseCoordinatesOut, err error) {
-	key := fmt.Sprintf("%s:%.5f,%.5f", constant.LbsParseCoordinatesKey, in.Longitude, in.Latitude)
-
-	data, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
+	value, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f", constant.LbsParseCoordinatesKey, in.Longitude, in.Latitude), func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
 		if err != nil {
 			return
@@ -42,13 +40,13 @@ func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesI
 	if err != nil {
 		return
 	}
-	if data == nil || data.IsNil() {
+	if value == nil || value.IsNil() {
 		err = errcode.New(errcode.ErrBusinessFailed, "位置解析失败")
 		return
 	}
 
 	res := &lbs.ParseCoordinatesRes{}
-	if err = data.Scan(res); err != nil {
+	if err = value.Scan(res); err != nil {
 		return
 	}
 

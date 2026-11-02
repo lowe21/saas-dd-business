@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gstr"
 
 	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/service/dto"
@@ -33,9 +32,6 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 	for _, item := range data {
 		fields := item.Vars()
 		if len(fields) != 3 {
-			continue
-		}
-		if !gstr.IsNumeric(fields[1].String()) {
 			continue
 		}
 		coordinates := fields[2].Vars()

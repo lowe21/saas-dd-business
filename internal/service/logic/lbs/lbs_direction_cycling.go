@@ -33,9 +33,7 @@ import (
 //   - out.Steps: 路段
 //   - err: 错误
 func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingIn) (out *dto.LBSDirectionCyclingOut, err error) {
-	key := fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f", constant.LbsDirectionCyclingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude)
-
-	data, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
+	value, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f", constant.LbsDirectionCyclingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude), func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
 		if err != nil {
 			return
@@ -54,13 +52,13 @@ func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingI
 	if err != nil {
 		return
 	}
-	if data == nil || data.IsNil() {
+	if value == nil || value.IsNil() {
 		err = errcode.New(errcode.ErrBusinessFailed, "骑行路线规划失败")
 		return
 	}
 
 	route := &lbs.DirectionCyclingRoute{}
-	if err = data.Scan(route); err != nil {
+	if err = value.Scan(route); err != nil {
 		return
 	}
 
