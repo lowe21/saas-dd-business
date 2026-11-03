@@ -34,7 +34,7 @@ import (
 //   - out.Steps: 路段
 //   - err: 错误
 func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingIn) (out *dto.LBSDirectionDrivingOut, err error) {
-	value, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f", constant.LbsDirectionDrivingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude), func(ctx context.Context) (value any, err error) {
+	value, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f@%s", constant.LbsDirectionDrivingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude, in.Policy), func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
 		if err != nil {
 			return
