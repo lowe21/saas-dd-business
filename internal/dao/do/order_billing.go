@@ -19,9 +19,9 @@ type OrderBilling struct {
 	DrivingMileageOutsideRegion any         // 区域外行驶里程；单位：公里
 	DrivingDuration             any         // 行驶时长；单位：分钟
 	WaitingDuration             any         // 等候时长；单位：分钟
-	BillingRuleId               any         // 计费编号
-	BillingRules                any         // 计费规则
-	BillingDetails              any         // 计费明细
+	BillingRuleId               any         // 计费规则编号
+	BillingRuleDetails          any         // 计费规则明细
+	FeeDetails                  any         // 费用明细
 	TotalAmount                 any         // 总金额；单位：元
 	CreatedAt                   *gtime.Time // 创建时间
 	UpdatedAt                   *gtime.Time // 更新时间

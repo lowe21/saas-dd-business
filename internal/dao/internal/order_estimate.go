@@ -32,7 +32,7 @@ type OrderEstimateColumns struct {
 	DestinationLongitude         string // 目的地经度
 	DestinationLatitude          string // 目的地纬度
 	BillingRuleId                string // 计费规则编号
-	BillingRules                 string // 计费规则
+	BillingRuleDetails           string // 计费规则明细
 	EstimateMileage              string // 预估里程；单位：公里
 	EstimateMileageInsideRegion  string // 预估区域内里程；单位：公里
 	EstimateMileageOutsideRegion string // 预估区域外里程；单位：公里
@@ -57,7 +57,7 @@ var orderEstimateColumns = OrderEstimateColumns{
 	DestinationLongitude:         "destination_longitude",
 	DestinationLatitude:          "destination_latitude",
 	BillingRuleId:                "billing_rule_id",
-	BillingRules:                 "billing_rules",
+	BillingRuleDetails:           "billing_rule_details",
 	EstimateMileage:              "estimate_mileage",
 	EstimateMileageInsideRegion:  "estimate_mileage_inside_region",
 	EstimateMileageOutsideRegion: "estimate_mileage_outside_region",

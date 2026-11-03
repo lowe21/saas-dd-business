@@ -10,14 +10,14 @@ import (
 
 // BillingRule is the golang structure for table billing_rule.
 type BillingRule struct {
-	Id              uint64      `json:"id"                orm:"id"                ` // 自增编号
-	BillingRuleId   string      `json:"billing_rule_id"   orm:"billing_rule_id"   ` // 计费规则编号
-	RegionId        string      `json:"region_id"         orm:"region_id"         ` // 地区编号
-	BillingRuleName string      `json:"billing_rule_name" orm:"billing_rule_name" ` // 计费规则名称
-	BillingRules    string      `json:"billing_rules"     orm:"billing_rules"     ` // 计费规则
-	IsDefault       int         `json:"is_default"        orm:"is_default"        ` // 是否默认；0=否，1=是
-	Status          int         `json:"status"            orm:"status"            ` // 状态；0=禁用，1=启用
-	CreatedAt       *gtime.Time `json:"created_at"        orm:"created_at"        ` // 创建时间
-	UpdatedAt       *gtime.Time `json:"updated_at"        orm:"updated_at"        ` // 更新时间
-	Version         int         `json:"version"           orm:"version"           ` // 乐观锁版本号
+	Id                 uint64      `json:"id"                   orm:"id"                   ` // 自增编号
+	BillingRuleId      string      `json:"billing_rule_id"      orm:"billing_rule_id"      ` // 计费规则编号
+	RegionId           string      `json:"region_id"            orm:"region_id"            ` // 地区编号
+	BillingRuleName    string      `json:"billing_rule_name"    orm:"billing_rule_name"    ` // 计费规则名称
+	BillingRuleDetails string      `json:"billing_rule_details" orm:"billing_rule_details" ` // 计费规则明细
+	IsDefault          int         `json:"is_default"           orm:"is_default"           ` // 是否默认；0=否，1=是
+	Status             int         `json:"status"               orm:"status"               ` // 状态；0=禁用，1=启用
+	CreatedAt          *gtime.Time `json:"created_at"           orm:"created_at"           ` // 创建时间
+	UpdatedAt          *gtime.Time `json:"updated_at"           orm:"updated_at"           ` // 更新时间
+	Version            int         `json:"version"              orm:"version"              ` // 乐观锁版本号
 }

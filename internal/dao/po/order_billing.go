@@ -17,9 +17,9 @@ type OrderBilling struct {
 	DrivingMileageOutsideRegion float64     `json:"driving_mileage_outside_region" orm:"driving_mileage_outside_region" ` // 区域外行驶里程；单位：公里
 	DrivingDuration             int         `json:"driving_duration"               orm:"driving_duration"               ` // 行驶时长；单位：分钟
 	WaitingDuration             int         `json:"waiting_duration"               orm:"waiting_duration"               ` // 等候时长；单位：分钟
-	BillingRuleId               string      `json:"billing_rule_id"                orm:"billing_rule_id"                ` // 计费编号
-	BillingRules                string      `json:"billing_rules"                  orm:"billing_rules"                  ` // 计费规则
-	BillingDetails              string      `json:"billing_details"                orm:"billing_details"                ` // 计费明细
+	BillingRuleId               string      `json:"billing_rule_id"                orm:"billing_rule_id"                ` // 计费规则编号
+	BillingRuleDetails          string      `json:"billing_rule_details"           orm:"billing_rule_details"           ` // 计费规则明细
+	FeeDetails                  string      `json:"fee_details"                    orm:"fee_details"                    ` // 费用明细
 	TotalAmount                 float64     `json:"total_amount"                   orm:"total_amount"                   ` // 总金额；单位：元
 	CreatedAt                   *gtime.Time `json:"created_at"                     orm:"created_at"                     ` // 创建时间
 	UpdatedAt                   *gtime.Time `json:"updated_at"                     orm:"updated_at"                     ` // 更新时间

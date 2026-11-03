@@ -21,7 +21,7 @@ type OrderEstimate struct {
 	DestinationLongitude         float64     `json:"destination_longitude"           orm:"destination_longitude"           ` // 目的地经度
 	DestinationLatitude          float64     `json:"destination_latitude"            orm:"destination_latitude"            ` // 目的地纬度
 	BillingRuleId                string      `json:"billing_rule_id"                 orm:"billing_rule_id"                 ` // 计费规则编号
-	BillingRules                 string      `json:"billing_rules"                   orm:"billing_rules"                   ` // 计费规则
+	BillingRuleDetails           string      `json:"billing_rule_details"            orm:"billing_rule_details"            ` // 计费规则明细
 	EstimateMileage              float64     `json:"estimate_mileage"                orm:"estimate_mileage"                ` // 预估里程；单位：公里
 	EstimateMileageInsideRegion  float64     `json:"estimate_mileage_inside_region"  orm:"estimate_mileage_inside_region"  ` // 预估区域内里程；单位：公里
 	EstimateMileageOutsideRegion float64     `json:"estimate_mileage_outside_region" orm:"estimate_mileage_outside_region" ` // 预估区域外里程；单位：公里

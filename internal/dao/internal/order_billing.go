@@ -28,9 +28,9 @@ type OrderBillingColumns struct {
 	DrivingMileageOutsideRegion string // 区域外行驶里程；单位：公里
 	DrivingDuration             string // 行驶时长；单位：分钟
 	WaitingDuration             string // 等候时长；单位：分钟
-	BillingRuleId               string // 计费编号
-	BillingRules                string // 计费规则
-	BillingDetails              string // 计费明细
+	BillingRuleId               string // 计费规则编号
+	BillingRuleDetails          string // 计费规则明细
+	FeeDetails                  string // 费用明细
 	TotalAmount                 string // 总金额；单位：元
 	CreatedAt                   string // 创建时间
 	UpdatedAt                   string // 更新时间
@@ -47,8 +47,8 @@ var orderBillingColumns = OrderBillingColumns{
 	DrivingDuration:             "driving_duration",
 	WaitingDuration:             "waiting_duration",
 	BillingRuleId:               "billing_rule_id",
-	BillingRules:                "billing_rules",
-	BillingDetails:              "billing_details",
+	BillingRuleDetails:          "billing_rule_details",
+	FeeDetails:                  "fee_details",
 	TotalAmount:                 "total_amount",
 	CreatedAt:                   "created_at",
 	UpdatedAt:                   "updated_at",

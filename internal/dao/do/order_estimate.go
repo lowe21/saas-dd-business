@@ -23,7 +23,7 @@ type OrderEstimate struct {
 	DestinationLongitude         any         // 目的地经度
 	DestinationLatitude          any         // 目的地纬度
 	BillingRuleId                any         // 计费规则编号
-	BillingRules                 any         // 计费规则
+	BillingRuleDetails           any         // 计费规则明细
 	EstimateMileage              any         // 预估里程；单位：公里
 	EstimateMileageInsideRegion  any         // 预估区域内里程；单位：公里
 	EstimateMileageOutsideRegion any         // 预估区域外里程；单位：公里
