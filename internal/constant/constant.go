@@ -5,6 +5,7 @@ const (
 	GeoIdleDriverRadius    = 5
 	LbsParseCoordinatesKey = "lbs:parse:coordinates"
 	LbsDirectionCyclingKey = "lbs:direction:cycling"
+	LbsDirectionDrivingKey = "lbs:direction:driving"
 	RegionFenceKey         = "region:fence"
 )
 
