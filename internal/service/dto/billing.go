@@ -26,19 +26,6 @@ type (
 )
 
 type (
-	BillingRuleAddIn struct {
-		RegionID           string               // 区域编号
-		BillingRuleName    string               // 计费规则名称
-		BillingRuleDetails []*BillingRuleDetail // 计费规则明细
-		IsDefault          bool                 // 是否默认
-		Status             bool                 // 状态；true=启用，false=禁用
-	}
-	BillingRuleAddOut struct {
-		BillingRuleID string // 计费规则编号
-	}
-)
-
-type (
 	BillingRuleInfoIn struct {
 		BillingRuleID string // 计费规则编号
 	}
@@ -46,6 +33,7 @@ type (
 		RegionID           string               // 区域编号
 		BillingRuleName    string               // 计费规则名称
 		BillingRuleDetails []*BillingRuleDetail // 计费规则明细
+		DirectionPolicy    string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		IsDefault          bool                 // 是否默认
 		Status             bool                 // 状态；true=启用，false=禁用
 		Version            int                  // 乐观锁版本号

@@ -26,7 +26,7 @@ type BillingRuleColumns struct {
 	RegionId           string // 地区编号
 	BillingRuleName    string // 计费规则名称
 	BillingRuleDetails string // 计费规则明细
-	DirectionPolicy    string // 路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+	DirectionPolicy    string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	IsDefault          string // 是否默认；0=否，1=是
 	Status             string // 状态；0=禁用，1=启用
 	CreatedAt          string // 创建时间

@@ -25,6 +25,7 @@ import (
 //   - out.RegionID: 区域编号
 //   - out.BillingRuleName: 计费规则名称
 //   - out.BillingRuleDetails: 计费规则
+//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 乐观锁版本号
@@ -52,6 +53,7 @@ func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out 
 //   - out.RegionID: 区域编号
 //   - out.BillingRuleName: 计费规则名称
 //   - out.BillingRuleDetails: 计费规则
+//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 乐观锁版本号
@@ -66,7 +68,7 @@ func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) 
 
 	billingRuleDetails := make([]*dto.BillingRuleDetail, 0)
 	if billingRuleEntity.BillingRuleDetails != "" {
-		if err = gjson.Unmarshal([]byte(billingRuleEntity.BillingRuleDetails), billingRuleDetails); err != nil {
+		if err = gjson.Unmarshal([]byte(billingRuleEntity.BillingRuleDetails), &billingRuleDetails); err != nil {
 			return
 		}
 	}
@@ -75,6 +77,7 @@ func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) 
 		RegionID:           billingRuleEntity.RegionId,
 		BillingRuleName:    billingRuleEntity.BillingRuleName,
 		BillingRuleDetails: billingRuleDetails,
+		DirectionPolicy:    billingRuleEntity.DirectionPolicy,
 		IsDefault:          gconv.Bool(billingRuleEntity.IsDefault),
 		Status:             gconv.Bool(billingRuleEntity.Status),
 		Version:            billingRuleEntity.Version,
