@@ -11,11 +11,9 @@ import (
 	"github.com/gogf/gf/v2/os/gcache"
 
 	"github.com/lowe21/lxv/pkg/errcode"
-	"github.com/lowe21/lxv/pkg/model"
 
 	"saas-dd-business/internal/constant"
-	"saas-dd-business/internal/dao"
-	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -29,26 +27,22 @@ import (
 //   - out.Polygon: 多边形
 //   - err: 错误
 func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.RegionFenceOut, err error) {
-	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
-		dao.Region.RegionId, in.RegionID,
-	))
+	regionInfoOut, err := service.Region().Info(ctx, &dto.RegionInfoIn{
+		RegionID: in.RegionID,
+	})
 	if err != nil {
 		return
 	}
-	if regionEntity == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "区域围栏不存在")
-		return
-	}
 
-	value, err := gcache.GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%s:%d", constant.RegionFenceKey, regionEntity.RegionId, regionEntity.Version), func(ctx context.Context) (value any, err error) {
-		if regionEntity.RegionFence == "" {
+	value, err := gcache.GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%s:%d", constant.RegionFenceKey, in.RegionID, regionInfoOut.Version), func(ctx context.Context) (value any, err error) {
+		if regionInfoOut.RegionFence == "" {
 			return &dto.RegionFenceOut{
 				Polygon: geometry.NewPoly(nil, nil, nil),
 			}, nil
 		}
 
 		geoJSON := &dto.RegionFenceGeoJSON{}
-		if err = gjson.Unmarshal([]byte(regionEntity.RegionFence), geoJSON); err != nil {
+		if err = gjson.Unmarshal([]byte(regionInfoOut.RegionFence), geoJSON); err != nil {
 			return
 		}
 		if geoJSON.Type != "Polygon" {

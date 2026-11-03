@@ -1,0 +1,77 @@
+package region
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/util/gconv"
+
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+)
+
+// Info 区域信息
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.RegionID: 区域编号
+//
+// 返回:
+//   - out.RegionCode: 区域编码
+//   - out.RegionName: 区域名称
+//   - out.RegionFence: 区域围栏
+//   - out.BillingRuleID: 计费规则编号
+//   - out.Status: 状态；true=启用，false=禁用
+//   - out.Sort: 排序
+//   - out.Version: 乐观锁版本号
+//   - err: 错误
+func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
+	regionInfoOut, err := service.Region().InfoOrNil(ctx, in)
+	if err != nil {
+		return
+	}
+	if regionInfoOut == nil {
+		err = errcode.New(errcode.ErrValidationFailed, "区域不存在")
+		return
+	}
+
+	return regionInfoOut, nil
+}
+
+// InfoOrNil 区域信息，可以返回nil
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.RegionID: 区域编号
+//
+// 返回:
+//   - out.RegionCode: 区域编码
+//   - out.RegionName: 区域名称
+//   - out.RegionFence: 区域围栏
+//   - out.BillingRuleID: 计费规则编号
+//   - out.Status: 状态；true=启用，false=禁用
+//   - out.Sort: 排序
+//   - out.Version: 乐观锁版本号
+//   - err: 错误
+func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
+	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
+		dao.Region.RegionId, in.RegionID,
+	))
+	if err != nil || regionEntity == nil {
+		return
+	}
+
+	return &dto.RegionInfoOut{
+		RegionCode:    regionEntity.RegionCode,
+		RegionName:    regionEntity.RegionName,
+		RegionFence:   regionEntity.RegionFence,
+		BillingRuleID: regionEntity.BillingRuleId,
+		Status:        gconv.Bool(regionEntity.Status),
+		Sort:          regionEntity.Sort,
+		Version:       regionEntity.Version,
+	}, nil
+}

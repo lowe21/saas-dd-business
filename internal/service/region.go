@@ -22,6 +22,70 @@ type (
 		//   - out.Polygon: 多边形
 		//   - err: 错误
 		Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.RegionFenceOut, err error)
+		// Info 区域信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.RegionCode: 区域编码
+		//   - out.RegionName: 区域名称
+		//   - out.RegionFence: 区域围栏
+		//   - out.BillingRuleID: 计费规则编号
+		//   - out.Status: 状态；true=启用，false=禁用
+		//   - out.Sort: 排序
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
+		// InfoOrNil 区域信息，可以返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.RegionCode: 区域编码
+		//   - out.RegionName: 区域名称
+		//   - out.RegionFence: 区域围栏
+		//   - out.BillingRuleID: 计费规则编号
+		//   - out.Status: 状态；true=启用，false=禁用
+		//   - out.Sort: 排序
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
+		// InfoByRegionCode 区域信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionCode: 区域编码
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.RegionName: 区域名称
+		//   - out.RegionFence: 区域围栏
+		//   - out.BillingRuleID: 计费规则编号
+		//   - out.Status: 状态；true=启用，false=禁用
+		//   - out.Sort: 排序
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
+		// InfoByRegionCodeOrNil 区域信息，可以返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionCode: 区域编码
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.RegionName: 区域名称
+		//   - out.RegionFence: 区域围栏
+		//   - out.BillingRuleID: 计费规则编号
+		//   - out.Status: 状态；true=启用，false=禁用
+		//   - out.Sort: 排序
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		InfoByRegionCodeOrNil(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
 		// Location 区域定位
 		//
 		// 参数:
@@ -31,6 +95,7 @@ type (
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
+		//   - out.BillingRuleID: 计费规则编号
 		//   - err: 错误
 		Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error)
 	}
