@@ -12,6 +12,7 @@ import (
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
+	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/do"
 	"saas-dd-business/internal/dao/po"
@@ -116,7 +117,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 
 	if startingPrice > 0 {
 		startingFee := &dto.BillingEstimateItem{
-			FeeCode:     "STARTING_FEE",
+			FeeCode:     constant.FeeCodeStartingFee,
 			FeeName:     "起步价",
 			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", billingRuleItem.StartTime, billingRuleItem.EndTime, startingPrice),
 			FeeAmount:   fmt.Sprintf("%.2f", startingPrice),
@@ -142,7 +143,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	if mileage := estimateMileage - startingPriceIncludeMileage; mileage > 0 {
 		if mileageAmount := math.Ceil(mileage) * mileagePrice; mileageAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
-				FeeCode:     "MILEAGE_FEE",
+				FeeCode:     constant.FeeCodeMileageFee,
 				FeeName:     "里程费",
 				FeeDescribe: fmt.Sprintf("超出%.1f公里", mileage),
 				FeeAmount:   fmt.Sprintf("%.2f", mileageAmount),
@@ -154,7 +155,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	if duration := estimateDuration - startingPriceIncludeDuration; duration > 0 {
 		if durationAmount := math.Ceil(duration) * durationPrice; durationAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
-				FeeCode:     "DURATION_FEE",
+				FeeCode:     constant.FeeCodeDurationFee,
 				FeeName:     "时长费",
 				FeeDescribe: fmt.Sprintf("超出%.0f分钟", duration),
 				FeeAmount:   fmt.Sprintf("%.2f", durationAmount),

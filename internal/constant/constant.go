@@ -15,3 +15,10 @@ const (
 	DirectionPolicyShortDistance = "SHORT_DISTANCE" // 距离最短
 	DirectionPolicyLeastDuration = "LEAST_DURATION" // 时长最少
 )
+
+// 费用编码
+const (
+	FeeCodeStartingFee = "STARTING_FEE" // 起步价
+	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
+	FeeCodeDurationFee = "DURATION_FEE" // 时长费
+)
