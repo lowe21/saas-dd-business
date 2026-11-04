@@ -12,7 +12,7 @@ import (
 
 type (
 	IGeo interface {
-		// RemoveIdleDriver 移除空闲司机地理位置
+		// RemoveIdleDriver 移除空闲司机
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -22,7 +22,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		RemoveIdleDriver(ctx context.Context, in *dto.GeoRemoveIdleDriverIn) (out *dto.GeoRemoveIdleDriverOut, err error)
-		// SearchIdleDriver 搜索空闲司机地理位置
+		// SearchIdleDriver 搜索空闲司机
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -34,7 +34,7 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn) (out *dto.GeoSearchIdleDriverOut, err error)
-		// SetIdleDriver 设置空闲司机地理位置
+		// SetIdleDriver 设置空闲司机
 		//
 		// 参数:
 		//   - ctx: 上下文

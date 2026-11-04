@@ -38,7 +38,7 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
-		// InfoOrNil 区域信息，可以返回nil
+		// InfoOrNil 区域信息，不存在则返回nil
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -70,7 +70,7 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
-		// InfoByRegionCodeOrNil 区域信息，可以返回nil
+		// InfoByRegionCodeOrNil 区域信息，不存在则返回nil
 		//
 		// 参数:
 		//   - ctx: 上下文

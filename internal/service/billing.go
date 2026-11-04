@@ -47,7 +47,7 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error)
-		// RuleInfoOrNil 计费规则信息，可以返回nil
+		// RuleInfoOrNil 计费规则信息，不存在则返回nil
 		//
 		// 参数:
 		//   - ctx: 上下文
