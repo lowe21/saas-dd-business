@@ -1,0 +1,86 @@
+package user
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
+)
+
+// AddOrGetUserID 添加用户，已存在则返回用户编号
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.PhoneNumber: 手机号码
+//   - in.Name: 名称
+//   - in.CreateReason: 创建原因
+//
+// 返回:
+//   - out.UserID: 用户编号
+//   - err: 错误
+func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn) (out *dto.UserAddOrGetUserIDOut, err error) {
+	userInfoOut, err := service.User().InfoByPhoneNumberOrNil(ctx, &dto.UserInfoByPhoneNumberIn{
+		PhoneNumber: in.PhoneNumber,
+	})
+	if err != nil {
+		return
+	}
+	if userInfoOut != nil {
+		return &dto.UserAddOrGetUserIDOut{
+			UserID: userInfoOut.UserID,
+		}, nil
+	}
+
+	userID := util.Unique()
+
+	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
+		if _, err = model.InsertOne[po.User](ctx, dao.User, &do.User{
+			UserId:       userID,
+			PhoneNumber:  in.PhoneNumber,
+			Name:         in.Name,
+			Status:       constant.UserStatusNormal,
+			CreateReason: in.CreateReason,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.User.UserId: userID,
+		}), model.WithInvalidateUK(gdb.Map{
+			dao.User.PhoneNumber: in.PhoneNumber,
+		})); err != nil {
+			return
+		}
+		if _, err = model.InsertOne[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
+			UserId: userID,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.UserAccount.UserId: userID,
+		})); err != nil {
+			return
+		}
+		if _, err = model.InsertOne[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
+			UserId: userID,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.UserOrder.UserId: userID,
+		})); err != nil {
+			return
+		}
+		_, err = model.InsertOne[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
+			UserId: userID,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.UserSetting.UserId: userID,
+		}))
+		return
+	}); err != nil {
+		return
+	}
+
+	return &dto.UserAddOrGetUserIDOut{
+		UserID: userID,
+	}, nil
+}
