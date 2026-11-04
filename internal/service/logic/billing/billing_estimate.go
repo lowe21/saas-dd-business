@@ -110,6 +110,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	}
 	mileagePrice := billingRuleItem.MileagePrice
 	durationPrice := billingRuleItem.DurationPrice
+	estimateID := util.Unique()
 	estimateMileage := lbsDirectionDrivingOut.Distance
 	estimateDuration := lbsDirectionDrivingOut.Duration
 	estimateDetails := make([]*dto.BillingEstimateItem, 0)
@@ -164,7 +165,6 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		}
 	}
 
-	estimateID := util.Unique()
 	if _, err = model.InsertOne[po.BillingEstimate](ctx, dao.BillingEstimate, &do.BillingEstimate{
 		EstimateId:           estimateID,
 		RegionId:             regionLocationOut.RegionID,
