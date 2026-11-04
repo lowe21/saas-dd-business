@@ -26,11 +26,11 @@ type UserColumns struct {
 	PhoneNumber   string // 手机号码
 	Name          string // 名称
 	Gender        string // 性别；MALE=男，FEMALE=女
-	RegionId      string // 区域编号
 	TokenId       string // 令牌编号
 	SessionKey    string // 会话密钥
 	Status        string // 状态；NORMAL=正常，DISABLED=已禁用
 	DisableReason string // 禁用原因
+	CreateReason  string // 创建原因
 	CreatedAt     string // 创建时间
 	UpdatedAt     string // 更新时间
 	Version       string // 乐观锁版本号
@@ -43,11 +43,11 @@ var userColumns = UserColumns{
 	PhoneNumber:   "phone_number",
 	Name:          "name",
 	Gender:        "gender",
-	RegionId:      "region_id",
 	TokenId:       "token_id",
 	SessionKey:    "session_key",
 	Status:        "status",
 	DisableReason: "disable_reason",
+	CreateReason:  "create_reason",
 	CreatedAt:     "created_at",
 	UpdatedAt:     "updated_at",
 	Version:       "version",

@@ -17,11 +17,11 @@ type User struct {
 	PhoneNumber   any         // 手机号码
 	Name          any         // 名称
 	Gender        any         // 性别；MALE=男，FEMALE=女
-	RegionId      any         // 区域编号
 	TokenId       any         // 令牌编号
 	SessionKey    any         // 会话密钥
 	Status        any         // 状态；NORMAL=正常，DISABLED=已禁用
 	DisableReason any         // 禁用原因
+	CreateReason  any         // 创建原因
 	CreatedAt     *gtime.Time // 创建时间
 	UpdatedAt     *gtime.Time // 更新时间
 	Version       any         // 乐观锁版本号
