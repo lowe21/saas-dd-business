@@ -46,7 +46,7 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 			return
 		}
 		if geoJSON.Type != "Polygon" {
-			err = errcode.New(errcode.ErrValidationFailed, "区域围栏无效")
+			err = errcode.New(errcode.ErrValidationFailed, "当前区域围栏设置错误")
 			return
 		}
 

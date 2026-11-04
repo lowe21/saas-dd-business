@@ -75,7 +75,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		}
 	}
 	if regionInfoOut == nil || !regionInfoOut.Status {
-		err = errcode.New(errcode.ErrValidationFailed, "抱歉，当前区域暂未开通服务")
+		err = errcode.New(errcode.ErrValidationFailed, "当前区域暂未开通服务")
 		return
 	}
 
