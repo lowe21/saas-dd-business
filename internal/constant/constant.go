@@ -1,12 +1,13 @@
 package constant
 
 const (
-	GeoIdleDriverKey       = "geo:idle:driver"
-	GeoIdleDriverRadius    = 5
-	LbsParseCoordinatesKey = "lbs:parse:coordinates"
-	LbsDirectionCyclingKey = "lbs:direction:cycling"
-	LbsDirectionDrivingKey = "lbs:direction:driving"
-	RegionFenceKey         = "region:fence"
+	GeoIdleDriverKey          = "geo:idle:driver"
+	GeoIdleDriverRadius       = 5
+	LbsParseCoordinatesKey    = "lbs:parse:coordinates"
+	LbsDirectionCyclingKey    = "lbs:direction:cycling"
+	LbsDirectionDrivingKey    = "lbs:direction:driving"
+	RegionFenceKey            = "region:fence"
+	UserDailyOrderCancelLimit = 5
 )
 
 // 路线规划策略
@@ -21,4 +22,22 @@ const (
 	FeeCodeStartingFee = "STARTING_FEE" // 起步价
 	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
 	FeeCodeDurationFee = "DURATION_FEE" // 时长费
+)
+
+// 订单类型
+const (
+	OrderTypeMyself = "MYSELF" // 给自己叫
+	OrderTypeFriend = "FRIEND" // 帮朋友叫
+)
+
+// 支付类型
+const (
+	PaymentTypeOrderer   = "ORDERER"   // 下单人支付
+	PaymentTypePassenger = "PASSENGER" // 乘车人支付
+)
+
+// 用户状态
+const (
+	UserStatusNormal   = "NORMAL"   // 正常
+	UserStatusDisabled = "DISABLED" // 已禁用
 )
