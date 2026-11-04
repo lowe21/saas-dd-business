@@ -30,52 +30,6 @@ type (
 		//   - out.EstimateAmount: 预估金额
 		//   - err: 错误
 		Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out *dto.BillingEstimateOut, err error)
-		// RuleDetail 计费规则明细
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.BillingRuleID: 计费规则编号
-		//   - in.BillingTime: 计费时间
-		//
-		// 返回:
-		//   - out.StartTime: 开始时间
-		//   - out.EndTime: 结束时间
-		//   - out.StartingPriceInsideRegion: 区域内起步价；单位：元
-		//   - out.StartingPriceInsideRegionIncludeMileage: 区域内起步价包含里程；单位：公里
-		//   - out.StartingPriceInsideRegionIncludeDuration: 区域内起步价包含时长；单位：分钟
-		//   - out.StartingPriceOutsideRegion: 区域外起步价；单位：元
-		//   - out.StartingPriceOutsideRegionIncludeMileage: 区域外起步价包含里程；单位：公里
-		//   - out.StartingPriceOutsideRegionIncludeDuration: 区域外起步价包含时长；单位：分钟
-		//   - out.MileagePrice: 里程费；单位：元/公里
-		//   - out.DurationPrice: 时长费；单位：元/分钟
-		//   - out.FreeWaitingDuration: 免费等候时长；单位：分钟
-		//   - out.WaitingPrice: 等候费；单位：元/分钟
-		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - err: 错误
-		RuleDetail(ctx context.Context, in *dto.BillingRuleDetailIn) (out *dto.BillingRuleDetailOut, err error)
-		// RuleDetailOrNil 计费规则明细，可以返回nil
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.BillingRuleID: 计费规则编号
-		//   - in.BillingTime: 计费时间
-		//
-		// 返回:
-		//   - out.StartTime: 开始时间
-		//   - out.EndTime: 结束时间
-		//   - out.StartingPriceInsideRegion: 区域内起步价；单位：元
-		//   - out.StartingPriceInsideRegionIncludeMileage: 区域内起步价包含里程；单位：公里
-		//   - out.StartingPriceInsideRegionIncludeDuration: 区域内起步价包含时长；单位：分钟
-		//   - out.StartingPriceOutsideRegion: 区域外起步价；单位：元
-		//   - out.StartingPriceOutsideRegionIncludeMileage: 区域外起步价包含里程；单位：公里
-		//   - out.StartingPriceOutsideRegionIncludeDuration: 区域外起步价包含时长；单位：分钟
-		//   - out.MileagePrice: 里程费；单位：元/公里
-		//   - out.DurationPrice: 时长费；单位：元/分钟
-		//   - out.FreeWaitingDuration: 免费等候时长；单位：分钟
-		//   - out.WaitingPrice: 等候费；单位：元/分钟
-		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - err: 错误
-		RuleDetailOrNil(ctx context.Context, in *dto.BillingRuleDetailIn) (out *dto.BillingRuleDetailOut, err error)
 		// RuleInfo 计费规则信息
 		//
 		// 参数:

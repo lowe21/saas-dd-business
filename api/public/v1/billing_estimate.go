@@ -15,12 +15,10 @@ type (
 		DestinationLatitude  float64 `json:"destinationLatitude"  valid:"required|between:-90,90"   description:"目的地纬度"`
 	}
 	BillingEstimateRes struct {
-		EstimateMileage              float64                  `json:"estimateMileage"              description:"预估里程；单位：公里"`
-		EstimateMileageInsideRegion  float64                  `json:"estimateMileageInsideRegion"  description:"预估区域内里程；单位：公里"`
-		EstimateMileageOutsideRegion float64                  `json:"estimateMileageOutsideRegion" description:"预估区域外里程；单位：公里"`
-		EstimateDuration             int                      `json:"estimateDuration"             description:"预估时长；单位：分钟"`
-		EstimateDetails              []*BillingEstimateDetail `json:"estimateDetails"              description:"预估明细"`
-		EstimateAmount               string                   `json:"estimateAmount"               description:"预估金额；单位：元"`
+		EstimateMileage  float64                  `json:"estimateMileage"  description:"预估里程；单位：公里"`
+		EstimateDuration float64                  `json:"estimateDuration" description:"预估时长；单位：分钟"`
+		EstimateDetails  []*BillingEstimateDetail `json:"estimateDetails"  description:"预估明细"`
+		EstimateAmount   string                   `json:"estimateAmount"   description:"预估金额；单位：元"`
 	}
 	BillingEstimateDetail struct {
 		FeeCode     string `json:"feeCode"     description:"费用编码"`

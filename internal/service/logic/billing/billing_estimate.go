@@ -48,15 +48,29 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		return
 	}
 
-	billingRuleDetailOut, err := service.Billing().RuleDetailOrNil(ctx, &dto.BillingRuleDetailIn{
+	billingRuleInfoOut, err := service.Billing().RuleInfoOrNil(ctx, &dto.BillingRuleInfoIn{
 		BillingRuleID: regionLocationOut.BillingRuleID,
-		BillingTime:   gtime.Now().Format("H:i"),
 	})
 	if err != nil {
 		return
 	}
-	if billingRuleDetailOut == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "抱歉，当前区域暂未开通服务")
+	if billingRuleInfoOut == nil || !billingRuleInfoOut.Status {
+		err = errcode.New(errcode.ErrValidationFailed, "当前区域未设置计费规则")
+		return
+	}
+
+	nowTime := gtime.Now().Format("H:i")
+	billingRuleDetail := (*dto.BillingRuleDetail)(nil)
+	for _, billingRuleItem := range billingRuleInfoOut.BillingRuleDetails {
+		startTime := billingRuleItem.StartTime
+		endTime := billingRuleItem.EndTime
+		if (startTime < endTime && nowTime >= startTime && nowTime <= endTime) || (startTime > endTime && (nowTime >= startTime || nowTime <= endTime)) {
+			billingRuleDetail = billingRuleItem
+			break
+		}
+	}
+	if billingRuleDetail == nil {
+		err = errcode.New(errcode.ErrValidationFailed, "当前时段未设置计费规则")
 		return
 	}
 
@@ -65,7 +79,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		OriginLatitude:       in.OriginLatitude,
 		DestinationLongitude: in.DestinationLongitude,
 		DestinationLatitude:  in.DestinationLatitude,
-		Policy:               billingRuleDetailOut.DirectionPolicy,
+		Policy:               billingRuleInfoOut.DirectionPolicy,
 	})
 	if err != nil {
 		return
@@ -79,16 +93,16 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		Y: in.OriginLatitude,
 	})
 	if isInsideRegion {
-		startingPrice = billingRuleDetailOut.StartingPriceInsideRegion
-		startingPriceIncludeMileage = billingRuleDetailOut.StartingPriceInsideRegionIncludeMileage
-		startingPriceIncludeDuration = billingRuleDetailOut.StartingPriceInsideRegionIncludeDuration
+		startingPrice = billingRuleDetail.StartingPriceInsideRegion
+		startingPriceIncludeMileage = billingRuleDetail.StartingPriceInsideRegionIncludeMileage
+		startingPriceIncludeDuration = billingRuleDetail.StartingPriceInsideRegionIncludeDuration
 	} else {
-		startingPrice = billingRuleDetailOut.StartingPriceOutsideRegion
-		startingPriceIncludeMileage = billingRuleDetailOut.StartingPriceOutsideRegionIncludeMileage
-		startingPriceIncludeDuration = billingRuleDetailOut.StartingPriceOutsideRegionIncludeDuration
+		startingPrice = billingRuleDetail.StartingPriceOutsideRegion
+		startingPriceIncludeMileage = billingRuleDetail.StartingPriceOutsideRegionIncludeMileage
+		startingPriceIncludeDuration = billingRuleDetail.StartingPriceOutsideRegionIncludeDuration
 	}
-	mileagePrice := billingRuleDetailOut.MileagePrice
-	durationPrice := billingRuleDetailOut.DurationPrice
+	mileagePrice := billingRuleDetail.MileagePrice
+	durationPrice := billingRuleDetail.DurationPrice
 	estimateMileage := lbsDirectionDrivingOut.Distance
 	estimateDuration := lbsDirectionDrivingOut.Duration
 	estimateDetail := make([]*dto.BillingEstimateDetail, 0)
@@ -98,7 +112,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		startingFee := &dto.BillingEstimateDetail{
 			FeeCode:     "STARTING_FEE",
 			FeeName:     "起步价",
-			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", billingRuleDetailOut.StartTime, billingRuleDetailOut.EndTime, startingPrice),
+			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", billingRuleDetail.StartTime, billingRuleDetail.EndTime, startingPrice),
 			FeeAmount:   fmt.Sprintf("%.2f", startingPrice),
 		}
 		if isInsideRegion {
