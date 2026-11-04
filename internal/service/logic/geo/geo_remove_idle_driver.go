@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// RemoveIdleDriver 移除空闲司机地理位置
+// RemoveIdleDriver 移除空闲司机
 //
 // 参数:
 //   - ctx: 上下文

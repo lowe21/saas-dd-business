@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// SearchIdleDriver 搜索空闲司机地理位置
+// SearchIdleDriver 搜索空闲司机
 //
 // 参数:
 //   - ctx: 上下文

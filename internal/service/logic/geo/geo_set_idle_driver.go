@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// SetIdleDriver 设置空闲司机地理位置
+// SetIdleDriver 设置空闲司机
 //
 // 参数:
 //   - ctx: 上下文
