@@ -22,7 +22,7 @@ type BillingEstimateDao struct {
 // BillingEstimateColumns defines and stores column names for the table dd_billing_estimate.
 type BillingEstimateColumns struct {
 	Id                   string // 自增编号
-	BillEstimateId       string // 计费预估编号
+	EstimateId           string // 预估编号
 	RegionId             string // 区域编号
 	OriginAddress        string // 出发地
 	OriginLongitude      string // 出发地经度
@@ -44,7 +44,7 @@ type BillingEstimateColumns struct {
 // billingEstimateColumns holds the columns for the table dd_billing_estimate.
 var billingEstimateColumns = BillingEstimateColumns{
 	Id:                   "id",
-	BillEstimateId:       "bill_estimate_id",
+	EstimateId:           "estimate_id",
 	RegionId:             "region_id",
 	OriginAddress:        "origin_address",
 	OriginLongitude:      "origin_longitude",

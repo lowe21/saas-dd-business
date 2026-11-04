@@ -19,12 +19,12 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
-//   - in.BillingRuleID: 计费规则编号
+//   - in.RuleID: 规则编号
 //
 // 返回:
 //   - out.RegionID: 区域编号
-//   - out.BillingRuleName: 计费规则名称
-//   - out.BillingRuleDetails: 计费规则
+//   - out.RuleName: 规则名称
+//   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
@@ -47,12 +47,12 @@ func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out 
 //
 // 参数:
 //   - ctx: 上下文
-//   - in.BillingRuleID: 计费规则编号
+//   - in.RuleID: 规则编号
 //
 // 返回:
 //   - out.RegionID: 区域编号
-//   - out.BillingRuleName: 计费规则名称
-//   - out.BillingRuleDetails: 计费规则
+//   - out.RuleName: 规则名称
+//   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
@@ -60,26 +60,26 @@ func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out 
 //   - err: 错误
 func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error) {
 	billingRuleEntity, err := model.FindOne[po.BillingRule](ctx, dao.BillingRule, model.WithUK(
-		dao.BillingRule.BillingRuleId, in.BillingRuleID,
+		dao.BillingRule.RuleId, in.RuleID,
 	))
 	if err != nil || billingRuleEntity == nil {
 		return
 	}
 
-	billingRuleDetails := make([]*dto.BillingRuleDetail, 0)
-	if billingRuleEntity.BillingRuleDetails != "" {
-		if err = gjson.Unmarshal([]byte(billingRuleEntity.BillingRuleDetails), &billingRuleDetails); err != nil {
+	ruleDetails := make([]*dto.BillingRuleItem, 0)
+	if billingRuleEntity.RuleDetails != "" {
+		if err = gjson.Unmarshal([]byte(billingRuleEntity.RuleDetails), &ruleDetails); err != nil {
 			return
 		}
 	}
 
 	return &dto.BillingRuleInfoOut{
-		RegionID:           billingRuleEntity.RegionId,
-		BillingRuleName:    billingRuleEntity.BillingRuleName,
-		BillingRuleDetails: billingRuleDetails,
-		DirectionPolicy:    billingRuleEntity.DirectionPolicy,
-		IsDefault:          gconv.Bool(billingRuleEntity.IsDefault),
-		Status:             gconv.Bool(billingRuleEntity.Status),
-		Version:            billingRuleEntity.Version,
+		RegionID:        billingRuleEntity.RegionId,
+		RuleName:        billingRuleEntity.RuleName,
+		RuleDetails:     ruleDetails,
+		DirectionPolicy: billingRuleEntity.DirectionPolicy,
+		IsDefault:       gconv.Bool(billingRuleEntity.IsDefault),
+		Status:          gconv.Bool(billingRuleEntity.Status),
+		Version:         billingRuleEntity.Version,
 	}, nil
 }

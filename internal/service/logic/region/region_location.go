@@ -25,13 +25,13 @@ import (
 //
 // 返回:
 //   - out.RegionID: 区域编号
-//   - out.BillingRuleID: 计费规则编号
+//   - out.RuleID: 规则编号
 //   - err: 错误
 func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error) {
 	point := fmt.Sprintf("POINT(%f %f)", in.Longitude, in.Latitude)
 
 	regionEntities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
-		dao.Region.RegionId, dao.Region.BillingRuleId,
+		dao.Region.RegionId, dao.Region.RuleId,
 	), model.WithCondition(gdb.Map{
 		model.WherePointInPolygon(dao.Region.RegionFence): []string{point, point},
 		dao.Region.Status: true,
@@ -45,8 +45,8 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	}
 	if len(regionEntities) > 0 {
 		return &dto.RegionLocationOut{
-			RegionID:      regionEntities[0].RegionId,
-			BillingRuleID: regionEntities[0].BillingRuleId,
+			RegionID: regionEntities[0].RegionId,
+			RuleID:   regionEntities[0].RuleId,
 		}, nil
 	}
 
@@ -80,7 +80,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	}
 
 	return &dto.RegionLocationOut{
-		RegionID:      regionInfoOut.RegionID,
-		BillingRuleID: regionInfoOut.BillingRuleID,
+		RegionID: regionInfoOut.RegionID,
+		RuleID:   regionInfoOut.RuleID,
 	}, nil
 }

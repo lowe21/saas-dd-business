@@ -22,13 +22,13 @@ type (
 		RegionID string // 区域编号
 	}
 	RegionInfoOut struct {
-		RegionCode    string // 区域编码
-		RegionName    string // 区域名称
-		RegionFence   string // 区域围栏
-		BillingRuleID string // 计费规则编号
-		Status        bool   // 状态；true=启用，false=禁用
-		Sort          int    // 排序
-		Version       int    // 乐观锁版本号
+		RegionCode  string // 区域编码
+		RegionName  string // 区域名称
+		RegionFence string // 区域围栏
+		RuleID      string // 规则编号
+		Status      bool   // 状态；true=启用，false=禁用
+		Sort        int    // 排序
+		Version     int    // 乐观锁版本号
 	}
 )
 
@@ -37,13 +37,13 @@ type (
 		RegionCode string // 区域编码
 	}
 	RegionInfoByRegionCodeOut struct {
-		RegionID      string // 区域编号
-		RegionName    string // 区域名称
-		RegionFence   string // 区域围栏
-		BillingRuleID string // 计费规则编号
-		Status        bool   // 状态；true=启用，false=禁用
-		Sort          int    // 排序
-		Version       int    // 乐观锁版本号
+		RegionID    string // 区域编号
+		RegionName  string // 区域名称
+		RegionFence string // 区域围栏
+		RuleID      string // 规则编号
+		Status      bool   // 状态；true=启用，false=禁用
+		Sort        int    // 排序
+		Version     int    // 乐观锁版本号
 	}
 )
 
@@ -53,7 +53,7 @@ type (
 		Latitude  float64 // 纬度
 	}
 	RegionLocationOut struct {
-		RegionID      string // 区域编号
-		BillingRuleID string // 计费规则编号
+		RegionID string // 区域编号
+		RuleID   string // 规则编号
 	}
 )

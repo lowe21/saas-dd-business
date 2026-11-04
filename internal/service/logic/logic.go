@@ -5,7 +5,6 @@
 package logic
 
 import (
-	_ "saas-dd-business/internal/service/logic/api"
 	_ "saas-dd-business/internal/service/logic/billing"
 	_ "saas-dd-business/internal/service/logic/geo"
 	_ "saas-dd-business/internal/service/logic/lbs"

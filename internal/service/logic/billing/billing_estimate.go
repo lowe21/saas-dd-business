@@ -10,9 +10,14 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
 
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
 )
 
 // Estimate 计费预估
@@ -27,6 +32,7 @@ import (
 //   - in.DestinationLatitude: 目的地纬度
 //
 // 返回:
+//   - out.EstimateID: 预估编号
 //   - out.EstimateMileage: 预估里程；单位：公里
 //   - out.EstimateDuration: 预估时长；单位：分钟
 //   - out.EstimateDetails: 预估明细
@@ -49,7 +55,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	}
 
 	billingRuleInfoOut, err := service.Billing().RuleInfoOrNil(ctx, &dto.BillingRuleInfoIn{
-		BillingRuleID: regionLocationOut.BillingRuleID,
+		RuleID: regionLocationOut.RuleID,
 	})
 	if err != nil {
 		return
@@ -60,16 +66,16 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	}
 
 	nowTime := gtime.Now().Format("H:i")
-	billingRuleDetail := (*dto.BillingRuleDetail)(nil)
-	for _, billingRuleItem := range billingRuleInfoOut.BillingRuleDetails {
-		startTime := billingRuleItem.StartTime
-		endTime := billingRuleItem.EndTime
+	billingRuleItem := (*dto.BillingRuleItem)(nil)
+	for _, ruleItem := range billingRuleInfoOut.RuleDetails {
+		startTime := ruleItem.StartTime
+		endTime := ruleItem.EndTime
 		if (startTime < endTime && nowTime >= startTime && nowTime <= endTime) || (startTime > endTime && (nowTime >= startTime || nowTime <= endTime)) {
-			billingRuleDetail = billingRuleItem
+			billingRuleItem = ruleItem
 			break
 		}
 	}
-	if billingRuleDetail == nil {
+	if billingRuleItem == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "当前时段未设置计费规则")
 		return
 	}
@@ -93,26 +99,26 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		Y: in.OriginLatitude,
 	})
 	if isInsideRegion {
-		startingPrice = billingRuleDetail.StartingPriceInsideRegion
-		startingPriceIncludeMileage = billingRuleDetail.StartingPriceInsideRegionIncludeMileage
-		startingPriceIncludeDuration = billingRuleDetail.StartingPriceInsideRegionIncludeDuration
+		startingPrice = billingRuleItem.StartingPriceInsideRegion
+		startingPriceIncludeMileage = billingRuleItem.StartingPriceInsideRegionIncludeMileage
+		startingPriceIncludeDuration = billingRuleItem.StartingPriceInsideRegionIncludeDuration
 	} else {
-		startingPrice = billingRuleDetail.StartingPriceOutsideRegion
-		startingPriceIncludeMileage = billingRuleDetail.StartingPriceOutsideRegionIncludeMileage
-		startingPriceIncludeDuration = billingRuleDetail.StartingPriceOutsideRegionIncludeDuration
+		startingPrice = billingRuleItem.StartingPriceOutsideRegion
+		startingPriceIncludeMileage = billingRuleItem.StartingPriceOutsideRegionIncludeMileage
+		startingPriceIncludeDuration = billingRuleItem.StartingPriceOutsideRegionIncludeDuration
 	}
-	mileagePrice := billingRuleDetail.MileagePrice
-	durationPrice := billingRuleDetail.DurationPrice
+	mileagePrice := billingRuleItem.MileagePrice
+	durationPrice := billingRuleItem.DurationPrice
 	estimateMileage := lbsDirectionDrivingOut.Distance
 	estimateDuration := lbsDirectionDrivingOut.Duration
-	estimateDetail := make([]*dto.BillingEstimateDetail, 0)
+	estimateDetails := make([]*dto.BillingEstimateItem, 0)
 	estimateAmount := startingPrice
 
 	if startingPrice > 0 {
-		startingFee := &dto.BillingEstimateDetail{
+		startingFee := &dto.BillingEstimateItem{
 			FeeCode:     "STARTING_FEE",
 			FeeName:     "起步价",
-			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", billingRuleDetail.StartTime, billingRuleDetail.EndTime, startingPrice),
+			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", billingRuleItem.StartTime, billingRuleItem.EndTime, startingPrice),
 			FeeAmount:   fmt.Sprintf("%.2f", startingPrice),
 		}
 		if isInsideRegion {
@@ -130,12 +136,12 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 			}
 			startingFee.FeeDescribe += "）"
 		}
-		estimateDetail = append(estimateDetail, startingFee)
+		estimateDetails = append(estimateDetails, startingFee)
 	}
 
 	if mileage := estimateMileage - startingPriceIncludeMileage; mileage > 0 {
 		if mileageAmount := math.Ceil(mileage) * mileagePrice; mileageAmount > 0 {
-			estimateDetail = append(estimateDetail, &dto.BillingEstimateDetail{
+			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     "MILEAGE_FEE",
 				FeeName:     "里程费",
 				FeeDescribe: fmt.Sprintf("超出%.1f公里", mileage),
@@ -147,7 +153,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 
 	if duration := estimateDuration - startingPriceIncludeDuration; duration > 0 {
 		if durationAmount := math.Ceil(duration) * durationPrice; durationAmount > 0 {
-			estimateDetail = append(estimateDetail, &dto.BillingEstimateDetail{
+			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     "DURATION_FEE",
 				FeeName:     "时长费",
 				FeeDescribe: fmt.Sprintf("超出%.0f分钟", duration),
@@ -157,10 +163,31 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		}
 	}
 
+	estimateID := util.Unique()
+	if _, err = model.InsertOne[po.BillingEstimate](ctx, dao.BillingEstimate, &do.BillingEstimate{
+		EstimateId:           estimateID,
+		RegionId:             regionLocationOut.RegionID,
+		OriginAddress:        in.OriginAddress,
+		OriginLongitude:      in.OriginLongitude,
+		OriginLatitude:       in.OriginLatitude,
+		DestinationAddress:   in.DestinationAddress,
+		DestinationLongitude: in.DestinationLongitude,
+		DestinationLatitude:  in.DestinationLatitude,
+		BillingRuleId:        regionLocationOut.RuleID,
+		BillingRuleDetails:   billingRuleInfoOut.RuleDetails,
+		EstimateMileage:      estimateMileage,
+		EstimateDuration:     estimateDuration,
+		EstimateDetails:      estimateDetails,
+		EstimateAmount:       estimateAmount,
+	}); err != nil {
+		return
+	}
+
 	return &dto.BillingEstimateOut{
+		EstimateID:       estimateID,
 		EstimateMileage:  estimateMileage,
 		EstimateDuration: estimateDuration,
-		EstimateDetails:  estimateDetail,
+		EstimateDetails:  estimateDetails,
 		EstimateAmount:   fmt.Sprintf("%.2f", estimateAmount),
 	}, nil
 }

@@ -24,7 +24,7 @@ import (
 //   - out.RegionID: 区域编号
 //   - out.RegionName: 区域名称
 //   - out.RegionFence: 区域围栏
-//   - out.BillingRuleID: 计费规则编号
+//   - out.RuleID: 规则编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
 //   - out.Version: 乐观锁版本号
@@ -52,7 +52,7 @@ func (r *Region) InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegio
 //   - out.RegionID: 区域编号
 //   - out.RegionName: 区域名称
 //   - out.RegionFence: 区域围栏
-//   - out.BillingRuleID: 计费规则编号
+//   - out.RuleID: 规则编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
 //   - out.Version: 乐观锁版本号
@@ -66,12 +66,12 @@ func (r *Region) InfoByRegionCodeOrNil(ctx context.Context, in *dto.RegionInfoBy
 	}
 
 	return &dto.RegionInfoByRegionCodeOut{
-		RegionID:      regionEntity.RegionId,
-		RegionName:    regionEntity.RegionName,
-		RegionFence:   regionEntity.RegionFence,
-		BillingRuleID: regionEntity.BillingRuleId,
-		Status:        gconv.Bool(regionEntity.Status),
-		Sort:          regionEntity.Sort,
-		Version:       regionEntity.Version,
+		RegionID:    regionEntity.RegionId,
+		RegionName:  regionEntity.RegionName,
+		RegionFence: regionEntity.RegionFence,
+		RuleID:      regionEntity.RuleId,
+		Status:      gconv.Bool(regionEntity.Status),
+		Sort:        regionEntity.Sort,
+		Version:     regionEntity.Version,
 	}, nil
 }

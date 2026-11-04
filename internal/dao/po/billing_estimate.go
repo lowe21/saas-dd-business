@@ -11,7 +11,7 @@ import (
 // BillingEstimate is the golang structure for table billing_estimate.
 type BillingEstimate struct {
 	Id                   uint64      `json:"id"                    orm:"id"                    ` // 自增编号
-	BillEstimateId       string      `json:"bill_estimate_id"      orm:"bill_estimate_id"      ` // 计费预估编号
+	EstimateId           string      `json:"estimate_id"           orm:"estimate_id"           ` // 预估编号
 	RegionId             string      `json:"region_id"             orm:"region_id"             ` // 区域编号
 	OriginAddress        string      `json:"origin_address"        orm:"origin_address"        ` // 出发地
 	OriginLongitude      float64     `json:"origin_longitude"      orm:"origin_longitude"      ` // 出发地经度

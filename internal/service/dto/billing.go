@@ -10,12 +10,13 @@ type (
 		DestinationLatitude  float64 // 目的地纬度
 	}
 	BillingEstimateOut struct {
-		EstimateMileage  float64                  // 预估里程；单位：公里
-		EstimateDuration float64                  // 预估时长；单位：分钟
-		EstimateDetails  []*BillingEstimateDetail // 预估明细
-		EstimateAmount   string                   // 预估金额；单位：元
+		EstimateID       string                 // 预估编号
+		EstimateMileage  float64                // 预估里程；单位：公里
+		EstimateDuration float64                // 预估时长；单位：分钟
+		EstimateDetails  []*BillingEstimateItem // 预估明细
+		EstimateAmount   string                 // 预估金额；单位：元
 	}
-	BillingEstimateDetail struct {
+	BillingEstimateItem struct {
 		FeeCode     string // 费用编码
 		FeeName     string // 费用名称
 		FeeDescribe string // 费用描述
@@ -25,18 +26,18 @@ type (
 
 type (
 	BillingRuleInfoIn struct {
-		BillingRuleID string // 计费规则编号
+		RuleID string // 规则编号
 	}
 	BillingRuleInfoOut struct {
-		RegionID           string               // 区域编号
-		BillingRuleName    string               // 计费规则名称
-		BillingRuleDetails []*BillingRuleDetail // 计费规则明细
-		DirectionPolicy    string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		IsDefault          bool                 // 是否默认
-		Status             bool                 // 状态；true=启用，false=禁用
-		Version            int                  // 乐观锁版本号
+		RegionID        string             // 区域编号
+		RuleName        string             // 规则名称
+		RuleDetails     []*BillingRuleItem // 规则明细
+		DirectionPolicy string             // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		IsDefault       bool               // 是否默认
+		Status          bool               // 状态；true=启用，false=禁用
+		Version         int                // 乐观锁版本号
 	}
-	BillingRuleDetail struct {
+	BillingRuleItem struct {
 		StartTime                                 string  // 开始时间
 		EndTime                                   string  // 结束时间
 		StartingPriceInsideRegion                 float64 // 区域内起步价；单位：元

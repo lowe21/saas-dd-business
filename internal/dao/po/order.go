@@ -29,7 +29,7 @@ type Order struct {
 	EndLongitude         float64     `json:"end_longitude"          orm:"end_longitude"          ` // 结束地经度
 	EndLatitude          float64     `json:"end_latitude"           orm:"end_latitude"           ` // 结束地纬度
 	EstimateId           string      `json:"estimate_id"            orm:"estimate_id"            ` // 预估编号
-	BillingRuleId        string      `json:"billing_rule_id"        orm:"billing_rule_id"        ` // 计费规则编号
+	RuleId               string      `json:"rule_id"                orm:"rule_id"                ` // 规则编号
 	DriverId             string      `json:"driver_id"              orm:"driver_id"              ` // 司机编号
 	DriverPhoneNumber    string      `json:"driver_phone_number"    orm:"driver_phone_number"    ` // 司机手机号码
 	DriverName           string      `json:"driver_name"            orm:"driver_name"            ` // 司机名称

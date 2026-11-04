@@ -13,7 +13,7 @@ import (
 type BillingEstimate struct {
 	g.Meta               `orm:"table:dd_billing_estimate, do:true"`
 	Id                   any         // 自增编号
-	BillEstimateId       any         // 计费预估编号
+	EstimateId           any         // 预估编号
 	RegionId             any         // 区域编号
 	OriginAddress        any         // 出发地
 	OriginLongitude      any         // 出发地经度

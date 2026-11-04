@@ -21,32 +21,32 @@ type BillingRuleDao struct {
 
 // BillingRuleColumns defines and stores column names for the table dd_billing_rule.
 type BillingRuleColumns struct {
-	Id                 string // 自增编号
-	BillingRuleId      string // 计费规则编号
-	RegionId           string // 地区编号
-	BillingRuleName    string // 计费规则名称
-	BillingRuleDetails string // 计费规则明细
-	DirectionPolicy    string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-	IsDefault          string // 是否默认；0=否，1=是
-	Status             string // 状态；0=禁用，1=启用
-	CreatedAt          string // 创建时间
-	UpdatedAt          string // 更新时间
-	Version            string // 乐观锁版本号
+	Id              string // 自增编号
+	RuleId          string // 规则编号
+	RegionId        string // 地区编号
+	RuleName        string // 规则名称
+	RuleDetails     string // 规则明细
+	DirectionPolicy string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+	IsDefault       string // 是否默认；0=否，1=是
+	Status          string // 状态；0=禁用，1=启用
+	CreatedAt       string // 创建时间
+	UpdatedAt       string // 更新时间
+	Version         string // 乐观锁版本号
 }
 
 // billingRuleColumns holds the columns for the table dd_billing_rule.
 var billingRuleColumns = BillingRuleColumns{
-	Id:                 "id",
-	BillingRuleId:      "billing_rule_id",
-	RegionId:           "region_id",
-	BillingRuleName:    "billing_rule_name",
-	BillingRuleDetails: "billing_rule_details",
-	DirectionPolicy:    "direction_policy",
-	IsDefault:          "is_default",
-	Status:             "status",
-	CreatedAt:          "created_at",
-	UpdatedAt:          "updated_at",
-	Version:            "version",
+	Id:              "id",
+	RuleId:          "rule_id",
+	RegionId:        "region_id",
+	RuleName:        "rule_name",
+	RuleDetails:     "rule_details",
+	DirectionPolicy: "direction_policy",
+	IsDefault:       "is_default",
+	Status:          "status",
+	CreatedAt:       "created_at",
+	UpdatedAt:       "updated_at",
+	Version:         "version",
 }
 
 // NewBillingRuleDao creates and returns a new DAO object for table data access.

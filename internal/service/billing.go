@@ -24,6 +24,7 @@ type (
 		//   - in.DestinationLatitude: 目的地纬度
 		//
 		// 返回:
+		//   - out.EstimateID: 预估编号
 		//   - out.EstimateMileage: 预估里程；单位：公里
 		//   - out.EstimateDuration: 预估时长；单位：分钟
 		//   - out.EstimateDetails: 预估明细
@@ -34,12 +35,12 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.BillingRuleID: 计费规则编号
+		//   - in.RuleID: 规则编号
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
-		//   - out.BillingRuleName: 计费规则名称
-		//   - out.BillingRuleDetails: 计费规则
+		//   - out.RuleName: 规则名称
+		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
@@ -50,12 +51,12 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.BillingRuleID: 计费规则编号
+		//   - in.RuleID: 规则编号
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
-		//   - out.BillingRuleName: 计费规则名称
-		//   - out.BillingRuleDetails: 计费规则
+		//   - out.RuleName: 规则名称
+		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
