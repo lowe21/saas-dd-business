@@ -42,7 +42,7 @@ func (r *Region) InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegio
 	return regionInfoOut, nil
 }
 
-// InfoByRegionCodeOrNil 区域信息，可以返回nil
+// InfoByRegionCodeOrNil 区域信息，不存在则返回nil
 //
 // 参数:
 //   - ctx: 上下文
