@@ -1,4 +1,4 @@
-package user
+package order
 
 import (
 	"context"
@@ -17,7 +17,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CheckOrderCreate 检查用户下单
+// PrepareCreate 准备下单
 //
 // 参数:
 //   - ctx: 上下文
@@ -34,7 +34,7 @@ import (
 //   - out.PassengerName: 乘车人名称
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - err: 错误
-func (u *User) CheckOrderCreate(ctx context.Context, in *dto.UserCheckOrderCreateIn) (out *dto.UserCheckOrderCreateOut, err error) {
+func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn) (out *dto.OrderPrepareCreateOut, err error) {
 	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
 		UserID: in.UserID,
 	})
@@ -128,7 +128,7 @@ func (u *User) CheckOrderCreate(ctx context.Context, in *dto.UserCheckOrderCreat
 		return
 	}
 
-	return &dto.UserCheckOrderCreateOut{
+	return &dto.OrderPrepareCreateOut{
 		UserID:               userID,
 		OrdererPhoneNumber:   ordererPhoneNumber,
 		OrdererName:          ordererName,

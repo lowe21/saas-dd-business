@@ -24,24 +24,6 @@ type (
 		//   - out.UserID: 用户编号
 		//   - err: 错误
 		AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn) (out *dto.UserAddOrGetUserIDOut, err error)
-		// CheckOrderCreate 检查用户下单
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.UserID: 用户编号
-		//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
-		//   - in.PassengerPhoneNumber: 乘车人手机号码
-		//   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-		//
-		// 返回:
-		//   - out.UserID: 用户编号
-		//   - out.OrdererPhoneNumber: 下单人手机号码
-		//   - out.OrdererName: 下单人名称
-		//   - out.PassengerPhoneNumber: 乘车人手机号码
-		//   - out.PassengerName: 乘车人名称
-		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-		//   - err: 错误
-		CheckOrderCreate(ctx context.Context, in *dto.UserCheckOrderCreateIn) (out *dto.UserCheckOrderCreateOut, err error)
 		// Info 用户信息
 		//
 		// 参数:

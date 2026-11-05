@@ -54,7 +54,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		return
 	}
 
-	userCheckOrderCreateOut, err := service.User().CheckOrderCreate(ctx, &dto.UserCheckOrderCreateIn{
+	orderPrepareCreateOut, err := service.Order().PrepareCreate(ctx, &dto.OrderPrepareCreateIn{
 		UserID:               in.UserID,
 		OrderType:            in.OrderType,
 		PassengerPhoneNumber: in.PassengerPhoneNumber,
@@ -71,11 +71,11 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			OrderId:              orderID,
 			OrderType:            in.OrderType,
 			RegionId:             regionLocationOut.RegionID,
-			UserId:               userCheckOrderCreateOut.UserID,
-			OrdererPhoneNumber:   userCheckOrderCreateOut.OrdererPhoneNumber,
-			OrdererName:          userCheckOrderCreateOut.OrdererName,
-			PassengerPhoneNumber: userCheckOrderCreateOut.PassengerPhoneNumber,
-			PassengerName:        userCheckOrderCreateOut.PassengerName,
+			UserId:               orderPrepareCreateOut.UserID,
+			OrdererPhoneNumber:   orderPrepareCreateOut.OrdererPhoneNumber,
+			OrdererName:          orderPrepareCreateOut.OrdererName,
+			PassengerPhoneNumber: orderPrepareCreateOut.PassengerPhoneNumber,
+			PassengerName:        orderPrepareCreateOut.PassengerName,
 			OriginAddress:        in.OriginAddress,
 			OriginLongitude:      in.OriginLongitude,
 			OriginLatitude:       in.OriginLatitude,
@@ -84,7 +84,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			DestinationLatitude:  in.DestinationLatitude,
 			EstimateId:           in.EstimateID,
 			RuleId:               regionLocationOut.RuleID,
-			PaymentType:          userCheckOrderCreateOut.PaymentType,
+			PaymentType:          orderPrepareCreateOut.PaymentType,
 			Status:               constant.OrderStatusDispatching,
 			DispatchedAt:         gtime.Now(),
 		}, model.WithInvalidateUK(gdb.Map{
@@ -105,7 +105,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
 			OrderId: orderID,
 		}, model.WithUK(
-			dao.UserOrder.UserId, userCheckOrderCreateOut.UserID,
+			dao.UserOrder.UserId, orderPrepareCreateOut.UserID,
 		), model.WithCondition(gdb.Map{
 			dao.UserOrder.OrderId: "",
 		})); err != nil {
