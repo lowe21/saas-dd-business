@@ -1,5 +1,9 @@
 package dto
 
+import (
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
 type (
 	OrderCreateByUserIn struct {
 		UserID               string  // 用户编号
@@ -21,10 +25,11 @@ type (
 
 type (
 	OrderPrepareCreateIn struct {
-		UserID               string // 用户编号
-		OrderType            string // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
-		PassengerPhoneNumber string // 乘车人手机号码
-		PaymentType          string // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		Now                  *gtime.Time // 当前时间
+		UserID               string      // 用户编号
+		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		PassengerPhoneNumber string      // 乘车人手机号码
+		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 	}
 	OrderPrepareCreateOut struct {
 		UserID               string // 用户编号

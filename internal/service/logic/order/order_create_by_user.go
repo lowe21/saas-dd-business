@@ -38,6 +38,8 @@ import (
 //   - out.OrderID: 订单编号
 //   - err: 错误
 func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error) {
+	now := gtime.Now()
+
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
 		Latitude:  in.OriginLatitude,
@@ -48,13 +50,14 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 
 	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
 		RuleID: regionLocationOut.RuleID,
-		Time:   gtime.Now().Format("H:i"),
+		Time:   now.Format("H:i"),
 	})
 	if err != nil {
 		return
 	}
 
 	orderPrepareCreateOut, err := service.Order().PrepareCreate(ctx, &dto.OrderPrepareCreateIn{
+		Now:                  now,
 		UserID:               in.UserID,
 		OrderType:            in.OrderType,
 		PassengerPhoneNumber: in.PassengerPhoneNumber,
@@ -67,7 +70,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	orderID := util.Unique()
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		if _, err = model.InsertOne[po.Order](ctx, dao.Order, &do.Order{
+		if _, err = model.Insert[po.Order](ctx, dao.Order, &do.Order{
 			OrderId:              orderID,
 			OrderType:            in.OrderType,
 			RegionId:             regionLocationOut.RegionID,
@@ -86,13 +89,15 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			RuleId:               regionLocationOut.RuleID,
 			PaymentType:          orderPrepareCreateOut.PaymentType,
 			Status:               constant.OrderStatusDispatching,
-			DispatchedAt:         gtime.Now(),
+			DispatchedAt:         now,
+			CreatedAt:            now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.Order.OrderId: orderID,
 		})); err != nil {
 			return
 		}
-		if _, err = model.InsertOne[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+
+		if _, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			OrderId:         orderID,
 			RuleId:          regionLocationOut.RuleID,
 			RuleDetails:     billingRuleDetailsOut.RuleDetails,
@@ -102,6 +107,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		})); err != nil {
 			return
 		}
+
 		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
 			OrderId: orderID,
 		}, model.WithUK(
@@ -110,7 +116,40 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			dao.UserOrder.OrderId: "",
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "下单失败，请稍后再试")
+				err = errcode.New(err, "存在进行中订单，请勿重复下单")
+			}
+			return
+		}
+
+		if in.OrderType == constant.OrderTypeFriend {
+			if _, err = model.Insert[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
+				UserId: in.UserID,
+				Date:   now.FormatNew("Y-m-d"),
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.UserOrderFriend.UserId: in.UserID,
+				dao.UserOrderFriend.Date:   now.Format("Y-m-d"),
+			}), model.WithDuplicate(gdb.Map{
+				dao.UserOrderFriend.OrderCount: gdb.Raw(dao.UserOrderFriend.OrderCount),
+			})); err != nil {
+				return
+			}
+
+			if err = model.UpdateOneOrFail[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
+				OrderCount: gdb.Counter{
+					Field: dao.UserOrderFriend.OrderCount,
+					Value: 1,
+				},
+			}, model.WithUK(
+				dao.UserOrderFriend.UserId, in.UserID,
+			), model.WithUK(
+				dao.UserOrderFriend.Date, now.Format("Y-m-d"),
+			), model.WithCondition(gdb.Map{
+				model.WhereLT(dao.UserOrderFriend.OrderCount): constant.UserDailyFriendOrderCreateLimit,
+			})); err != nil {
+				if errcode.Is(err, errcode.ErrOperationFailed) {
+					err = errcode.New(errcode.ErrValidationFailed, "今日帮朋友叫单次数已达上限")
+				}
+				return
 			}
 		}
 		return

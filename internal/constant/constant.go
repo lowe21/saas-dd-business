@@ -1,13 +1,14 @@
 package constant
 
 const (
-	GeoIdleDriverKey          = "geo:idle:driver"
-	GeoIdleDriverRadius       = 5
-	LbsParseCoordinatesKey    = "lbs:parse:coordinates"
-	LbsDirectionCyclingKey    = "lbs:direction:cycling"
-	LbsDirectionDrivingKey    = "lbs:direction:driving"
-	RegionFenceKey            = "region:fence"
-	UserDailyOrderCancelLimit = 5
+	GeoIdleDriverKey                = "geo:idle:driver"
+	GeoIdleDriverRadius             = 5
+	LbsParseCoordinatesKey          = "lbs:parse:coordinates"
+	LbsDirectionCyclingKey          = "lbs:direction:cycling"
+	LbsDirectionDrivingKey          = "lbs:direction:driving"
+	RegionFenceKey                  = "region:fence"
+	UserDailyOrderCancelLimit       = 5
+	UserDailyFriendOrderCreateLimit = 5
 )
 
 // 路线规划策略

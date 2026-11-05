@@ -3,7 +3,6 @@ package order
 import (
 	"context"
 
-	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 
@@ -21,6 +20,7 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
+//   - in.Now: 当前时间
 //   - in.UserID: 用户编号
 //   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 //   - in.PassengerPhoneNumber: 乘车人手机号码
@@ -52,6 +52,20 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	if in.OrderType == constant.OrderTypeFriend {
 		if userInfoOut.PhoneNumber == in.PassengerPhoneNumber {
 			err = errcode.New(errcode.ErrValidationFailed, "乘车人手机号码不能与下单人相同")
+			return
+		}
+
+		userOrderFriendEntity, modErr := model.FindOne[po.UserOrderFriend](ctx, dao.UserOrderFriend, model.WithUK(
+			dao.UserOrderFriend.UserId, in.UserID,
+		), model.WithUK(
+			dao.UserOrderFriend.Date, in.Now.Format("Y-m-d"),
+		))
+		if modErr != nil {
+			err = modErr
+			return
+		}
+		if userOrderFriendEntity != nil && userOrderFriendEntity.OrderCount >= constant.UserDailyFriendOrderCreateLimit {
+			err = errcode.New(errcode.ErrValidationFailed, "今日帮朋友叫单次数已达上限")
 			return
 		}
 
@@ -114,7 +128,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(
 		dao.UserOrderCancel.UserId, userID,
 	), model.WithUK(
-		dao.UserOrderCancel.Date, gtime.Now().Format("Y-m-d"),
+		dao.UserOrderCancel.Date, in.Now.Format("Y-m-d"),
 	))
 	if err != nil {
 		return
