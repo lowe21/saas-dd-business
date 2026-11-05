@@ -147,7 +147,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		}
 	}
 
-	if _, err = model.InsertOne[po.BillingEstimate](ctx, dao.BillingEstimate, &do.BillingEstimate{
+	if _, err = model.Insert[po.BillingEstimate](ctx, dao.BillingEstimate, &do.BillingEstimate{
 		EstimateId:           estimateID,
 		RegionId:             regionLocationOut.RegionID,
 		OriginAddress:        in.OriginAddress,

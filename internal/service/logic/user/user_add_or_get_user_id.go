@@ -43,7 +43,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 	userID := util.Unique()
 
 	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
-		if _, err = model.InsertOne[po.User](ctx, dao.User, &do.User{
+		if _, err = model.Insert[po.User](ctx, dao.User, &do.User{
 			UserId:       userID,
 			PhoneNumber:  in.PhoneNumber,
 			Name:         in.Name,
@@ -57,7 +57,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 			return
 		}
 
-		if _, err = model.InsertOne[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
+		if _, err = model.Insert[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserAccount.UserId: userID,
@@ -65,7 +65,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 			return
 		}
 
-		if _, err = model.InsertOne[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
+		if _, err = model.Insert[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserOrder.UserId: userID,
@@ -73,7 +73,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 			return
 		}
 
-		_, err = model.InsertOne[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
+		_, err = model.Insert[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserSetting.UserId: userID,
