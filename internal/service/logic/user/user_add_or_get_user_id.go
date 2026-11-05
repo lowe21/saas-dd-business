@@ -16,7 +16,7 @@ import (
 	"saas-dd-business/util"
 )
 
-// AddOrGetUserID 添加用户，已存在则返回用户编号
+// AddOrGetUserID 添加用户，存在则返回用户编号
 //
 // 参数:
 //   - ctx: 上下文
@@ -56,6 +56,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		})); err != nil {
 			return
 		}
+
 		if _, err = model.InsertOne[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{
@@ -63,6 +64,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		})); err != nil {
 			return
 		}
+
 		if _, err = model.InsertOne[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{
@@ -70,6 +72,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		})); err != nil {
 			return
 		}
+
 		_, err = model.InsertOne[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{

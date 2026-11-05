@@ -76,5 +76,6 @@ func (u *User) InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPho
 		Status:        userEntity.Status,
 		DisableReason: userEntity.DisableReason,
 		CreateReason:  userEntity.CreateReason,
+		Version:       userEntity.Version,
 	}, nil
 }

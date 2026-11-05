@@ -12,7 +12,7 @@ import (
 
 type (
 	IUser interface {
-		// AddOrGetUserID 添加用户，已存在则返回用户编号
+		// AddOrGetUserID 添加用户，存在则返回用户编号
 		//
 		// 参数:
 		//   - ctx: 上下文

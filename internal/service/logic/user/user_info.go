@@ -76,5 +76,6 @@ func (u *User) InfoOrNil(ctx context.Context, in *dto.UserInfoIn) (out *dto.User
 		Status:        userEntity.Status,
 		DisableReason: userEntity.DisableReason,
 		CreateReason:  userEntity.CreateReason,
+		Version:       userEntity.Version,
 	}, nil
 }
