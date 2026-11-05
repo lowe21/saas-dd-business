@@ -2,9 +2,9 @@ package user
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -22,10 +22,17 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.UserID: 用户编号
+//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+//   - in.PassengerPhoneNumber: 乘车人手机号码
+//   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //
 // 返回:
-//   - out.PhoneNumber: 手机号码
-//   - out.Name: 名称
+//   - out.UserID: 用户编号
+//   - out.OrdererPhoneNumber: 下单人手机号码
+//   - out.OrdererName: 下单人名称
+//   - out.PassengerPhoneNumber: 乘车人手机号码
+//   - out.PassengerName: 乘车人名称
+//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - err: 错误
 func (u *User) CheckOrderCreate(ctx context.Context, in *dto.UserCheckOrderCreateIn) (out *dto.UserCheckOrderCreateOut, err error) {
 	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
@@ -34,38 +41,78 @@ func (u *User) CheckOrderCreate(ctx context.Context, in *dto.UserCheckOrderCreat
 	if err != nil {
 		return
 	}
-	if userInfoOut.Status == constant.UserStatusDisabled {
-		err = errcode.New(errcode.ErrValidationFailed, "下单失败，用户已禁用")
-		return
-	}
+
+	userID := in.UserID
+	ordererPhoneNumber := userInfoOut.PhoneNumber
+	ordererName := userInfoOut.Name
+	passengerPhoneNumber := userInfoOut.PhoneNumber
+	passengerName := userInfoOut.Name
+	paymentType := constant.PaymentTypeOrderer
 
 	if in.OrderType == constant.OrderTypeFriend {
+		if userInfoOut.PhoneNumber == in.PassengerPhoneNumber {
+			err = errcode.New(errcode.ErrValidationFailed, "乘车人手机号码不能与下单人相同")
+			return
+		}
+
+		userAddOrGetUserIDOut, svcErr := service.User().AddOrGetUserID(ctx, &dto.UserAddOrGetUserIDIn{
+			PhoneNumber:  in.PassengerPhoneNumber,
+			Name:         "代驾用户" + gstr.SubStr(in.PassengerPhoneNumber, -4),
+			CreateReason: "帮朋友叫",
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+
+		userInfoOut, err = service.User().Info(ctx, &dto.UserInfoIn{
+			UserID: userAddOrGetUserIDOut.UserID,
+		})
+		if err != nil {
+			return
+		}
+		if userInfoOut.Status == constant.UserStatusDisabled {
+			err = errcode.New(errcode.ErrValidationFailed, "该用户已禁用")
+			return
+		}
+
 		userSettingEntity, modErr := model.FindOne[po.UserSetting](ctx, dao.UserSetting, model.WithUK(
-			dao.UserSetting.UserId, in.UserID,
+			dao.UserSetting.UserId, userAddOrGetUserIDOut.UserID,
 		))
 		if modErr != nil {
 			err = modErr
 			return
 		}
 		if userSettingEntity != nil && !gconv.Bool(userSettingEntity.FriendHelpCall) {
-			err = errcode.New(errcode.ErrValidationFailed, "下单失败，用户不允许朋友帮叫代驾")
+			err = errcode.New(errcode.ErrValidationFailed, "该用户不允许朋友帮叫代驾")
 			return
 		}
+
+		if in.PaymentType == constant.PaymentTypePassenger {
+			userID = userAddOrGetUserIDOut.UserID
+		}
+		passengerPhoneNumber = userInfoOut.PhoneNumber
+		passengerName = userInfoOut.Name
+		paymentType = in.PaymentType
 	}
 
 	userOrderEntity, err := model.FindOne[po.UserOrder](ctx, dao.UserOrder, model.WithUK(
-		dao.UserOrder.UserId, in.UserID,
+		dao.UserOrder.UserId, userID,
 	))
 	if err != nil {
 		return
 	}
 	if userOrderEntity != nil && userOrderEntity.OrderId != "" {
-		err = errcode.New(errcode.ErrValidationFailed, "下单失败，用户存在未完成的订单")
+		if paymentType == constant.PaymentTypeOrderer {
+			err = errcode.New(errcode.ErrValidationFailed, "存在进行中或未支付订单")
+		} else {
+			err = errcode.New(errcode.ErrValidationFailed, "该用户存在进行中或未支付订单")
+		}
 		return
 	}
 
 	userCancelEntity, err := model.FindOne[po.UserCancel](ctx, dao.UserCancel, model.WithUK(
-		dao.UserCancel.UserId, in.UserID,
+		dao.UserCancel.UserId, userID,
 	), model.WithUK(
 		dao.UserCancel.Date, gtime.Now().Format("Y-m-d"),
 	))
@@ -73,12 +120,20 @@ func (u *User) CheckOrderCreate(ctx context.Context, in *dto.UserCheckOrderCreat
 		return
 	}
 	if userCancelEntity != nil && userCancelEntity.CancelCount >= constant.UserDailyOrderCancelLimit {
-		err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("下单失败，用户今日已取消订单%d次", constant.UserDailyOrderCancelLimit))
+		if paymentType == constant.PaymentTypeOrderer {
+			err = errcode.New(errcode.ErrValidationFailed, "今日取消订单次数过多，已限制下单")
+		} else {
+			err = errcode.New(errcode.ErrValidationFailed, "该用户今日取消订单次数过多，已限制下单")
+		}
 		return
 	}
 
 	return &dto.UserCheckOrderCreateOut{
-		PhoneNumber: userInfoOut.PhoneNumber,
-		Name:        userInfoOut.Name,
+		UserID:               userID,
+		OrdererPhoneNumber:   ordererPhoneNumber,
+		OrdererName:          ordererName,
+		PassengerPhoneNumber: passengerPhoneNumber,
+		PassengerName:        passengerName,
+		PaymentType:          paymentType,
 	}, nil
 }

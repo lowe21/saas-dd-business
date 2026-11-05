@@ -32,6 +32,7 @@ type BillingEstimateColumns struct {
 	DestinationLatitude  string // 目的地纬度
 	BillingRuleId        string // 计费规则编号
 	BillingRuleDetails   string // 计费规则明细
+	DirectionPolicy      string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	EstimateMileage      string // 预估里程；单位：公里
 	EstimateDuration     string // 预估时长：单位：分钟
 	EstimateDetails      string // 预估明细
@@ -54,6 +55,7 @@ var billingEstimateColumns = BillingEstimateColumns{
 	DestinationLatitude:  "destination_latitude",
 	BillingRuleId:        "billing_rule_id",
 	BillingRuleDetails:   "billing_rule_details",
+	DirectionPolicy:      "direction_policy",
 	EstimateMileage:      "estimate_mileage",
 	EstimateDuration:     "estimate_duration",
 	EstimateDetails:      "estimate_details",

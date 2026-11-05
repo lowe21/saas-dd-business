@@ -31,6 +31,19 @@ type (
 		//   - out.EstimateAmount: 预估金额
 		//   - err: 错误
 		Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out *dto.BillingEstimateOut, err error)
+		// RuleDetails 计费规则明细
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RuleID: 规则编号
+		//   - in.Time: 时间
+		//
+		// 返回:
+		//   - out.RuleItem: 规则项
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - err: 错误
+		RuleDetails(ctx context.Context, in *dto.BillingRuleDetailsIn) (out *dto.BillingRuleDetailsOut, err error)
 		// RuleInfo 计费规则信息
 		//
 		// 参数:

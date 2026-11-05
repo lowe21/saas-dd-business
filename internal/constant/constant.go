@@ -30,6 +30,20 @@ const (
 	OrderTypeFriend = "FRIEND" // 帮朋友叫
 )
 
+// 订单状态
+const (
+	OrderStatusDispatching   = "DISPATCHING"    // 派单中
+	OrderStatusAccepted      = "ACCEPTED"       // 已接单
+	OrderStatusReadied       = "READIED"        // 已就位
+	OrderStatusWaiting       = "WAITING"        // 等候中
+	OrderStatusDriving       = "DRIVING"        // 行驶中
+	OrderStatusWaitingMidway = "WAITING_MIDWAY" // 中途等候
+	OrderStatusArrived       = "ARRIVED"        // 已到达
+	OrderStatusUnpaid        = "UNPAID"         // 未支付
+	OrderStatusPaid          = "PAID"           // 已支付
+	OrderStatusCancelled     = "CANCELLED"      // 已取消
+)
+
 // 支付类型
 const (
 	PaymentTypeOrderer   = "ORDERER"   // 下单人支付

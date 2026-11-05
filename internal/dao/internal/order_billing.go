@@ -23,11 +23,12 @@ type OrderBillingDao struct {
 type OrderBillingColumns struct {
 	Id              string // 自增编号
 	OrderId         string // 订单编号
-	DrivingMileage  string // 行驶里程；单位：公里
-	DrivingDuration string // 行驶时长；单位：分钟
-	WaitingDuration string // 等候时长；单位：分钟
+	DrivingMileage  string // 行驶里程；单位：米
+	DrivingDuration string // 行驶时长；单位：秒
+	WaitingDuration string // 等候时长；单位：秒
 	RuleId          string // 规则编号
 	RuleDetails     string // 规则明细
+	DirectionPolicy string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	FeeDetails      string // 费用明细
 	TotalAmount     string // 总金额；单位：元
 	CreatedAt       string // 创建时间
@@ -44,6 +45,7 @@ var orderBillingColumns = OrderBillingColumns{
 	WaitingDuration: "waiting_duration",
 	RuleId:          "rule_id",
 	RuleDetails:     "rule_details",
+	DirectionPolicy: "direction_policy",
 	FeeDetails:      "fee_details",
 	TotalAmount:     "total_amount",
 	CreatedAt:       "created_at",

@@ -23,6 +23,7 @@ type BillingEstimate struct {
 	DestinationLatitude  any         // 目的地纬度
 	BillingRuleId        any         // 计费规则编号
 	BillingRuleDetails   any         // 计费规则明细
+	DirectionPolicy      any         // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	EstimateMileage      any         // 预估里程；单位：公里
 	EstimateDuration     any         // 预估时长：单位：分钟
 	EstimateDetails      any         // 预估明细

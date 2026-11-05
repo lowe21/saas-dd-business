@@ -25,6 +25,18 @@ type (
 )
 
 type (
+	BillingRuleDetailsIn struct {
+		RuleID string // 规则编号
+		Time   string // 时间
+	}
+	BillingRuleDetailsOut struct {
+		RuleItem        *BillingRuleItem   // 规则项
+		RuleDetails     []*BillingRuleItem // 规则明细
+		DirectionPolicy string             // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+	}
+)
+
+type (
 	BillingRuleInfoIn struct {
 		RuleID string // 规则编号
 	}

@@ -50,7 +50,7 @@ type OrderColumns struct {
 	TotalAmount          string // 总金额；单位：元
 	IsEvaluate           string // 是否已评价；0=否，1=是
 	IsInvoice            string // 是否已开票；0=否，1=是
-	Status               string // 状态；DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等待中，DRIVING=行驶中，WAITING_MIDWAY=中途等待， ARRIVED=已到达，UNPAID‌=未支付，PAID=已支付，CANCELLED=已取消
+	Status               string // 状态；DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	CancelType           string // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
 	CancelReason         string // 取消原因
 	DispatchedAt         string // 派单时间
