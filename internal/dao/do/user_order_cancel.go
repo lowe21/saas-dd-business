@@ -9,9 +9,9 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// UserCancel is the golang structure of table dd_user_cancel for DAO operations like Where/Data.
-type UserCancel struct {
-	g.Meta      `orm:"table:dd_user_cancel, do:true"`
+// UserOrderCancel is the golang structure of table dd_user_order_cancel for DAO operations like Where/Data.
+type UserOrderCancel struct {
+	g.Meta      `orm:"table:dd_user_order_cancel, do:true"`
 	Id          any         // 自增编号
 	UserId      any         // 用户编号
 	Date        *gtime.Time // 日期

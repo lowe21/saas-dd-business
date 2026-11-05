@@ -11,16 +11,16 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// UserCancelDao is the data access object for the table dd_user_cancel.
-type UserCancelDao struct {
-	table    string             // table is the underlying table name of the DAO.
-	group    string             // group is the database configuration group name of the current DAO.
-	columns  UserCancelColumns  // columns contains all the column names of Table for convenient usage.
-	handlers []gdb.ModelHandler // handlers for customized model modification.
+// UserOrderCancelDao is the data access object for the table dd_user_order_cancel.
+type UserOrderCancelDao struct {
+	table    string                 // table is the underlying table name of the DAO.
+	group    string                 // group is the database configuration group name of the current DAO.
+	columns  UserOrderCancelColumns // columns contains all the column names of Table for convenient usage.
+	handlers []gdb.ModelHandler     // handlers for customized model modification.
 }
 
-// UserCancelColumns defines and stores column names for the table dd_user_cancel.
-type UserCancelColumns struct {
+// UserOrderCancelColumns defines and stores column names for the table dd_user_order_cancel.
+type UserOrderCancelColumns struct {
 	Id          string // 自增编号
 	UserId      string // 用户编号
 	Date        string // 日期
@@ -30,8 +30,8 @@ type UserCancelColumns struct {
 	Version     string // 乐观锁版本号
 }
 
-// userCancelColumns holds the columns for the table dd_user_cancel.
-var userCancelColumns = UserCancelColumns{
+// userOrderCancelColumns holds the columns for the table dd_user_order_cancel.
+var userOrderCancelColumns = UserOrderCancelColumns{
 	Id:          "id",
 	UserId:      "user_id",
 	Date:        "date",
@@ -41,38 +41,38 @@ var userCancelColumns = UserCancelColumns{
 	Version:     "version",
 }
 
-// NewUserCancelDao creates and returns a new DAO object for table data access.
-func NewUserCancelDao(handlers ...gdb.ModelHandler) *UserCancelDao {
-	return &UserCancelDao{
+// NewUserOrderCancelDao creates and returns a new DAO object for table data access.
+func NewUserOrderCancelDao(handlers ...gdb.ModelHandler) *UserOrderCancelDao {
+	return &UserOrderCancelDao{
 		group:    "default",
-		table:    "dd_user_cancel",
-		columns:  userCancelColumns,
+		table:    "dd_user_order_cancel",
+		columns:  userOrderCancelColumns,
 		handlers: handlers,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of the current DAO.
-func (dao *UserCancelDao) DB() gdb.DB {
+func (dao *UserOrderCancelDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of the current DAO.
-func (dao *UserCancelDao) Table() string {
+func (dao *UserOrderCancelDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of the current DAO.
-func (dao *UserCancelDao) Columns() UserCancelColumns {
+func (dao *UserOrderCancelDao) Columns() UserOrderCancelColumns {
 	return dao.columns
 }
 
 // Group returns the database configuration group name of the current DAO.
-func (dao *UserCancelDao) Group() string {
+func (dao *UserOrderCancelDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns a Model for the current DAO. It automatically sets the context for the current operation.
-func (dao *UserCancelDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *UserOrderCancelDao) Ctx(ctx context.Context) *gdb.Model {
 	model := dao.DB().Model(dao.table)
 	for _, handler := range dao.handlers {
 		model = handler(model)
@@ -86,6 +86,6 @@ func (dao *UserCancelDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note: Do not commit or roll back the transaction in function f,
 // as it is automatically handled by this function.
-func (dao *UserCancelDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *UserOrderCancelDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

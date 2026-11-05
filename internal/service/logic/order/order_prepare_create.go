@@ -111,15 +111,15 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		return
 	}
 
-	userCancelEntity, err := model.FindOne[po.UserCancel](ctx, dao.UserCancel, model.WithUK(
-		dao.UserCancel.UserId, userID,
+	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(
+		dao.UserOrderCancel.UserId, userID,
 	), model.WithUK(
-		dao.UserCancel.Date, gtime.Now().Format("Y-m-d"),
+		dao.UserOrderCancel.Date, gtime.Now().Format("Y-m-d"),
 	))
 	if err != nil {
 		return
 	}
-	if userCancelEntity != nil && userCancelEntity.CancelCount >= constant.UserDailyOrderCancelLimit {
+	if userOrderCancelEntity != nil && userOrderCancelEntity.CancelCount >= constant.UserDailyOrderCancelLimit {
 		if paymentType == constant.PaymentTypeOrderer {
 			err = errcode.New(errcode.ErrValidationFailed, "今日取消订单次数过多，已限制下单")
 		} else {

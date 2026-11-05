@@ -8,8 +8,8 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// UserCancel is the golang structure for table user_cancel.
-type UserCancel struct {
+// UserOrderCancel is the golang structure for table user_order_cancel.
+type UserOrderCancel struct {
 	Id          uint64      `json:"id"           orm:"id"           ` // 自增编号
 	UserId      string      `json:"user_id"      orm:"user_id"      ` // 用户编号
 	Date        *gtime.Time `json:"date"         orm:"date"         ` // 日期

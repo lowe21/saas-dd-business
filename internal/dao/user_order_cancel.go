@@ -13,22 +13,22 @@ import (
 	"saas-dd-business/internal/dao/po"
 )
 
-type UserCancelDao struct {
-	*internal.UserCancelDao
-	internal.UserCancelColumns
+type UserOrderCancelDao struct {
+	*internal.UserOrderCancelDao
+	internal.UserOrderCancelColumns
 }
 
-var UserCancel = func() *UserCancelDao {
-	dao := internal.NewUserCancelDao()
+var UserOrderCancel = func() *UserOrderCancelDao {
+	dao := internal.NewUserOrderCancelDao()
 
-	return &UserCancelDao{
-		UserCancelDao:     dao,
-		UserCancelColumns: dao.Columns(),
+	return &UserOrderCancelDao{
+		UserOrderCancelDao:     dao,
+		UserOrderCancelColumns: dao.Columns(),
 	}
 }()
 
-func (u *UserCancelDao) Ctx(ctx context.Context) *gdb.Model {
-	model := u.UserCancelDao.Ctx(ctx)
+func (u *UserOrderCancelDao) Ctx(ctx context.Context) *gdb.Model {
+	model := u.UserOrderCancelDao.Ctx(ctx)
 	if tx := gdb.TXFromCtx(ctx, u.Group()); tx != nil {
 		model = model.TX(tx)
 	}
@@ -36,6 +36,6 @@ func (u *UserCancelDao) Ctx(ctx context.Context) *gdb.Model {
 	return model
 }
 
-func (u *UserCancelDao) Entity() *po.UserCancel {
+func (u *UserOrderCancelDao) Entity() *po.UserOrderCancel {
 	return nil
 }
