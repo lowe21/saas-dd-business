@@ -95,8 +95,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			EstimateId:           in.EstimateID,
 			RuleId:               regionLocationOut.RuleID,
 			PaymentType:          orderPrepareCreateOut.PaymentType,
-			Status:               constant.OrderStatusDispatching,
-			DispatchedAt:         now,
+			Status:               constant.OrderStatusCreated,
 			CreatedAt:            now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.Order.OrderId: orderID,

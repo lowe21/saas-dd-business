@@ -38,6 +38,7 @@ const (
 
 // 订单状态
 const (
+	OrderStatusCreated       = "CREATED"        // 已下单
 	OrderStatusDispatching   = "DISPATCHING"    // 派单中
 	OrderStatusAccepted      = "ACCEPTED"       // 已接单
 	OrderStatusReadied       = "READIED"        // 已就位
