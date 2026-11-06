@@ -36,9 +36,17 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
+		//   - in.Now: 当前时间
 		//   - in.UserID: 用户编号
 		//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 		//   - in.PassengerPhoneNumber: 乘车人手机号码
+		//   - in.OriginAddress: 出发地
+		//   - in.OriginLongitude: 出发地经度
+		//   - in.OriginLatitude: 出发地纬度
+		//   - in.DestinationAddress: 目的地
+		//   - in.DestinationLongitude: 目的地经度
+		//   - in.DestinationLatitude: 目的地纬度
+		//   - in.EstimateID: 预估编号
 		//   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//
 		// 返回:

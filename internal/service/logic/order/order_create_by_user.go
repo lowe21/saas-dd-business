@@ -61,6 +61,13 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		UserID:               in.UserID,
 		OrderType:            in.OrderType,
 		PassengerPhoneNumber: in.PassengerPhoneNumber,
+		OriginAddress:        in.OriginAddress,
+		OriginLongitude:      in.OriginLongitude,
+		OriginLatitude:       in.OriginLatitude,
+		DestinationAddress:   in.DestinationAddress,
+		DestinationLongitude: in.DestinationLongitude,
+		DestinationLatitude:  in.DestinationLatitude,
+		EstimateID:           in.EstimateID,
 		PaymentType:          in.PaymentType,
 	})
 	if err != nil {

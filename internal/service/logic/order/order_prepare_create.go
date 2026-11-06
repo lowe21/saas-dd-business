@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
@@ -24,6 +25,13 @@ import (
 //   - in.UserID: 用户编号
 //   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 //   - in.PassengerPhoneNumber: 乘车人手机号码
+//   - in.OriginAddress: 出发地
+//   - in.OriginLongitude: 出发地经度
+//   - in.OriginLatitude: 出发地纬度
+//   - in.DestinationAddress: 目的地
+//   - in.DestinationLongitude: 目的地经度
+//   - in.DestinationLatitude: 目的地纬度
+//   - in.EstimateID: 预估编号
 //   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //
 // 返回:
@@ -40,6 +48,28 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	})
 	if err != nil {
 		return
+	}
+
+	if in.EstimateID != "" {
+		billingEstimateEntity, modErr := model.FindOne[po.BillingEstimate](ctx, dao.BillingEstimate, model.WithUK(
+			dao.BillingEstimate.EstimateId, in.EstimateID,
+		))
+		if modErr != nil {
+			err = modErr
+			return
+		}
+		if billingEstimateEntity == nil || in.Now.Sub(billingEstimateEntity.CreatedAt) >= constant.BillingEstimateTTL {
+			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期，请刷新后重新下单")
+			return
+		}
+		if fmt.Sprintf("%.6f,%.6f", billingEstimateEntity.OriginLongitude, billingEstimateEntity.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {
+			err = errcode.New(errcode.ErrValidationFailed, "预估出发地与下单出发地不一致")
+			return
+		}
+		if fmt.Sprintf("%.6f,%.6f", billingEstimateEntity.DestinationLongitude, billingEstimateEntity.DestinationLatitude) != fmt.Sprintf("%.6f,%.6f", in.DestinationLongitude, in.DestinationLatitude) {
+			err = errcode.New(errcode.ErrValidationFailed, "预估目的地与下单目的地不一致")
+			return
+		}
 	}
 
 	userID := in.UserID

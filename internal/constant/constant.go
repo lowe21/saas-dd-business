@@ -1,5 +1,9 @@
 package constant
 
+import (
+	"time"
+)
+
 const (
 	GeoIdleDriverKey                = "geo:idle:driver"
 	GeoIdleDriverRadius             = 5
@@ -9,6 +13,7 @@ const (
 	RegionFenceKey                  = "region:fence"
 	UserDailyOrderCancelLimit       = 5
 	UserDailyFriendOrderCreateLimit = 5
+	BillingEstimateTTL              = 10 * time.Minute
 )
 
 // 路线规划策略
