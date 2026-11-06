@@ -3,6 +3,8 @@ package user
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/database/gdb"
+
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -60,9 +62,9 @@ func (u *User) Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoO
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) InfoOrNil(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error) {
-	userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(
-		dao.User.UserId, in.UserID,
-	))
+	userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+		dao.User.UserId: in.UserID,
+	}))
 	if err != nil || userEntity == nil {
 		return
 	}

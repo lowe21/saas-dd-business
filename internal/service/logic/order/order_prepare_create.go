@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 
@@ -51,9 +52,9 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	}
 
 	if in.EstimateID != "" {
-		billingEstimateEntity, modErr := model.FindOne[po.BillingEstimate](ctx, dao.BillingEstimate, model.WithUK(
-			dao.BillingEstimate.EstimateId, in.EstimateID,
-		))
+		billingEstimateEntity, modErr := model.FindOne[po.BillingEstimate](ctx, dao.BillingEstimate, model.WithUK(gdb.Map{
+			dao.BillingEstimate.EstimateId: in.EstimateID,
+		}))
 		if modErr != nil {
 			err = modErr
 			return
@@ -85,11 +86,10 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 
-		userOrderFriendEntity, modErr := model.FindOne[po.UserOrderFriend](ctx, dao.UserOrderFriend, model.WithUK(
-			dao.UserOrderFriend.UserId, in.UserID,
-		), model.WithUK(
-			dao.UserOrderFriend.Date, in.Now.Format("Y-m-d"),
-		))
+		userOrderFriendEntity, modErr := model.FindOne[po.UserOrderFriend](ctx, dao.UserOrderFriend, model.WithUK(gdb.Map{
+			dao.UserOrderFriend.UserId: in.UserID,
+			dao.UserOrderFriend.Date:   in.Now.Format("Y-m-d"),
+		}))
 		if modErr != nil {
 			err = modErr
 			return
@@ -120,9 +120,9 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 
-		userSettingEntity, modErr := model.FindOne[po.UserSetting](ctx, dao.UserSetting, model.WithUK(
-			dao.UserSetting.UserId, userAddOrGetUserIDOut.UserID,
-		))
+		userSettingEntity, modErr := model.FindOne[po.UserSetting](ctx, dao.UserSetting, model.WithUK(gdb.Map{
+			dao.UserSetting.UserId: userAddOrGetUserIDOut.UserID,
+		}))
 		if modErr != nil {
 			err = modErr
 			return
@@ -140,9 +140,9 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		paymentType = in.PaymentType
 	}
 
-	userOrderEntity, err := model.FindOne[po.UserOrder](ctx, dao.UserOrder, model.WithUK(
-		dao.UserOrder.UserId, userID,
-	))
+	userOrderEntity, err := model.FindOne[po.UserOrder](ctx, dao.UserOrder, model.WithUK(gdb.Map{
+		dao.UserOrder.UserId: userID,
+	}))
 	if err != nil {
 		return
 	}
@@ -155,11 +155,10 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		return
 	}
 
-	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(
-		dao.UserOrderCancel.UserId, userID,
-	), model.WithUK(
-		dao.UserOrderCancel.Date, in.Now.Format("Y-m-d"),
-	))
+	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(gdb.Map{
+		dao.UserOrderCancel.UserId: userID,
+		dao.UserOrderCancel.Date:   in.Now.Format("Y-m-d"),
+	}))
 	if err != nil {
 		return
 	}

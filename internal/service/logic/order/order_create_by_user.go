@@ -117,9 +117,9 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 
 		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
 			OrderId: orderID,
-		}, model.WithUK(
-			dao.UserOrder.UserId, orderPrepareCreateOut.UserID,
-		), model.WithCondition(gdb.Map{
+		}, model.WithUK(gdb.Map{
+			dao.UserOrder.UserId: orderPrepareCreateOut.UserID,
+		}), model.WithCondition(gdb.Map{
 			dao.UserOrder.OrderId: "",
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
@@ -146,11 +146,10 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 					Field: dao.UserOrderFriend.OrderCount,
 					Value: 1,
 				},
-			}, model.WithUK(
-				dao.UserOrderFriend.UserId, in.UserID,
-			), model.WithUK(
-				dao.UserOrderFriend.Date, now.Format("Y-m-d"),
-			), model.WithCondition(gdb.Map{
+			}, model.WithUK(gdb.Map{
+				dao.UserOrderFriend.UserId: in.UserID,
+				dao.UserOrderFriend.Date:   now.Format("Y-m-d"),
+			}), model.WithCondition(gdb.Map{
 				model.WhereLT(dao.UserOrderFriend.OrderCount): constant.UserDailyFriendOrderCreateLimit,
 			})); err != nil {
 				if errcode.Is(err, errcode.ErrOperationFailed) {

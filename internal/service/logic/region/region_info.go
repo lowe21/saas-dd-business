@@ -3,6 +3,7 @@ package region
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/util/gconv"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -58,9 +59,9 @@ func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.Regio
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
-	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(
-		dao.Region.RegionId, in.RegionID,
-	))
+	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(gdb.Map{
+		dao.Region.RegionId: in.RegionID,
+	}))
 	if err != nil || regionEntity == nil {
 		return
 	}

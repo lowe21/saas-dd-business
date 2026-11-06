@@ -3,6 +3,7 @@ package billing
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/gogf/gf/v2/util/gconv"
 
@@ -59,9 +60,9 @@ func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out 
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error) {
-	billingRuleEntity, err := model.FindOne[po.BillingRule](ctx, dao.BillingRule, model.WithUK(
-		dao.BillingRule.RuleId, in.RuleID,
-	))
+	billingRuleEntity, err := model.FindOne[po.BillingRule](ctx, dao.BillingRule, model.WithUK(gdb.Map{
+		dao.BillingRule.RuleId: in.RuleID,
+	}))
 	if err != nil || billingRuleEntity == nil {
 		return
 	}
