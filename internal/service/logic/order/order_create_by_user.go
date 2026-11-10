@@ -39,6 +39,8 @@ import (
 //   - err: 错误
 func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error) {
 	now := gtime.Now()
+	time := now.Format("H:i")
+	date := now.Format("Y-m-d")
 
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
@@ -50,14 +52,13 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 
 	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
 		RuleID: regionLocationOut.RuleID,
-		Time:   now.Format("H:i"),
+		Time:   time,
 	})
 	if err != nil {
 		return
 	}
 
 	orderPrepareCreateOut, err := service.Order().PrepareCreate(ctx, &dto.OrderPrepareCreateIn{
-		Now:                  now,
 		UserID:               in.UserID,
 		OrderType:            in.OrderType,
 		PassengerPhoneNumber: in.PassengerPhoneNumber,
@@ -69,6 +70,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		DestinationLatitude:  in.DestinationLatitude,
 		EstimateID:           in.EstimateID,
 		PaymentType:          in.PaymentType,
+		Now:                  now,
 	})
 	if err != nil {
 		return
@@ -130,10 +132,10 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		if in.OrderType == constant.OrderTypeFriend {
 			if _, err = model.Insert[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
 				UserId: in.UserID,
-				Date:   now.FormatNew("Y-m-d"),
+				Date:   now,
 			}, model.WithInvalidateUK(gdb.Map{
 				dao.UserOrderFriend.UserId: in.UserID,
-				dao.UserOrderFriend.Date:   now.Format("Y-m-d"),
+				dao.UserOrderFriend.Date:   date,
 			}), model.WithDuplicate(gdb.Map{
 				dao.UserOrderFriend.OrderCount: gdb.Raw(dao.UserOrderFriend.OrderCount),
 			})); err != nil {
@@ -147,7 +149,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 				},
 			}, model.WithUK(gdb.Map{
 				dao.UserOrderFriend.UserId: in.UserID,
-				dao.UserOrderFriend.Date:   now.Format("Y-m-d"),
+				dao.UserOrderFriend.Date:   date,
 			}), model.WithCondition(gdb.Map{
 				model.WhereLT(dao.UserOrderFriend.OrderCount): constant.UserDailyFriendOrderCreateLimit,
 			})); err != nil {

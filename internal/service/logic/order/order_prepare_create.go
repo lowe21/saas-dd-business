@@ -22,7 +22,6 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
-//   - in.Now: 当前时间
 //   - in.UserID: 用户编号
 //   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 //   - in.PassengerPhoneNumber: 乘车人手机号码
@@ -34,6 +33,7 @@ import (
 //   - in.DestinationLatitude: 目的地纬度
 //   - in.EstimateID: 预估编号
 //   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+//   - in.Now: 当前时间
 //
 // 返回:
 //   - out.UserID: 用户编号
@@ -73,6 +73,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		}
 	}
 
+	date := in.Now.Format("Y-m-d")
 	userID := in.UserID
 	ordererPhoneNumber := userInfoOut.PhoneNumber
 	ordererName := userInfoOut.Name
@@ -87,8 +88,8 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		}
 
 		userOrderFriendEntity, modErr := model.FindOne[po.UserOrderFriend](ctx, dao.UserOrderFriend, model.WithUK(gdb.Map{
-			dao.UserOrderFriend.UserId: in.UserID,
-			dao.UserOrderFriend.Date:   in.Now.Format("Y-m-d"),
+			dao.UserOrderFriend.UserId: userID,
+			dao.UserOrderFriend.Date:   date,
 		}))
 		if modErr != nil {
 			err = modErr
@@ -157,7 +158,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 
 	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(gdb.Map{
 		dao.UserOrderCancel.UserId: userID,
-		dao.UserOrderCancel.Date:   in.Now.Format("Y-m-d"),
+		dao.UserOrderCancel.Date:   date,
 	}))
 	if err != nil {
 		return
