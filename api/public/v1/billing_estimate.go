@@ -7,12 +7,12 @@ import (
 type (
 	BillingEstimateReq struct {
 		g.Meta               `method:"post" path:"/billing/estimate" tags:"公开" summary:"计费预估"`
-		OriginAddress        string  `json:"originAddress"        valid:"required|max-length:100"   description:"出发地"`
-		OriginLongitude      float64 `json:"originLongitude"      valid:"required|between:-180,180" description:"出发地经度"`
-		OriginLatitude       float64 `json:"originLatitude"       valid:"required|between:-90,90"   description:"出发地纬度"`
-		DestinationAddress   string  `json:"destinationAddress"   valid:"required|max-length:100"   description:"目的地"`
-		DestinationLongitude float64 `json:"destinationLongitude" valid:"required|between:-180,180" description:"目的地经度"`
-		DestinationLatitude  float64 `json:"destinationLatitude"  valid:"required|between:-90,90"   description:"目的地纬度"`
+		OriginAddress        string  `json:"originAddress"        valid:"required|max-length:100" description:"出发地"`
+		OriginLongitude      float64 `json:"originLongitude"      valid:"required|between:73,136" description:"出发地经度"`
+		OriginLatitude       float64 `json:"originLatitude"       valid:"required|between:3,54"   description:"出发地纬度"`
+		DestinationAddress   string  `json:"destinationAddress"   valid:"required|max-length:100" description:"目的地"`
+		DestinationLongitude float64 `json:"destinationLongitude" valid:"required|between:73,136" description:"目的地经度"`
+		DestinationLatitude  float64 `json:"destinationLatitude"  valid:"required|between:3,54"   description:"目的地纬度"`
 	}
 	BillingEstimateRes struct {
 		EstimateID       string                 `json:"estimateID"       description:"预估编号"`
