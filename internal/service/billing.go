@@ -76,6 +76,17 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error)
+		// RuleItem 计费规则项
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RuleDetails: 规则明细
+		//   - in.Time: 时间
+		//
+		// 返回:
+		//   - out.RuleItem: 规则项
+		//   - err: 错误
+		RuleItem(_ context.Context, in *dto.BillingRuleItemIn) (out *dto.BillingRuleItemOut, err error)
 	}
 )
 

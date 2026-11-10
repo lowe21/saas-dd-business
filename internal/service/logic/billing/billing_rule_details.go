@@ -33,24 +33,16 @@ func (b *Billing) RuleDetails(ctx context.Context, in *dto.BillingRuleDetailsIn)
 		return
 	}
 
-	billingRuleItem := (*dto.BillingRuleItem)(nil)
-	if in.Time != "" {
-		for _, ruleItem := range billingRuleInfoOut.RuleDetails {
-			startTime := ruleItem.StartTime
-			endTime := ruleItem.EndTime
-			if (startTime < endTime && in.Time >= startTime && in.Time <= endTime) || (startTime > endTime && (in.Time >= startTime || in.Time <= endTime)) {
-				billingRuleItem = ruleItem
-				break
-			}
-		}
-		if billingRuleItem == nil {
-			err = errcode.New(errcode.ErrValidationFailed, "当前时段未设置计费规则")
-			return
-		}
+	billingRuleItemOut, err := service.Billing().RuleItem(ctx, &dto.BillingRuleItemIn{
+		RuleDetails: billingRuleInfoOut.RuleDetails,
+		Time:        in.Time,
+	})
+	if err != nil {
+		return
 	}
 
 	return &dto.BillingRuleDetailsOut{
-		RuleItem:        billingRuleItem,
+		RuleItem:        billingRuleItemOut.RuleItem,
 		RuleDetails:     billingRuleInfoOut.RuleDetails,
 		DirectionPolicy: billingRuleInfoOut.DirectionPolicy,
 	}, nil

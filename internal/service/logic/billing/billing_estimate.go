@@ -75,20 +75,20 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 
 	ruleItem := billingRuleDetailsOut.RuleItem
 	startingPrice := 0.00
-	startingPriceIncludeMileage := 0.0
-	startingPriceIncludeDuration := 0.0
-	isInsideRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
+	startingPriceMileage := 0.0
+	startingPriceDuration := 0
+	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
 		X: in.OriginLongitude,
 		Y: in.OriginLatitude,
 	})
-	if isInsideRegion {
-		startingPrice = ruleItem.StartingPriceInsideRegion
-		startingPriceIncludeMileage = ruleItem.StartingPriceInsideRegionIncludeMileage
-		startingPriceIncludeDuration = ruleItem.StartingPriceInsideRegionIncludeDuration
+	if isInRegion {
+		startingPrice = ruleItem.StartingPriceInRegion
+		startingPriceMileage = ruleItem.StartingPriceInRegionMileage
+		startingPriceDuration = ruleItem.StartingPriceInRegionDuration
 	} else {
-		startingPrice = ruleItem.StartingPriceOutsideRegion
-		startingPriceIncludeMileage = ruleItem.StartingPriceOutsideRegionIncludeMileage
-		startingPriceIncludeDuration = ruleItem.StartingPriceOutsideRegionIncludeDuration
+		startingPrice = ruleItem.StartingPriceOutRegion
+		startingPriceMileage = ruleItem.StartingPriceOutRegionMileage
+		startingPriceDuration = ruleItem.StartingPriceOutRegionDuration
 	}
 	mileagePrice := ruleItem.MileagePrice
 	durationPrice := ruleItem.DurationPrice
@@ -103,45 +103,45 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 			FeeCode:     constant.FeeCodeStartingFee,
 			FeeName:     "起步价",
 			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", ruleItem.StartTime, ruleItem.EndTime, startingPrice),
-			FeeAmount:   fmt.Sprintf("%.2f", startingPrice),
+			FeeAmount:   startingPrice,
 		}
-		if isInsideRegion {
+		if isInRegion {
 			startingFee.FeeDescribe = "区域内 " + startingFee.FeeDescribe
 		} else {
 			startingFee.FeeDescribe = "区域外 " + startingFee.FeeDescribe
 		}
-		if startingPriceIncludeMileage > 0 || startingPriceIncludeDuration > 0 {
-			startingFee.FeeDescribe += "（含"
-			if startingPriceIncludeMileage > 0 {
-				startingFee.FeeDescribe += fmt.Sprintf(" %.1f公里", startingPriceIncludeMileage)
+		if startingPriceMileage > 0 || startingPriceDuration > 0 {
+			startingFee.FeeDescribe += "（包含"
+			if startingPriceMileage > 0 {
+				startingFee.FeeDescribe += fmt.Sprintf(" %.1f公里", startingPriceMileage)
 			}
-			if startingPriceIncludeDuration > 0 {
-				startingFee.FeeDescribe += fmt.Sprintf(" %.0f分钟", startingPriceIncludeDuration)
+			if startingPriceDuration > 0 {
+				startingFee.FeeDescribe += fmt.Sprintf(" %d分钟", startingPriceDuration)
 			}
 			startingFee.FeeDescribe += "）"
 		}
 		estimateDetails = append(estimateDetails, startingFee)
 	}
 
-	if mileage := estimateMileage - startingPriceIncludeMileage; mileage > 0 {
+	if mileage := estimateMileage - startingPriceMileage; mileage > 0 {
 		if mileageAmount := math.Ceil(mileage) * mileagePrice; mileageAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     constant.FeeCodeMileageFee,
 				FeeName:     "里程费",
 				FeeDescribe: fmt.Sprintf("超出%.1f公里", mileage),
-				FeeAmount:   fmt.Sprintf("%.2f", mileageAmount),
+				FeeAmount:   mileageAmount,
 			})
 			estimateAmount += mileageAmount
 		}
 	}
 
-	if duration := estimateDuration - startingPriceIncludeDuration; duration > 0 {
-		if durationAmount := math.Ceil(duration) * durationPrice; durationAmount > 0 {
+	if duration := estimateDuration - startingPriceDuration; duration > 0 {
+		if durationAmount := durationPrice * float64(duration); durationAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     constant.FeeCodeDurationFee,
 				FeeName:     "时长费",
-				FeeDescribe: fmt.Sprintf("超出%.0f分钟", duration),
-				FeeAmount:   fmt.Sprintf("%.2f", durationAmount),
+				FeeDescribe: fmt.Sprintf("超出%d分钟", duration),
+				FeeAmount:   durationAmount,
 			})
 			estimateAmount += durationAmount
 		}
@@ -172,6 +172,6 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		EstimateMileage:  estimateMileage,
 		EstimateDuration: estimateDuration,
 		EstimateDetails:  estimateDetails,
-		EstimateAmount:   fmt.Sprintf("%.2f", estimateAmount),
+		EstimateAmount:   estimateAmount,
 	}, nil
 }
