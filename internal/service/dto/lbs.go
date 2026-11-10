@@ -9,11 +9,11 @@ type (
 	}
 	LBSDirectionCyclingOut struct {
 		Distance float64                    // 距离；单位：公里
-		Duration float64                    // 时长；单位：分钟
+		Duration int                        // 时长；单位：分钟
 		Steps    []*LBSDirectionCyclingStep // 路段
 	}
 	LBSDirectionCyclingStep struct {
-		Distance float64                     // 路段距离，单位：米
+		Distance int                         // 路段距离，单位：米
 		Polyline []*LBSDirectionCyclingPoint // 线段
 	}
 	LBSDirectionCyclingPoint struct {
@@ -32,12 +32,12 @@ type (
 	}
 	LBSDirectionDrivingOut struct {
 		Distance float64                    // 距离；单位：公里
-		Duration float64                    // 时长；单位：分钟
+		Duration int                        // 时长；单位：分钟
 		Steps    []*LBSDirectionDrivingStep // 路段
 	}
 	LBSDirectionDrivingStep struct {
-		Distance float64                     // 路段距离，单位：米
-		Duration float64                     // 路段时长，单位：秒
+		Distance int                         // 路段距离，单位：米
+		Duration int                         // 路段时长，单位：秒
 		Polyline []*LBSDirectionDrivingPoint // 线段
 	}
 	LBSDirectionDrivingPoint struct {

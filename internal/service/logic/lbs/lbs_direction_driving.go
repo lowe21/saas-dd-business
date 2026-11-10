@@ -3,7 +3,6 @@ package lbs
 import (
 	"context"
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/gogf/gf/v2/util/gconv"
@@ -70,8 +69,8 @@ func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingI
 	}
 
 	return &dto.LBSDirectionDrivingOut{
-		Distance: math.Ceil(route.Distance/1000*10) / 10,
-		Duration: math.Ceil(route.Duration / time.Minute.Seconds()),
+		Distance: route.Distance,
+		Duration: route.Duration,
 		Steps:    steps,
 	}, nil
 }
