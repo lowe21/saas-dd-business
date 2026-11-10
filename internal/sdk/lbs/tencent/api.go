@@ -13,12 +13,12 @@ type (
 	}
 	DirectionCyclingResult struct {
 		Routes []struct {
-			Distance float64   `json:"distance"` // 路线距离；单位：米
-			Duration float64   `json:"duration"` // 路线时长；单位：分钟
+			Distance int       `json:"distance"` // 路线距离；单位：米
+			Duration int       `json:"duration"` // 路线时长；单位：分钟
 			Polyline []float64 `json:"polyline"` // 线段
 			Steps    []struct {
-				Distance    float64 `json:"distance"`     // 路段距离；单位：米
-				PolylineIdx []int   `json:"polyline_idx"` // 线段索引
+				Distance    int   `json:"distance"`     // 路段距离；单位：米
+				PolylineIdx []int `json:"polyline_idx"` // 线段索引
 			} `json:"steps"` // 路段
 		} `json:"routes"` // 路线
 	}
@@ -33,13 +33,13 @@ type (
 	}
 	DirectionDrivingResult struct {
 		Routes []struct {
-			Distance float64   `json:"distance"` // 路线距离；单位：米
-			Duration float64   `json:"duration"` // 路线时长；单位：分钟
+			Distance int       `json:"distance"` // 路线距离；单位：米
+			Duration int       `json:"duration"` // 路线时长；单位：分钟
 			Polyline []float64 `json:"polyline"` // 线段
 			Speed    []struct {
-				Distance    float64 `json:"distance"`     // 路段距离；单位：米
-				Speed       float64 `json:"speed"`        // 路段速度；单位：千米/时
-				PolylineIdx []int   `json:"polyline_idx"` // 线段索引
+				Distance    int   `json:"distance"`     // 路段距离；单位：米
+				Speed       int   `json:"speed"`        // 路段速度；单位：千米/时
+				PolylineIdx []int `json:"polyline_idx"` // 线段索引
 			} `json:"speed"` // 路况
 		} `json:"routes"`
 	}

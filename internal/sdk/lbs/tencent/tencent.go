@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"net/http"
-	"time"
 
 	"github.com/gogf/gf/v2/net/gclient"
 	"github.com/gogf/gf/v2/text/gregex"
@@ -65,8 +64,8 @@ func (t *Tencent) DirectionCycling(ctx context.Context, req *lbs.DirectionCyclin
 		}
 
 		res.Routes = append(res.Routes, &lbs.DirectionCyclingRoute{
-			Distance: route.Distance,
-			Duration: route.Duration * time.Minute.Seconds(),
+			Distance: math.Ceil(float64(route.Distance)/100) / 10,
+			Duration: route.Duration,
 			Steps:    steps,
 		})
 	}
@@ -124,14 +123,14 @@ func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivin
 				Polyline: polyline,
 			}
 			if item.Speed > 0 {
-				step.Duration = math.Ceil(item.Distance / item.Speed * 3.6)
+				step.Duration = int(math.Ceil(float64(item.Distance) / float64(item.Speed) * 3.6))
 			}
 			steps = append(steps, step)
 		}
 
 		res.Routes = append(res.Routes, &lbs.DirectionDrivingRoute{
-			Distance: route.Distance,
-			Duration: route.Duration * time.Minute.Seconds(),
+			Distance: math.Ceil(float64(route.Distance)/100) / 10,
+			Duration: route.Duration,
 			Steps:    steps,
 		})
 	}
@@ -195,10 +194,8 @@ func (t *Tencent) parseResponse(response *gclient.Response, pointer any) (err er
 		return errcode.New(errcode.ErrGateway, fmt.Sprintf("HTTP %d %s", response.StatusCode, http.StatusText(response.StatusCode)))
 	}
 
-	data := response.ReadAll()
-
 	result := &CommonResult{}
-	if err = gconv.Scan(data, result); err != nil {
+	if err = gconv.Scan(response.ReadAll(), result); err != nil {
 		return
 	}
 

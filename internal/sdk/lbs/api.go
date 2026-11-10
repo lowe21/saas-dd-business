@@ -11,12 +11,12 @@ type (
 		Routes []*DirectionCyclingRoute // 路线
 	}
 	DirectionCyclingRoute struct {
-		Distance float64                 // 路线距离；单位：米
-		Duration float64                 // 路线时长；单位：秒
+		Distance float64                 // 路线距离；单位：公里
+		Duration int                     // 路线时长；单位：分钟
 		Steps    []*DirectionCyclingStep // 路段
 	}
 	DirectionCyclingStep struct {
-		Distance float64                  // 路段距离，单位：米
+		Distance int                      // 路段距离，单位：米
 		Polyline []*DirectionCyclingPoint // 线段
 	}
 	DirectionCyclingPoint struct {
@@ -37,13 +37,13 @@ type (
 		Routes []*DirectionDrivingRoute // 路线
 	}
 	DirectionDrivingRoute struct {
-		Distance float64                 // 路线距离；单位：米
-		Duration float64                 // 路线时长；单位：秒
+		Distance float64                 // 路线距离；单位：公里
+		Duration int                     // 路线时长；单位：分钟
 		Steps    []*DirectionDrivingStep // 路段
 	}
 	DirectionDrivingStep struct {
-		Distance float64                  // 路段距离，单位：米
-		Duration float64                  // 路段时长，单位：秒
+		Distance int                      // 路段距离，单位：米
+		Duration int                      // 路段时长，单位：秒
 		Polyline []*DirectionDrivingPoint // 线段
 	}
 	DirectionDrivingPoint struct {
