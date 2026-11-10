@@ -2,6 +2,7 @@ package geo
 
 import (
 	"context"
+	"math"
 
 	"github.com/gogf/gf/v2/frame/g"
 
@@ -31,16 +32,11 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 	list := make([]*dto.GeoSearchIdleDriverItem, 0, len(data))
 	for _, item := range data {
 		fields := item.Vars()
-		if len(fields) != 3 {
-			continue
-		}
 		coordinates := fields[2].Vars()
-		if len(coordinates) != 2 {
-			continue
-		}
+
 		list = append(list, &dto.GeoSearchIdleDriverItem{
 			DriverID:  fields[0].String(),
-			Distance:  fields[1].Float64(),
+			Distance:  math.Ceil(fields[1].Float64()*10) / 10,
 			Longitude: coordinates[0].Float64(),
 			Latitude:  coordinates[1].Float64(),
 		})

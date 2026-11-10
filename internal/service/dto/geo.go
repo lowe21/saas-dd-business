@@ -11,7 +11,7 @@ type (
 	GeoSearchIdleDriverIn struct {
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
-		Radius    int     // 半径：单位：公里
+		Radius    float64 // 半径：单位：公里
 	}
 	GeoSearchIdleDriverOut struct {
 		List []*GeoSearchIdleDriverItem // 列表
