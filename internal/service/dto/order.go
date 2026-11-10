@@ -5,6 +5,82 @@ import (
 )
 
 type (
+	OrderBillingInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderBillingInfoOut struct {
+		DrivingMileage  int                     // 行驶里程；单位：米
+		DrivingDuration int                     // 行驶时长；单位：秒
+		WaitingDuration int                     // 等候时长；单位：秒
+		RuleID          string                  // 规则编号
+		RuleDetails     []*OrderBillingRuleItem // 规则明细
+		DirectionPolicy string                  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		FeeDetails      []*OrderBillingFeeItem  // 费用明细
+		TotalAmount     float64                 // 总金额；单位：元
+		Version         int                     // 乐观锁版本号
+	}
+	OrderBillingRuleItem struct {
+		StartTime                      string  // 开始时间
+		EndTime                        string  // 结束时间
+		StartingPriceInRegion          float64 // 区域内起步价；单位：元
+		StartingPriceInRegionMileage   float64 // 区域内起步价包含里程；单位：公里
+		StartingPriceInRegionDuration  int     // 区域内起步价包含时长；单位：分钟
+		StartingPriceOutRegion         float64 // 区域外起步价；单位：元
+		StartingPriceOutRegionMileage  float64 // 区域外起步价包含里程；单位：公里
+		StartingPriceOutRegionDuration int     // 区域外起步价包含时长；单位：分钟
+		MileagePrice                   float64 // 里程费；单位：元/公里
+		DurationPrice                  float64 // 时长费；单位：元/分钟
+		FreeWaitingDuration            int     // 免费等候时长；单位：分钟
+		WaitingPrice                   float64 // 等候费；单位：元/分钟
+	}
+	OrderBillingFeeItem struct {
+		FeeCode     string  // 费用编码
+		FeeName     string  // 费用名称
+		FeeDescribe string  // 费用描述
+		FeeAmount   float64 // 费用金额；单位：元
+	}
+)
+
+type (
+	OrderCancelByUserIn struct {
+		UserID       string // 用户编号
+		OrderID      string // 订单编号
+		CancelReason string // 取消原因
+	}
+	OrderCancelByUserOut struct {
+		CancelCount int                   // 今日剩余取消次数
+		FeeDetails  []*OrderCancelFeeItem // 费用明细
+		TotalAmount float64               // 总金额；单位：元
+	}
+	OrderCancelFeeItem struct {
+		FeeCode     string  // 费用编码
+		FeeName     string  // 费用名称
+		FeeDescribe string  // 费用描述
+		FeeAmount   float64 // 费用金额；单位：元
+	}
+)
+
+type (
+	OrderCancelInfoByUserIn struct {
+		UserID  string // 用户编号
+		OrderID string // 订单编号
+		Date    string // 日期
+	}
+	OrderCancelInfoByUserOut struct {
+		CancelCount int                   // 今日剩余取消次数
+		FeeDetails  []*OrderCancelFeeItem // 费用明细
+		TotalAmount float64               // 总金额；单位：元
+	}
+)
+
+type (
+	OrderCheckCancelIn struct {
+		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+	}
+	OrderCheckCancelOut struct{}
+)
+
+type (
 	OrderCreateByUserIn struct {
 		UserID               string  // 用户编号
 		OrderType            string  // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
@@ -24,8 +100,54 @@ type (
 )
 
 type (
+	OrderInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderInfoOut struct {
+		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		RegionID             string      // 区域编号
+		UserID               string      // 用户编号
+		OrdererPhoneNumber   string      // 下单人手机号码
+		OrdererName          string      // 下单人名称
+		PassengerPhoneNumber string      // 乘车人手机号码
+		PassengerName        string      // 乘车人名称
+		OriginAddress        string      // 出发地
+		OriginLongitude      float64     // 出发地经度
+		OriginLatitude       float64     // 出发地纬度
+		DestinationAddress   string      // 目的地
+		DestinationLongitude float64     // 目的地经度
+		DestinationLatitude  float64     // 目的地纬度
+		EndAddress           string      // 结束地
+		EndLongitude         float64     // 结束地经度
+		EndLatitude          float64     // 结束地纬度
+		EstimateID           string      // 预估编号
+		RuleID               string      // 规则编号
+		DriverID             string      // 司机编号
+		DriverPhoneNumber    string      // 司机手机号码
+		DriverName           string      // 司机名称
+		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+		PaymentAmount        float64     // 支付金额；单位：元
+		TotalAmount          float64     // 总金额；单位：元
+		IsEvaluate           bool        // 是否已评价
+		IsInvoice            bool        // 是否已开票
+		Status               string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		CancelType           string      // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+		CancelReason         string      // 取消原因
+		DispatchedAt         *gtime.Time // 派单时间
+		AcceptedAt           *gtime.Time // 接单时间
+		ReadiedAt            *gtime.Time // 就位时间
+		DrivenAt             *gtime.Time // 行驶时间
+		ArrivedAt            *gtime.Time // 到达时间
+		PaidAt               *gtime.Time // 支付时间
+		CancelledAt          *gtime.Time // 取消时间
+		CreatedAt            *gtime.Time // 创建时间
+		Version              int         // 乐观锁版本号
+	}
+)
+
+type (
 	OrderPrepareCreateIn struct {
-		Now                  *gtime.Time // 当前时间
 		UserID               string      // 用户编号
 		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 		PassengerPhoneNumber string      // 乘车人手机号码
@@ -37,6 +159,7 @@ type (
 		DestinationLatitude  float64     // 目的地纬度
 		EstimateID           string      // 预估编号
 		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		Now                  *gtime.Time // 当前时间
 	}
 	OrderPrepareCreateOut struct {
 		UserID               string // 用户编号

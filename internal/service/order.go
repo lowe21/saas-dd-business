@@ -12,6 +12,62 @@ import (
 
 type (
 	IOrder interface {
+		// BillingInfo 订单计费信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.DrivingMileage: 行驶里程；单位：米
+		//   - out.DrivingDuration: 行驶时长；单位：秒
+		//   - out.WaitingDuration: 等候时长；单位：秒
+		//   - out.RuleID: 规则编号
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
+		// CancelByUser 用户取消订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderID: 订单编号
+		//   - in.CancelReason: 取消原因
+		//
+		// 返回:
+		//   - out.CancelCount: 今日剩余取消次数
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - err: 错误
+		CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error)
+		// CancelInfoByUser 用户取消订单信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderID: 订单编号
+		//   - in.Date: 日期
+		//
+		// 返回:
+		//   - out.CancelCount: 今日剩余取消次数
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - err: 错误
+		CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error)
+		// CheckCancel 检查取消订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CheckCancel(_ context.Context, in *dto.OrderCheckCancelIn) (out *dto.OrderCheckCancelOut, err error)
 		// CreateByUser 用户下单
 		//
 		// 参数:
@@ -32,11 +88,106 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error)
+		// Info 订单信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 用户编号
+		//
+		// 返回:
+		//   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		//   - out.RegionID: 区域编号
+		//   - out.UserID: 用户编号
+		//   - out.OrdererPhoneNumber: 下单人手机号码
+		//   - out.OrdererName: 下单人名称
+		//   - out.PassengerPhoneNumber: 乘车人手机号码
+		//   - out.PassengerName: 乘车人名称
+		//   - out.OriginAddress: 出发地
+		//   - out.OriginLongitude: 出发地经度
+		//   - out.OriginLatitude: 出发地纬度
+		//   - out.DestinationAddress: 目的地
+		//   - out.DestinationLongitude: 目的地经度
+		//   - out.DestinationLatitude: 目的地纬度
+		//   - out.EndAddress: 结束地
+		//   - out.EndLongitude: 结束地经度
+		//   - out.EndLatitude: 结束地纬度
+		//   - out.EstimateID: 预估编号
+		//   - out.RuleID: 规则编号
+		//   - out.DriverID: 司机编号
+		//   - out.DriverPhoneNumber: 司机手机号码
+		//   - out.DriverName: 司机名称
+		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+		//   - out.PaymentAmount: 支付金额；单位：元
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.IsEvaluate: 是否已评价
+		//   - out.IsInvoice: 是否已开票
+		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+		//   - out.CancelReason: 取消原因
+		//   - out.DispatchedAt: 派单时间
+		//   - out.AcceptedAt: 接单时间
+		//   - out.ReadiedAt: 就位时间
+		//   - out.DrivenAt: 行驶时间
+		//   - out.ArrivedAt: 到达时间
+		//   - out.PaidAt: 支付时间
+		//   - out.CancelledAt: 取消时间
+		//   - out.CreatedAt: 创建时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
+		// InfoOrNil 订单信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 用户编号
+		//
+		// 返回:
+		//   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		//   - out.RegionID: 区域编号
+		//   - out.UserID: 用户编号
+		//   - out.OrdererPhoneNumber: 下单人手机号码
+		//   - out.OrdererName: 下单人名称
+		//   - out.PassengerPhoneNumber: 乘车人手机号码
+		//   - out.PassengerName: 乘车人名称
+		//   - out.OriginAddress: 出发地
+		//   - out.OriginLongitude: 出发地经度
+		//   - out.OriginLatitude: 出发地纬度
+		//   - out.DestinationAddress: 目的地
+		//   - out.DestinationLongitude: 目的地经度
+		//   - out.DestinationLatitude: 目的地纬度
+		//   - out.EndAddress: 结束地
+		//   - out.EndLongitude: 结束地经度
+		//   - out.EndLatitude: 结束地纬度
+		//   - out.EstimateID: 预估编号
+		//   - out.RuleID: 规则编号
+		//   - out.DriverID: 司机编号
+		//   - out.DriverPhoneNumber: 司机手机号码
+		//   - out.DriverName: 司机名称
+		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+		//   - out.PaymentAmount: 支付金额；单位：元
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.IsEvaluate: 是否已评价
+		//   - out.IsInvoice: 是否已开票
+		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+		//   - out.CancelReason: 取消原因
+		//   - out.DispatchedAt: 派单时间
+		//   - out.AcceptedAt: 接单时间
+		//   - out.ReadiedAt: 就位时间
+		//   - out.DrivenAt: 行驶时间
+		//   - out.ArrivedAt: 到达时间
+		//   - out.PaidAt: 支付时间
+		//   - out.CancelledAt: 取消时间
+		//   - out.CreatedAt: 创建时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
 		// PrepareCreate 准备下单
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.Now: 当前时间
 		//   - in.UserID: 用户编号
 		//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 		//   - in.PassengerPhoneNumber: 乘车人手机号码
@@ -48,6 +199,7 @@ type (
 		//   - in.DestinationLatitude: 目的地纬度
 		//   - in.EstimateID: 预估编号
 		//   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		//   - in.Now: 当前时间
 		//
 		// 返回:
 		//   - out.UserID: 用户编号

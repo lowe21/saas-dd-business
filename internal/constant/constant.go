@@ -23,11 +23,10 @@ const (
 	DirectionPolicyLeastDuration = "LEAST_DURATION" // 时长最少
 )
 
-// 费用编码
+// 用户状态
 const (
-	FeeCodeStartingFee = "STARTING_FEE" // 起步价
-	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
-	FeeCodeDurationFee = "DURATION_FEE" // 时长费
+	UserStatusNormal   = "NORMAL"   // 正常
+	UserStatusDisabled = "DISABLED" // 已禁用
 )
 
 // 订单类型
@@ -57,8 +56,23 @@ const (
 	PaymentTypePassenger = "PASSENGER" // 乘车人支付
 )
 
-// 用户状态
+// 支付方式
 const (
-	UserStatusNormal   = "NORMAL"   // 正常
-	UserStatusDisabled = "DISABLED" // 已禁用
+	PaymentMethodOnline  = "ONLINE"  // 线上支付
+	PaymentMethodOffline = "OFFLINE" // 线下支付
+)
+
+// 取消类型
+const (
+	CancelTypeUser   = "USER"   // 用户取消
+	CancelTypeDriver = "DRIVER" // 司机取消
+	CancelTypeAdmin  = "ADMIN"  // 后台取消
+	CancelTypeSystem = "SYSTEM" // 系统取消
+)
+
+// 费用编码
+const (
+	FeeCodeStartingFee = "STARTING_FEE" // 起步价
+	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
+	FeeCodeDurationFee = "DURATION_FEE" // 时长费
 )
