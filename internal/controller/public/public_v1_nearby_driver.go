@@ -22,7 +22,7 @@ func (c *ControllerV1) NearbyDriver(ctx context.Context, req *v1.NearbyDriverReq
 	}
 
 	driverCount := len(geoSearchIdleDriverOut.List)
-	estimateFastest := 0.0
+	estimateFastest := 0
 
 	if driverCount > 0 {
 		lbsDirectionCyclingOut, err := service.LBS().DirectionCycling(ctx, &dto.LBSDirectionCyclingIn{

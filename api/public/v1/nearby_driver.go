@@ -11,7 +11,7 @@ type (
 		Latitude  float64 `json:"latitude"  valid:"required|between:-90,90"   description:"纬度"`
 	}
 	NearbyDriverRes struct {
-		DriverCount     int     `json:"driverCount"     description:"司机数量"`
-		EstimateFastest float64 `json:"estimateFastest" description:"预计最快；单位：分钟"`
+		DriverCount     int `json:"driverCount"     description:"司机数量"`
+		EstimateFastest int `json:"estimateFastest" description:"预计最快；单位：分钟"`
 	}
 )
