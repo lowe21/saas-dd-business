@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) OrderCreate(ctx context.Context, req *v1.OrderCreateReq) (res *v1.OrderCreateRes, err error) {
-	orderCreateByUserOut, err := service.Order().CreateByUser(ctx, &dto.OrderCreateByUserIn{
+	orderCreateOut, err := service.Order().CreateByUser(ctx, &dto.OrderCreateByUserIn{
 		UserID:               req.IdentityID,
 		OrderType:            req.OrderType,
 		PassengerPhoneNumber: req.PassengerPhoneNumber,
@@ -27,6 +27,6 @@ func (c *ControllerV1) OrderCreate(ctx context.Context, req *v1.OrderCreateReq) 
 	}
 
 	return &v1.OrderCreateRes{
-		OrderID: orderCreateByUserOut.OrderID,
+		OrderID: orderCreateOut.OrderID,
 	}, nil
 }

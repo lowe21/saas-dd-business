@@ -29,17 +29,17 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 
 	data := value.Vars()
 
-	list := make([]*dto.GeoSearchIdleDriverItem, 0, len(data))
-	for _, item := range data {
+	list := make([]*dto.GeoSearchIdleDriverItem, len(data))
+	for i, item := range data {
 		fields := item.Vars()
 		coordinates := fields[2].Vars()
 
-		list = append(list, &dto.GeoSearchIdleDriverItem{
+		list[i] = &dto.GeoSearchIdleDriverItem{
 			DriverID:  fields[0].String(),
 			Distance:  math.Ceil(fields[1].Float64()*10) / 10,
 			Longitude: coordinates[0].Float64(),
 			Latitude:  coordinates[1].Float64(),
-		})
+		}
 	}
 
 	return &dto.GeoSearchIdleDriverOut{

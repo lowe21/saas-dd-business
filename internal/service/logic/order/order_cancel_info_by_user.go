@@ -70,8 +70,8 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 	}
 
 	feeDetails := make([]*dto.OrderCancelFeeItem, len(orderBillingInfoOut.FeeDetails))
-	for index, feeItem := range orderBillingInfoOut.FeeDetails {
-		feeDetails[index] = &dto.OrderCancelFeeItem{
+	for i, feeItem := range orderBillingInfoOut.FeeDetails {
+		feeDetails[i] = &dto.OrderCancelFeeItem{
 			FeeCode:     feeItem.FeeCode,
 			FeeName:     feeItem.FeeName,
 			FeeDescribe: feeItem.FeeDescribe,

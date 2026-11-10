@@ -67,12 +67,12 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 		holes := make([][]geometry.Point, 0)
 		if len(exterior) > 0 && len(geoJSON.Coordinates) > 1 {
 			for _, coordinates := range geoJSON.Coordinates[1:] {
-				hole := make([]geometry.Point, 0, len(coordinates))
-				for _, coordinate := range coordinates {
-					hole = append(hole, geometry.Point{
+				hole := make([]geometry.Point, len(coordinates))
+				for i, coordinate := range coordinates {
+					hole[i] = geometry.Point{
 						X: coordinate[0],
 						Y: coordinate[1],
-					})
+					}
 				}
 				if len(hole) > 0 {
 					if len(hole) < 4 || hole[0] != hole[len(hole)-1] {

@@ -124,7 +124,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	}
 
 	if mileage := estimateMileage - startingPriceMileage; mileage > 0 {
-		if mileageAmount := math.Ceil(mileage) * mileagePrice; mileageAmount > 0 {
+		if mileageAmount := mileagePrice * math.Ceil(mileage); mileageAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     constant.FeeCodeMileageFee,
 				FeeName:     "里程费",

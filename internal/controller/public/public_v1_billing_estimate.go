@@ -22,8 +22,8 @@ func (c *ControllerV1) BillingEstimate(ctx context.Context, req *v1.BillingEstim
 	}
 
 	estimateDetails := make([]*v1.BillingEstimateItem, len(billingEstimateOut.EstimateDetails))
-	for index, estimateItem := range billingEstimateOut.EstimateDetails {
-		estimateDetails[index] = &v1.BillingEstimateItem{
+	for i, estimateItem := range billingEstimateOut.EstimateDetails {
+		estimateDetails[i] = &v1.BillingEstimateItem{
 			FeeCode:     estimateItem.FeeCode,
 			FeeName:     estimateItem.FeeName,
 			FeeDescribe: estimateItem.FeeDescribe,

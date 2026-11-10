@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gogf/gf/v2/util/gconv"
-
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -17,7 +15,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// DirectionCycling 位置服务骑行路线规划
+// DirectionCycling 骑行路线规划
 //
 // 参数:
 //   - ctx: 上下文
@@ -61,9 +59,19 @@ func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingI
 		return
 	}
 
-	steps := make([]*dto.LBSDirectionCyclingStep, 0, len(route.Steps))
-	if err = gconv.Scan(route.Steps, &steps); err != nil {
-		return
+	steps := make([]*dto.LBSDirectionCyclingStep, len(route.Steps))
+	for i, step := range route.Steps {
+		polyline := make([]*dto.LBSDirectionCyclingPoint, len(step.Polyline))
+		for j, point := range step.Polyline {
+			polyline[j] = &dto.LBSDirectionCyclingPoint{
+				Longitude: point.Longitude,
+				Latitude:  point.Latitude,
+			}
+		}
+		steps[i] = &dto.LBSDirectionCyclingStep{
+			Distance: step.Distance,
+			Polyline: polyline,
+		}
 	}
 
 	return &dto.LBSDirectionCyclingOut{

@@ -15,7 +15,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// ParseCoordinates 位置服务解析坐标
+// ParseCoordinates 解析坐标
 //
 // 参数:
 //   - ctx: 上下文

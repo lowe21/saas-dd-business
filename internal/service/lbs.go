@@ -12,7 +12,7 @@ import (
 
 type (
 	ILBS interface {
-		// DirectionCycling 位置服务骑行路线规划
+		// DirectionCycling 骑行路线规划
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -27,7 +27,7 @@ type (
 		//   - out.Steps: 路段
 		//   - err: 错误
 		DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingIn) (out *dto.LBSDirectionCyclingOut, err error)
-		// DirectionDriving 位置服务驾车路线规划
+		// DirectionDriving 驾车路线规划
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -43,7 +43,7 @@ type (
 		//   - out.Steps: 路段
 		//   - err: 错误
 		DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingIn) (out *dto.LBSDirectionDrivingOut, err error)
-		// ParseCoordinates 位置服务解析坐标
+		// ParseCoordinates 解析坐标
 		//
 		// 参数:
 		//   - ctx: 上下文

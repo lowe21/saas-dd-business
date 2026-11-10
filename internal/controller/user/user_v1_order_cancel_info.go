@@ -18,8 +18,8 @@ func (c *ControllerV1) OrderCancelInfo(ctx context.Context, req *v1.OrderCancelI
 	}
 
 	feeDetails := make([]*v1.OrderCancelInfoFeeItem, len(orderCancelInfoOut.FeeDetails))
-	for index, feeItem := range orderCancelInfoOut.FeeDetails {
-		feeDetails[index] = &v1.OrderCancelInfoFeeItem{
+	for i, feeItem := range orderCancelInfoOut.FeeDetails {
+		feeDetails[i] = &v1.OrderCancelInfoFeeItem{
 			FeeCode:     feeItem.FeeCode,
 			FeeName:     feeItem.FeeName,
 			FeeDescribe: feeItem.FeeDescribe,
