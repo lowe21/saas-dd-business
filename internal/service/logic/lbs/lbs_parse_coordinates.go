@@ -41,7 +41,7 @@ func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesI
 		return
 	}
 	if value == nil || value.IsNil() {
-		err = errcode.New(errcode.ErrBusinessFailed, "位置解析失败")
+		err = errcode.New(errcode.ErrBusinessFailed, "解析坐标失败")
 		return
 	}
 
