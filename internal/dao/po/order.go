@@ -34,13 +34,13 @@ type Order struct {
 	DriverPhoneNumber    string      `json:"driver_phone_number"    orm:"driver_phone_number"    ` // 司机手机号码
 	DriverName           string      `json:"driver_name"            orm:"driver_name"            ` // 司机名称
 	PaymentType          string      `json:"payment_type"           orm:"payment_type"           ` // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-	PaymentMethod        string      `json:"payment_method"         orm:"payment_method"         ` // 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+	PaymentMethod        string      `json:"payment_method"         orm:"payment_method"         ` // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 	PaymentAmount        float64     `json:"payment_amount"         orm:"payment_amount"         ` // 支付金额；单位：元
 	TotalAmount          float64     `json:"total_amount"           orm:"total_amount"           ` // 总金额；单位：元
 	IsEvaluate           int         `json:"is_evaluate"            orm:"is_evaluate"            ` // 是否已评价；0=否，1=是
 	IsInvoice            int         `json:"is_invoice"             orm:"is_invoice"             ` // 是否已开票；0=否，1=是
 	Status               string      `json:"status"                 orm:"status"                 ` // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
-	CancelType           string      `json:"cancel_type"            orm:"cancel_type"            ` // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+	CancelType           string      `json:"cancel_type"            orm:"cancel_type"            ` // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 	CancelReason         string      `json:"cancel_reason"          orm:"cancel_reason"          ` // 取消原因
 	DispatchedAt         *gtime.Time `json:"dispatched_at"          orm:"dispatched_at"          ` // 派单时间
 	AcceptedAt           *gtime.Time `json:"accepted_at"            orm:"accepted_at"            ` // 接单时间

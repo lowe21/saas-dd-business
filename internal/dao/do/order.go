@@ -36,13 +36,13 @@ type Order struct {
 	DriverPhoneNumber    any         // 司机手机号码
 	DriverName           any         // 司机名称
 	PaymentType          any         // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-	PaymentMethod        any         // 支付方式；ONLINE=线上支付，OFFLINE=下线支付
+	PaymentMethod        any         // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 	PaymentAmount        any         // 支付金额；单位：元
 	TotalAmount          any         // 总金额；单位：元
 	IsEvaluate           any         // 是否已评价；0=否，1=是
 	IsInvoice            any         // 是否已开票；0=否，1=是
 	Status               any         // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
-	CancelType           any         // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
+	CancelType           any         // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 	CancelReason         any         // 取消原因
 	DispatchedAt         *gtime.Time // 派单时间
 	AcceptedAt           *gtime.Time // 接单时间
