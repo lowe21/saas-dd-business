@@ -44,3 +44,43 @@ type (
 		Version       int    // 乐观锁版本号
 	}
 )
+
+type (
+	UserOrderIn struct {
+		UserID string // 用户编号
+	}
+	UserOrderOut struct {
+		OrderID string // 订单编号
+	}
+)
+
+type (
+	UserOrderCancelIn struct {
+		UserID string // 用户编号
+		Date   string // 日期
+	}
+	UserOrderCancelOut struct {
+		CancelCount int // 剩余取消次数
+	}
+)
+
+type (
+	UserOrderFriendIn struct {
+		UserID string // 用户编号
+		Date   string // 日期
+	}
+	UserOrderFriendOut struct {
+		OrderCount int // 剩余下单次数
+	}
+)
+
+type (
+	UserOrderSettingIn struct {
+		UserID string // 用户编号
+	}
+	UserOrderSettingOut struct {
+		FriendHelpCall  bool // 朋友帮我叫代驾；true=开启，false=关闭
+		TravelRecording bool // 行程录音；true=开启，false=关闭
+		TravelSharing   bool // 行程共享；true=开启，false=关闭
+	}
+)

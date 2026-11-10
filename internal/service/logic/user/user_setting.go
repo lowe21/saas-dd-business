@@ -1,0 +1,43 @@
+package user
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/util/gconv"
+
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service/dto"
+)
+
+// Setting 用户设置
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.UserID: 用户编号
+//
+// 返回:
+//   - out.FriendHelpCall: 朋友帮我叫代驾；true=开启，false=关闭
+//   - out.TravelRecording: 行程录音；true=开启，false=关闭
+//   - out.TravelSharing: 行程共享；true=开启，false=关闭
+//   - err: 错误
+func (u *User) Setting(ctx context.Context, in *dto.UserOrderSettingIn) (out *dto.UserOrderSettingOut, err error) {
+	userSettingEntity, err := model.FindOne[po.UserSetting](ctx, dao.UserSetting, model.WithUK(gdb.Map{
+		dao.UserSetting.UserId: in.UserID,
+	}))
+	if err != nil {
+		return
+	}
+	if userSettingEntity == nil {
+		return &dto.UserOrderSettingOut{}, nil
+	}
+
+	return &dto.UserOrderSettingOut{
+		FriendHelpCall:  gconv.Bool(userSettingEntity.FriendHelpCall),
+		TravelRecording: gconv.Bool(userSettingEntity.TravelRecording),
+		TravelSharing:   gconv.Bool(userSettingEntity.TravelSharing),
+	}, nil
+}

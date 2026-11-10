@@ -48,7 +48,7 @@ type (
 		CancelReason string // 取消原因
 	}
 	OrderCancelByUserOut struct {
-		CancelCount int                   // 今日剩余取消次数
+		CancelCount int                   // 剩余取消次数
 		FeeDetails  []*OrderCancelFeeItem // 费用明细
 		TotalAmount float64               // 总金额；单位：元
 	}
@@ -67,7 +67,7 @@ type (
 		Date    string // 日期
 	}
 	OrderCancelInfoByUserOut struct {
-		CancelCount int                   // 今日剩余取消次数
+		CancelCount int                   // 剩余取消次数
 		FeeDetails  []*OrderCancelFeeItem // 费用明细
 		TotalAmount float64               // 总金额；单位：元
 	}

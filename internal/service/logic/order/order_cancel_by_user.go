@@ -26,7 +26,7 @@ import (
 //   - in.CancelReason: 取消原因
 //
 // 返回:
-//   - out.CancelCount: 今日剩余取消次数
+//   - out.CancelCount: 剩余取消次数
 //   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
 //   - err: 错误

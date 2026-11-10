@@ -74,7 +74,8 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		}
 
 		if _, err = model.Insert[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
-			UserId: userID,
+			UserId:         userID,
+			FriendHelpCall: true,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserSetting.UserId: userID,
 		})); err != nil {

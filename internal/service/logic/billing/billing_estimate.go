@@ -36,7 +36,7 @@ import (
 //   - out.EstimateMileage: 预估里程；单位：公里
 //   - out.EstimateDuration: 预估时长；单位：分钟
 //   - out.EstimateDetails: 预估明细
-//   - out.EstimateAmount: 预估金额
+//   - out.EstimateAmount: 预估金额；单位：元
 //   - err: 错误
 func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out *dto.BillingEstimateOut, err error) {
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{

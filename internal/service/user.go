@@ -96,6 +96,50 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error)
+		// Order 用户订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//
+		// 返回:
+		//   - out.OrderID: 订单编号
+		//   - err: 错误
+		Order(ctx context.Context, in *dto.UserOrderIn) (out *dto.UserOrderOut, err error)
+		// OrderCancel 用户取消订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.Date: 日期
+		//
+		// 返回:
+		//   - out.CancelCount: 剩余取消次数
+		//   - err: 错误
+		OrderCancel(ctx context.Context, in *dto.UserOrderCancelIn) (out *dto.UserOrderCancelOut, err error)
+		// OrderFriend 用户帮朋友叫
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.Date: 日期
+		//
+		// 返回:
+		//   - out.OrderCount: 剩余下单次数
+		//   - err: 错误
+		OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out *dto.UserOrderFriendOut, err error)
+		// Setting 用户设置
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//
+		// 返回:
+		//   - out.FriendHelpCall: 朋友帮我叫代驾；true=开启，false=关闭
+		//   - out.TravelRecording: 行程录音；true=开启，false=关闭
+		//   - out.TravelSharing: 行程共享；true=开启，false=关闭
+		//   - err: 错误
+		Setting(ctx context.Context, in *dto.UserOrderSettingIn) (out *dto.UserOrderSettingOut, err error)
 	}
 )
 

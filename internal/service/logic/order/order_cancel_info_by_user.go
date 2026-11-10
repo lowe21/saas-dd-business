@@ -3,14 +3,8 @@ package order
 import (
 	"context"
 
-	"github.com/gogf/gf/v2/database/gdb"
-
 	"github.com/lowe21/lxv/pkg/errcode"
-	"github.com/lowe21/lxv/pkg/model"
 
-	"saas-dd-business/internal/constant"
-	"saas-dd-business/internal/dao"
-	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
@@ -24,7 +18,7 @@ import (
 //   - in.Date: 日期
 //
 // 返回:
-//   - out.CancelCount: 今日剩余取消次数
+//   - out.CancelCount: 剩余取消次数
 //   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
 //   - err: 错误
@@ -46,20 +40,12 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 		return
 	}
 
-	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(gdb.Map{
-		dao.UserOrderCancel.UserId: in.UserID,
-		dao.UserOrderCancel.Date:   in.Date,
-	}))
+	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
+		UserID: in.UserID,
+		Date:   in.Date,
+	})
 	if err != nil {
 		return
-	}
-
-	cancelCount := constant.UserDailyOrderCancelLimit
-	if userOrderCancelEntity != nil {
-		cancelCount -= userOrderCancelEntity.CancelCount
-		if cancelCount < 0 {
-			cancelCount = 0
-		}
 	}
 
 	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
@@ -80,7 +66,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 	}
 
 	return &dto.OrderCancelInfoByUserOut{
-		CancelCount: cancelCount,
+		CancelCount: userOrderCancelOut.CancelCount,
 		FeeDetails:  feeDetails,
 		TotalAmount: orderBillingInfoOut.TotalAmount,
 	}, nil
