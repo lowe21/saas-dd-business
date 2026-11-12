@@ -21,26 +21,26 @@ type UserAccountDao struct {
 
 // UserAccountColumns defines and stores column names for the table dd_user_account.
 type UserAccountColumns struct {
-	Id               string // 自增编号
-	UserId           string // 用户编号
-	Balance          string // 余额；单位：元
-	TotalOrderCount  string // 总订单数
-	TotalOrderAmount string // 总订单金额；单位：元
-	CreatedAt        string // 创建时间
-	UpdatedAt        string // 更新时间
-	Version          string // 乐观锁版本号
+	Id                 string // 自增编号
+	UserId             string // 用户编号
+	Balance            string // 余额；单位：元
+	TotalOrderCount    string // 总订单数
+	TotalPaymentAmount string // 总支付金额；单位：元
+	CreatedAt          string // 创建时间
+	UpdatedAt          string // 更新时间
+	Version            string // 乐观锁版本号
 }
 
 // userAccountColumns holds the columns for the table dd_user_account.
 var userAccountColumns = UserAccountColumns{
-	Id:               "id",
-	UserId:           "user_id",
-	Balance:          "balance",
-	TotalOrderCount:  "total_order_count",
-	TotalOrderAmount: "total_order_amount",
-	CreatedAt:        "created_at",
-	UpdatedAt:        "updated_at",
-	Version:          "version",
+	Id:                 "id",
+	UserId:             "user_id",
+	Balance:            "balance",
+	TotalOrderCount:    "total_order_count",
+	TotalPaymentAmount: "total_payment_amount",
+	CreatedAt:          "created_at",
+	UpdatedAt:          "updated_at",
+	Version:            "version",
 }
 
 // NewUserAccountDao creates and returns a new DAO object for table data access.
