@@ -1,0 +1,98 @@
+package order
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/os/gtime"
+
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+)
+
+// ListByUser 用户订单列表
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.UserID: 用户编号
+//   - in.StartAt: 开始时间
+//   - in.EndAt: 结束时间
+//   - in.Status: 状态；ONGOING=进行中，COMPLETED=已完成，CANCELLED=已取消
+//   - in.PageNo: 页码
+//   - in.PageSize: 每页条数
+//
+// 返回:
+//   - out.List: 列表
+//   - out.TotalCount: 总数
+//   - err: 错误
+func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out *dto.OrderListByUserOut, err error) {
+	now := gtime.Now()
+	startAt := now.AddDate(-1, 0, 0).StartOfDay()
+	endAt := now.EndOfDay()
+	if in.StartAt != nil && !in.StartAt.IsZero() && in.EndAt != nil && !in.EndAt.IsZero() {
+		if in.EndAt.After(in.StartAt.AddDate(1, 0, 0)) {
+			err = errcode.New(errcode.ErrValidationFailed, "查询跨度不能超过12个月")
+			return
+		}
+		startAt = in.StartAt.StartOfDay()
+		endAt = in.EndAt.EndOfDay()
+	}
+
+	userOrderOut, err := service.User().Order(ctx, &dto.UserOrderIn{
+		UserID: in.UserID,
+	})
+	if err != nil {
+		return
+	}
+
+	condition := gdb.Map{
+		dao.Order.UserId: in.UserID,
+	}
+	switch in.Status {
+	case constant.OrderStatusOngoing:
+		condition[dao.Order.Status] = []string{constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrived, constant.OrderStatusUnpaid}
+	case constant.OrderStatusCompleted:
+		condition[dao.Order.Status] = constant.OrderStatusPaid
+	case constant.OrderStatusCancelled:
+		condition[dao.Order.Status] = constant.OrderStatusCancelled
+	}
+
+	conditionOr := gdb.Map{
+		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
+	}
+	if userOrderOut.OrderID != "" {
+		conditionOr[dao.Order.OrderId] = userOrderOut.OrderID
+	}
+
+	orderEntities, totalCount, err := model.FindList[po.Order](ctx, dao.Order, model.WithFields(
+		dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt,
+	), model.WithCondition(condition), model.WithConditionOr(conditionOr), model.WithOrder(
+		dao.Order.Id, model.Desc,
+	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
+	if err != nil {
+		return
+	}
+
+	list := make([]*dto.OrderItemByUser, len(orderEntities))
+	for i, orderEntity := range orderEntities {
+		list[i] = &dto.OrderItemByUser{
+			OrderID:            orderEntity.OrderId,
+			OriginAddress:      orderEntity.OriginAddress,
+			DestinationAddress: orderEntity.DestinationAddress,
+			TotalAmount:        orderEntity.TotalAmount,
+			Status:             orderEntity.Status,
+			CreatedAt:          orderEntity.CreatedAt,
+		}
+	}
+
+	return &dto.OrderListByUserOut{
+		List:       list,
+		TotalCount: totalCount,
+	}, nil
+}

@@ -184,6 +184,22 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
+		// ListByUser 用户订单列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.StartAt: 开始时间
+		//   - in.EndAt: 结束时间
+		//   - in.Status: 状态；ONGOING=进行中，COMPLETED=已完成，CANCELLED=已取消
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out *dto.OrderListByUserOut, err error)
 		// PrepareCreate 准备下单
 		//
 		// 参数:

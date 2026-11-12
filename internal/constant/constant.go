@@ -48,6 +48,8 @@ const (
 	OrderStatusUnpaid        = "UNPAID"         // 未支付
 	OrderStatusPaid          = "PAID"           // 已支付
 	OrderStatusCancelled     = "CANCELLED"      // 已取消
+	OrderStatusOngoing       = "ONGOING"        // 进行中
+	OrderStatusCompleted     = "COMPLETED"      // 已完成
 )
 
 // 支付类型
