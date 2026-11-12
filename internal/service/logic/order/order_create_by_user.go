@@ -76,7 +76,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		return
 	}
 
-	orderID := util.Unique()
+	orderID := util.Unique(now)
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if _, err = model.Insert[po.Order](ctx, dao.Order, &do.Order{
