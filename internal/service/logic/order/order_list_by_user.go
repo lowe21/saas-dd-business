@@ -44,13 +44,6 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 		endAt = in.EndAt.EndOfDay()
 	}
 
-	userOrderOut, err := service.User().Order(ctx, &dto.UserOrderIn{
-		UserID: in.UserID,
-	})
-	if err != nil {
-		return
-	}
-
 	condition := gdb.Map{
 		dao.Order.UserId: in.UserID,
 	}
@@ -66,8 +59,17 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 	conditionOr := gdb.Map{
 		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
 	}
-	if userOrderOut.OrderID != "" {
-		conditionOr[dao.Order.OrderId] = userOrderOut.OrderID
+	if in.Status == "" || in.Status == constant.OrderStatusOngoing {
+		userOrderOut, svcErr := service.User().Order(ctx, &dto.UserOrderIn{
+			UserID: in.UserID,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if userOrderOut.OrderID != "" {
+			conditionOr[dao.Order.OrderId] = userOrderOut.OrderID
+		}
 	}
 
 	orderEntities, totalCount, err := model.FindList[po.Order](ctx, dao.Order, model.WithFields(
