@@ -117,14 +117,14 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 
-		userSettingOut, svcErr := service.User().Setting(ctx, &dto.UserOrderSettingIn{
+		userSettingInfoOut, svcErr := service.User().SettingInfo(ctx, &dto.UserOrderSettingInfoIn{
 			UserID: userAddOrGetUserIDOut.UserID,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
-		if !userSettingOut.FriendHelpCall {
+		if !userSettingInfoOut.FriendHelpCall {
 			err = errcode.New(errcode.ErrValidationFailed, "该用户不允许朋友帮叫代驾")
 			return
 		}

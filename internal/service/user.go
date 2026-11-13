@@ -128,7 +128,7 @@ type (
 		//   - out.OrderCount: 剩余下单次数
 		//   - err: 错误
 		OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out *dto.UserOrderFriendOut, err error)
-		// Setting 用户设置
+		// SettingInfo 用户设置信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -139,7 +139,7 @@ type (
 		//   - out.TravelRecording: 行程录音；true=开启，false=关闭
 		//   - out.TravelSharing: 行程共享；true=开启，false=关闭
 		//   - err: 错误
-		Setting(ctx context.Context, in *dto.UserOrderSettingIn) (out *dto.UserOrderSettingOut, err error)
+		SettingInfo(ctx context.Context, in *dto.UserOrderSettingInfoIn) (out *dto.UserOrderSettingInfoOut, err error)
 	}
 )
 
