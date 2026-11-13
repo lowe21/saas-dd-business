@@ -11,9 +11,11 @@ const (
 	LbsDirectionCyclingKey          = "lbs:direction:cycling"
 	LbsDirectionDrivingKey          = "lbs:direction:driving"
 	RegionFenceKey                  = "region:fence"
+	BillingEstimateTTL              = 10 * time.Minute
 	UserDailyOrderCancelLimit       = 5
 	UserDailyFriendOrderCreateLimit = 5
-	BillingEstimateTTL              = 10 * time.Minute
+	DriverLocationKey               = "driver:location"
+	DriverLocationTTL               = time.Minute
 )
 
 // 身份类型

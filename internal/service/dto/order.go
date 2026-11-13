@@ -193,3 +193,33 @@ type (
 		PaymentType          string // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 	}
 )
+
+type (
+	OrderRealtimeByUserIn struct {
+		UserID  string // 用户编号
+		OrderID string // 订单编号
+	}
+	OrderRealtimeByUserOut struct {
+		OriginAddress        string               // 出发地
+		OriginLongitude      float64              // 出发地经度
+		OriginLatitude       float64              // 出发地纬度
+		DestinationAddress   string               // 目的地
+		DestinationLongitude float64              // 目的地经度
+		DestinationLatitude  float64              // 目的地纬度
+		TotalAmount          float64              // 总金额；单位：元
+		Status               string               // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		DriverInfo           *OrderDriverInfo     // 司机信息
+		DriverLocation       *OrderDriverLocation // 司机定位
+	}
+	OrderDriverInfo struct {
+		DriverID     string  // 司机编号
+		PhoneNumber  string  // 手机号码
+		Name         string  // 名称
+		Rate         float64 // 评分
+		ServiceCount int     // 服务次数
+	}
+	OrderDriverLocation struct {
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+)
