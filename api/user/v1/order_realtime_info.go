@@ -7,12 +7,12 @@ import (
 )
 
 type (
-	OrderRealtimeReq struct {
-		g.Meta `method:"post" path:"/order/realtime" auth:"true" security:"jwt" tags:"用户" summary:"实时订单"`
+	OrderRealtimeInfoReq struct {
+		g.Meta `method:"post" path:"/order/realtime/info" auth:"true" security:"jwt" tags:"用户" summary:"实时订单信息"`
 		*jwt.Payload
 		OrderID string `json:"orderID" valid:"required" description:"订单编号"`
 	}
-	OrderRealtimeRes struct {
+	OrderRealtimeInfoRes struct {
 		OriginAddress        string               `json:"originAddress"        description:"出发地"`
 		OriginLongitude      float64              `json:"originLongitude"      description:"出发地经度"`
 		OriginLatitude       float64              `json:"originLatitude"       description:"出发地纬度"`

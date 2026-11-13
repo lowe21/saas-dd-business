@@ -195,11 +195,11 @@ type (
 )
 
 type (
-	OrderRealtimeByUserIn struct {
+	OrderRealtimeInfoByUserIn struct {
 		UserID  string // 用户编号
 		OrderID string // 订单编号
 	}
-	OrderRealtimeByUserOut struct {
+	OrderRealtimeInfoByUserOut struct {
 		OriginAddress        string               // 出发地
 		OriginLongitude      float64              // 出发地经度
 		OriginLatitude       float64              // 出发地纬度

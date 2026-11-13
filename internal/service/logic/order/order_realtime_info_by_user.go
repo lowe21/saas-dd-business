@@ -10,7 +10,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// RealTimeByUser 用户实时订单
+// RealTimeInfoByUser 用户实时订单信息
 //
 // 参数:
 //   - ctx: 上下文
@@ -29,7 +29,7 @@ import (
 //   - out.DriverInfo: 司机信息
 //   - out.DriverLocation: 司机定位
 //   - err: 错误
-func (o *Order) RealTimeByUser(ctx context.Context, in *dto.OrderRealtimeByUserIn) (out *dto.OrderRealtimeByUserOut, err error) {
+func (o *Order) RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInfoByUserIn) (out *dto.OrderRealtimeInfoByUserOut, err error) {
 	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
@@ -80,7 +80,7 @@ func (o *Order) RealTimeByUser(ctx context.Context, in *dto.OrderRealtimeByUserI
 		}
 	}
 
-	return &dto.OrderRealtimeByUserOut{
+	return &dto.OrderRealtimeInfoByUserOut{
 		OriginAddress:        orderInfoOut.OriginAddress,
 		OriginLongitude:      orderInfoOut.OriginLongitude,
 		OriginLatitude:       orderInfoOut.OriginLatitude,

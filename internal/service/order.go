@@ -226,7 +226,7 @@ type (
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//   - err: 错误
 		PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn) (out *dto.OrderPrepareCreateOut, err error)
-		// RealTimeByUser 用户实时订单
+		// RealTimeInfoByUser 用户实时订单信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -245,7 +245,7 @@ type (
 		//   - out.DriverInfo: 司机信息
 		//   - out.DriverLocation: 司机定位
 		//   - err: 错误
-		RealTimeByUser(ctx context.Context, in *dto.OrderRealtimeByUserIn) (out *dto.OrderRealtimeByUserOut, err error)
+		RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInfoByUserIn) (out *dto.OrderRealtimeInfoByUserOut, err error)
 	}
 )
 
