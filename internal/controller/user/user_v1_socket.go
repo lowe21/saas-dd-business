@@ -22,9 +22,5 @@ func (c *ControllerV1) Socket(ctx context.Context, req *v1.SocketReq) (res *v1.S
 		return
 	}
 
-	if request.Response.IsHijacked() {
-		request.ExitAll()
-	}
-
 	return &v1.SocketRes{}, nil
 }
