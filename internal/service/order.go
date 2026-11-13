@@ -44,7 +44,7 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - err: 错误
 		CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error)
-		// CancelInfoByUser 用户取消订单信息
+		// CancelInfoByUser 用户订单取消信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -226,7 +226,7 @@ type (
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//   - err: 错误
 		PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn) (out *dto.OrderPrepareCreateOut, err error)
-		// RealTimeInfoByUser 用户实时订单信息
+		// RealTimeInfoByUser 用户订单实时信息
 		//
 		// 参数:
 		//   - ctx: 上下文

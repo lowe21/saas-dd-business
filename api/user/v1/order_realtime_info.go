@@ -8,7 +8,7 @@ import (
 
 type (
 	OrderRealtimeInfoReq struct {
-		g.Meta `method:"post" path:"/order/realtime/info" auth:"true" security:"jwt" tags:"用户" summary:"实时订单信息"`
+		g.Meta `method:"post" path:"/order/realtime/info" auth:"true" security:"jwt" tags:"用户" summary:"订单实时信息"`
 		*jwt.Payload
 		OrderID string `json:"orderID" valid:"required" description:"订单编号"`
 	}

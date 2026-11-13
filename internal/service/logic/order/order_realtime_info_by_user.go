@@ -10,7 +10,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// RealTimeInfoByUser 用户实时订单信息
+// RealTimeInfoByUser 用户订单实时信息
 //
 // 参数:
 //   - ctx: 上下文

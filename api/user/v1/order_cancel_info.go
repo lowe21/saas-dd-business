@@ -8,7 +8,7 @@ import (
 
 type (
 	OrderCancelInfoReq struct {
-		g.Meta `method:"post" path:"/order/cancel/info" auth:"true" security:"jwt" tags:"用户" summary:"取消订单信息"`
+		g.Meta `method:"post" path:"/order/cancel/info" auth:"true" security:"jwt" tags:"用户" summary:"订单取消信息"`
 		*jwt.Payload
 		OrderID string `json:"orderID" valid:"required" description:"订单编号"`
 	}
