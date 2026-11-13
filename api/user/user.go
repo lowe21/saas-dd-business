@@ -16,4 +16,5 @@ type IUserV1 interface {
 	OrderCancelInfo(ctx context.Context, req *v1.OrderCancelInfoReq) (res *v1.OrderCancelInfoRes, err error)
 	OrderCreate(ctx context.Context, req *v1.OrderCreateReq) (res *v1.OrderCreateRes, err error)
 	OrderList(ctx context.Context, req *v1.OrderListReq) (res *v1.OrderListRes, err error)
+	Socket(ctx context.Context, req *v1.SocketReq) (res *v1.SocketRes, err error)
 }
