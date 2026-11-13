@@ -16,6 +16,13 @@ const (
 	BillingEstimateTTL              = 10 * time.Minute
 )
 
+// 身份类型
+const (
+	IdentityTypeUser   = "USER"   // 用户
+	IdentityTypeDriver = "DRIVER" // 司机
+	IdentityTypeAdmin  = "ADMIN"  // 管理员
+)
+
 // 路线规划策略
 const (
 	DirectionPolicyDefault       = "DEFAULT"        // 默认
