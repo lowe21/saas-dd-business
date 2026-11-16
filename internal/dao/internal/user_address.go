@@ -26,7 +26,6 @@ type UserAddressColumns struct {
 	Address   string // 地址
 	Longitude string // 经度
 	Latitude  string // 纬度
-	UsedAt    string // 使用时间
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
 	Version   string // 乐观锁版本号
@@ -39,7 +38,6 @@ var userAddressColumns = UserAddressColumns{
 	Address:   "address",
 	Longitude: "longitude",
 	Latitude:  "latitude",
-	UsedAt:    "used_at",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	Version:   "version",

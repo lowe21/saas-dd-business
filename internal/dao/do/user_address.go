@@ -17,7 +17,6 @@ type UserAddress struct {
 	Address   any         // 地址
 	Longitude any         // 经度
 	Latitude  any         // 纬度
-	UsedAt    *gtime.Time // 使用时间
 	CreatedAt *gtime.Time // 创建时间
 	UpdatedAt *gtime.Time // 更新时间
 	Version   any         // 乐观锁版本号
