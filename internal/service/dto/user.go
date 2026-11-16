@@ -84,3 +84,33 @@ type (
 		TravelSharing   bool // 行程共享；true=开启，false=关闭
 	}
 )
+
+type (
+	UserUrgentContactAddIn struct {
+		UserID      string // 用户编号
+		PhoneNumber string // 紧急联系人手机号码
+		Name        string // 紧急联系人名称
+	}
+	UserUrgentContactAddOut struct{}
+)
+
+type (
+	UserUrgentContactDeleteIn struct {
+		UserID      string // 用户编号
+		PhoneNumber string // 紧急联系人手机号码
+	}
+	UserUrgentContactDeleteOut struct{}
+)
+
+type (
+	UserUrgentContactListIn struct {
+		UserID string // 用户编号
+	}
+	UserUrgentContactListOut struct {
+		List []*UserUrgentContactItem // 列表
+	}
+	UserUrgentContactItem struct {
+		PhoneNumber string // 紧急联系人手机号码
+		Name        string // 紧急联系人名称
+	}
+)

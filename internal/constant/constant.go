@@ -14,6 +14,7 @@ const (
 	BillingEstimateTTL              = 10 * time.Minute
 	UserDailyOrderCancelLimit       = 5
 	UserDailyFriendOrderCreateLimit = 5
+	UserUrgentContactLimit          = 3
 	DriverLocationKey               = "driver:location"
 	DriverLocationTTL               = time.Minute
 	OrderBillingKey                 = "order:billing"

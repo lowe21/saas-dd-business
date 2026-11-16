@@ -140,6 +140,39 @@ type (
 		//   - out.TravelSharing: 行程共享；true=开启，false=关闭
 		//   - err: 错误
 		SettingInfo(ctx context.Context, in *dto.UserOrderSettingInfoIn) (out *dto.UserOrderSettingInfoOut, err error)
+		// UrgentContactAdd 用户添加紧急联系人
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.PhoneNumber: 紧急联系人手机号码
+		//   - in.Name: 紧急联系人名称
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAddIn) (out *dto.UserUrgentContactAddOut, err error)
+		// UrgentContactDelete 用户删除紧急联系人
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.PhoneNumber: 紧急联系人手机号码
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		UrgentContactDelete(ctx context.Context, in *dto.UserUrgentContactDeleteIn) (out *dto.UserUrgentContactDeleteOut, err error)
+		// UrgentContactList 用户紧急联系人列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - err: 错误
+		UrgentContactList(ctx context.Context, in *dto.UserUrgentContactListIn) (out *dto.UserUrgentContactListOut, err error)
 	}
 )
 
