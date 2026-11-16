@@ -26,6 +26,7 @@ type CacheColumns struct {
 	Value     string // 值
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
+	Version   string // 乐观锁版本号
 }
 
 // cacheColumns holds the columns for the table dd_cache.
@@ -35,6 +36,7 @@ var cacheColumns = CacheColumns{
 	Value:     "value",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
+	Version:   "version",
 }
 
 // NewCacheDao creates and returns a new DAO object for table data access.

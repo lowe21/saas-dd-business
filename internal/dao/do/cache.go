@@ -17,4 +17,5 @@ type Cache struct {
 	Value     any         // 值
 	CreatedAt *gtime.Time // 创建时间
 	UpdatedAt *gtime.Time // 更新时间
+	Version   any         // 乐观锁版本号
 }
