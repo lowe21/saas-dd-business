@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/gogf/gf/v2 v2.10.4
-	github.com/lowe21/lxv v0.0.0-20261116010937-d71290953b9d
+	github.com/lowe21/lxv v0.0.0-20261116064558-4baad8b3e6ca
 	github.com/tidwall/geojson v1.4.6
 )
 
