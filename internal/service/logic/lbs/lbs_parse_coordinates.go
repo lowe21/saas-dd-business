@@ -32,7 +32,7 @@ func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesI
 		if err != nil {
 			return
 		}
-		return instance.ParseCoordinates(ctx, &lbs.ParseCoordinatesReq{
+		return instance.ParseCoordinates(ctx, &lbs.ParseCoordinatesParam{
 			Longitude: in.Longitude,
 			Latitude:  in.Latitude,
 		})
@@ -45,13 +45,13 @@ func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesI
 		return
 	}
 
-	res := &lbs.ParseCoordinatesRes{}
-	if err = value.Scan(res); err != nil {
+	result := &lbs.ParseCoordinatesResult{}
+	if err = value.Scan(result); err != nil {
 		return
 	}
 
 	return &dto.LBSParseCoordinatesOut{
-		AdCode:  res.AdCode,
-		Address: res.Address,
+		AdCode:  result.AdCode,
+		Address: result.Address,
 	}, nil
 }

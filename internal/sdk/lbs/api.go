@@ -1,13 +1,13 @@
 package lbs
 
 type (
-	DirectionCyclingReq struct {
+	DirectionCyclingParam struct {
 		OriginLongitude      float64 // 出发地经度
 		OriginLatitude       float64 // 出发地纬度
 		DestinationLongitude float64 // 目的地经度
 		DestinationLatitude  float64 // 目的地纬度
 	}
-	DirectionCyclingRes struct {
+	DirectionCyclingResult struct {
 		Routes []*DirectionCyclingRoute // 路线
 	}
 	DirectionCyclingRoute struct {
@@ -26,14 +26,14 @@ type (
 )
 
 type (
-	DirectionDrivingReq struct {
+	DirectionDrivingParam struct {
 		OriginLongitude      float64 // 出发地经度
 		OriginLatitude       float64 // 出发地纬度
 		DestinationLongitude float64 // 目的地经度
 		DestinationLatitude  float64 // 目的地纬度
 		Policy               string  // 策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时长最少
 	}
-	DirectionDrivingRes struct {
+	DirectionDrivingResult struct {
 		Routes []*DirectionDrivingRoute // 路线
 	}
 	DirectionDrivingRoute struct {
@@ -53,11 +53,11 @@ type (
 )
 
 type (
-	ParseCoordinatesReq struct {
+	ParseCoordinatesParam struct {
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
 	}
-	ParseCoordinatesRes struct {
+	ParseCoordinatesResult struct {
 		AdCode  string // 行政区划编码
 		Address string // 地址
 	}

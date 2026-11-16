@@ -7,7 +7,7 @@ type CommonResult struct {
 }
 
 type (
-	DirectionCyclingParams struct {
+	DirectionCyclingParam struct {
 		From string `json:"from"` // 起点纬经度
 		To   string `json:"to"`   // 终点纬经度
 	}
@@ -25,7 +25,7 @@ type (
 )
 
 type (
-	DirectionDrivingParams struct {
+	DirectionDrivingParam struct {
 		From     string `json:"from"`      // 起点纬经度
 		To       string `json:"to"`        // 终点纬经度
 		Policy   string `json:"policy"`    // 策略
@@ -46,7 +46,7 @@ type (
 )
 
 type (
-	ParseCoordinatesParams struct {
+	ParseCoordinatesParam struct {
 		Location string `json:"location"` // 经纬度
 	}
 	ParseCoordinatesResult struct {

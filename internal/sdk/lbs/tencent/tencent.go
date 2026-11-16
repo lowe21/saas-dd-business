@@ -22,21 +22,21 @@ type Tencent struct {
 	client  *gclient.Client
 }
 
-func (t *Tencent) DirectionCycling(ctx context.Context, req *lbs.DirectionCyclingReq) (res *lbs.DirectionCyclingRes, err error) {
-	result := &DirectionCyclingResult{}
+func (t *Tencent) DirectionCycling(ctx context.Context, param *lbs.DirectionCyclingParam) (result *lbs.DirectionCyclingResult, err error) {
+	rawResult := &DirectionCyclingResult{}
 
-	if err = t.httpGet(ctx, "/ws/direction/v1/ebicycling", &DirectionCyclingParams{
-		From: fmt.Sprintf("%.6f,%.6f", req.OriginLatitude, req.OriginLongitude),
-		To:   fmt.Sprintf("%.6f,%.6f", req.DestinationLatitude, req.DestinationLongitude),
-	}, result); err != nil {
+	if err = t.httpGet(ctx, "/ws/direction/v1/ebicycling", &DirectionCyclingParam{
+		From: fmt.Sprintf("%.6f,%.6f", param.OriginLatitude, param.OriginLongitude),
+		To:   fmt.Sprintf("%.6f,%.6f", param.DestinationLatitude, param.DestinationLongitude),
+	}, rawResult); err != nil {
 		return
 	}
 
-	res = &lbs.DirectionCyclingRes{
-		Routes: make([]*lbs.DirectionCyclingRoute, 0, len(result.Routes)),
+	result = &lbs.DirectionCyclingResult{
+		Routes: make([]*lbs.DirectionCyclingRoute, 0, len(rawResult.Routes)),
 	}
 
-	for _, route := range result.Routes {
+	for _, route := range rawResult.Routes {
 		for i := 2; i < len(route.Polyline); i++ {
 			route.Polyline[i] = route.Polyline[i-2] + route.Polyline[i]/1e6
 		}
@@ -63,7 +63,7 @@ func (t *Tencent) DirectionCycling(ctx context.Context, req *lbs.DirectionCyclin
 			})
 		}
 
-		res.Routes = append(res.Routes, &lbs.DirectionCyclingRoute{
+		result.Routes = append(result.Routes, &lbs.DirectionCyclingRoute{
 			Distance: math.Ceil(float64(route.Distance)/100) / 10,
 			Duration: route.Duration,
 			Steps:    steps,
@@ -73,31 +73,31 @@ func (t *Tencent) DirectionCycling(ctx context.Context, req *lbs.DirectionCyclin
 	return
 }
 
-func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivingReq) (res *lbs.DirectionDrivingRes, err error) {
-	result := &DirectionDrivingResult{}
+func (t *Tencent) DirectionDriving(ctx context.Context, param *lbs.DirectionDrivingParam) (result *lbs.DirectionDrivingResult, err error) {
+	rawResult := &DirectionDrivingResult{}
 
 	policy := "TRIP"
-	switch req.Policy {
+	switch param.Policy {
 	case constant.DirectionPolicyShortDistance:
 		policy = "SHORT_DISTANCE"
 	case constant.DirectionPolicyLeastDuration:
 		policy = "LEAST_TIME"
 	}
 
-	if err = t.httpGet(ctx, "/ws/direction/v1/driving", &DirectionDrivingParams{
-		From:     fmt.Sprintf("%.6f,%.6f", req.OriginLatitude, req.OriginLongitude),
-		To:       fmt.Sprintf("%.6f,%.6f", req.DestinationLatitude, req.DestinationLongitude),
+	if err = t.httpGet(ctx, "/ws/direction/v1/driving", &DirectionDrivingParam{
+		From:     fmt.Sprintf("%.6f,%.6f", param.OriginLatitude, param.OriginLongitude),
+		To:       fmt.Sprintf("%.6f,%.6f", param.DestinationLatitude, param.DestinationLongitude),
 		Policy:   policy,
 		GetSpeed: 1,
-	}, result); err != nil {
+	}, rawResult); err != nil {
 		return
 	}
 
-	res = &lbs.DirectionDrivingRes{
-		Routes: make([]*lbs.DirectionDrivingRoute, 0, len(result.Routes)),
+	result = &lbs.DirectionDrivingResult{
+		Routes: make([]*lbs.DirectionDrivingRoute, 0, len(rawResult.Routes)),
 	}
 
-	for _, route := range result.Routes {
+	for _, route := range rawResult.Routes {
 		for i := 2; i < len(route.Polyline); i++ {
 			route.Polyline[i] = route.Polyline[i-2] + route.Polyline[i]/1e6
 		}
@@ -128,7 +128,7 @@ func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivin
 			steps = append(steps, step)
 		}
 
-		res.Routes = append(res.Routes, &lbs.DirectionDrivingRoute{
+		result.Routes = append(result.Routes, &lbs.DirectionDrivingRoute{
 			Distance: math.Ceil(float64(route.Distance)/100) / 10,
 			Duration: route.Duration,
 			Steps:    steps,
@@ -138,22 +138,22 @@ func (t *Tencent) DirectionDriving(ctx context.Context, req *lbs.DirectionDrivin
 	return
 }
 
-func (t *Tencent) ParseCoordinates(ctx context.Context, req *lbs.ParseCoordinatesReq) (res *lbs.ParseCoordinatesRes, err error) {
-	result := &ParseCoordinatesResult{}
+func (t *Tencent) ParseCoordinates(ctx context.Context, param *lbs.ParseCoordinatesParam) (result *lbs.ParseCoordinatesResult, err error) {
+	rawResult := &ParseCoordinatesResult{}
 
-	if err = t.httpGet(ctx, "/ws/geocoder/v1", &ParseCoordinatesParams{
-		Location: fmt.Sprintf("%.6f,%.6f", req.Latitude, req.Longitude),
-	}, result); err != nil {
+	if err = t.httpGet(ctx, "/ws/geocoder/v1", &ParseCoordinatesParam{
+		Location: fmt.Sprintf("%.6f,%.6f", param.Latitude, param.Longitude),
+	}, rawResult); err != nil {
 		return
 	}
 
-	address := result.Address
-	if result.FormattedAddresses.Recommend != "" {
-		address = result.FormattedAddresses.Recommend
+	address := rawResult.Address
+	if rawResult.FormattedAddresses.Recommend != "" {
+		address = rawResult.FormattedAddresses.Recommend
 	}
 
-	return &lbs.ParseCoordinatesRes{
-		AdCode:  result.AdInfo.Adcode,
+	return &lbs.ParseCoordinatesResult{
+		AdCode:  rawResult.AdInfo.Adcode,
 		Address: address,
 	}, nil
 }
@@ -173,8 +173,8 @@ func (t *Tencent) buildURL(path string) (url string) {
 	return url + delimiter + "key=" + t.options.Key
 }
 
-func (t *Tencent) httpGet(ctx context.Context, path string, params, pointer any) (err error) {
-	response, err := t.client.Get(ctx, t.buildURL(path), params)
+func (t *Tencent) httpGet(ctx context.Context, path string, param, pointer any) (err error) {
+	response, err := t.client.Get(ctx, t.buildURL(path), param)
 	if err != nil {
 		return
 	}

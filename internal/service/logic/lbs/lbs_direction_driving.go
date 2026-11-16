@@ -36,17 +36,17 @@ func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingI
 		if err != nil {
 			return
 		}
-		res, err := instance.DirectionDriving(ctx, &lbs.DirectionDrivingReq{
+		result, err := instance.DirectionDriving(ctx, &lbs.DirectionDrivingParam{
 			OriginLongitude:      in.OriginLongitude,
 			OriginLatitude:       in.OriginLatitude,
 			DestinationLongitude: in.DestinationLongitude,
 			DestinationLatitude:  in.DestinationLatitude,
 			Policy:               in.Policy,
 		})
-		if err != nil || len(res.Routes) == 0 {
+		if err != nil || len(result.Routes) == 0 {
 			return
 		}
-		return res.Routes[0], nil
+		return result.Routes[0], nil
 	}, time.Minute)
 	if err != nil {
 		return

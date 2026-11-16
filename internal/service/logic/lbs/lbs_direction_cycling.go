@@ -35,16 +35,16 @@ func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingI
 		if err != nil {
 			return
 		}
-		res, err := instance.DirectionCycling(ctx, &lbs.DirectionCyclingReq{
+		result, err := instance.DirectionCycling(ctx, &lbs.DirectionCyclingParam{
 			OriginLongitude:      in.OriginLongitude,
 			OriginLatitude:       in.OriginLatitude,
 			DestinationLongitude: in.DestinationLongitude,
 			DestinationLatitude:  in.DestinationLatitude,
 		})
-		if err != nil || len(res.Routes) == 0 {
+		if err != nil || len(result.Routes) == 0 {
 			return
 		}
-		return res.Routes[0], nil
+		return result.Routes[0], nil
 	}, time.Minute)
 	if err != nil {
 		return
