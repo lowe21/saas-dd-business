@@ -129,22 +129,20 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			return
 		}
 
-		if in.EstimateID != "" {
-			if _, err = model.Insert[po.UserAddress](ctx, dao.UserAddress, &do.UserAddress{
-				UserId:    orderPrepareCreateOut.UserID,
-				Address:   in.DestinationAddress,
-				Longitude: in.DestinationLongitude,
-				Latitude:  in.DestinationLatitude,
-			}, model.WithInvalidateUK(gdb.Map{
-				dao.UserAddress.UserId: orderPrepareCreateOut.UserID,
-			}), model.WithDuplicate(gdb.Map{
-				dao.UserAddress.Address:   dao.UserAddress.Address,
-				dao.UserAddress.Longitude: dao.UserAddress.Longitude,
-				dao.UserAddress.Latitude:  dao.UserAddress.Latitude,
-				dao.UserAddress.UpdatedAt: dao.UserAddress.UpdatedAt,
-			})); err != nil {
-				return
-			}
+		if _, err = model.Insert[po.UserAddress](ctx, dao.UserAddress, &do.UserAddress{
+			UserId:    orderPrepareCreateOut.UserID,
+			Address:   in.DestinationAddress,
+			Longitude: in.DestinationLongitude,
+			Latitude:  in.DestinationLatitude,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.UserAddress.UserId: orderPrepareCreateOut.UserID,
+		}), model.WithDuplicate(gdb.Map{
+			dao.UserAddress.Address:   dao.UserAddress.Address,
+			dao.UserAddress.Longitude: dao.UserAddress.Longitude,
+			dao.UserAddress.Latitude:  dao.UserAddress.Latitude,
+			dao.UserAddress.UpdatedAt: dao.UserAddress.UpdatedAt,
+		})); err != nil {
+			return
 		}
 
 		if in.OrderType == constant.OrderTypeFriend {
