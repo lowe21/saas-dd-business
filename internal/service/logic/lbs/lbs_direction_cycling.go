@@ -30,7 +30,7 @@ import (
 //   - out.Steps: 路段
 //   - err: 错误
 func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingIn) (out *dto.LBSDirectionCyclingOut, err error) {
-	value, err := model.Cache[po.Region](ctx, dao.Region).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f", constant.LbsDirectionCyclingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude), func(ctx context.Context) (value any, err error) {
+	value, err := model.Cache[po.Cache](ctx, dao.Cache).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f", constant.LbsDirectionCyclingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude), func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
 		if err != nil {
 			return
