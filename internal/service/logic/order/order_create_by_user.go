@@ -79,6 +79,19 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	orderID := util.Unique(now)
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
+			OrderId: orderID,
+		}, model.WithUK(gdb.Map{
+			dao.UserOrder.UserId: orderPrepareCreateOut.UserID,
+		}), model.WithCondition(gdb.Map{
+			dao.UserOrder.OrderId: "",
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "存在进行中订单，请勿重复下单")
+			}
+			return
+		}
+
 		if _, err = model.Insert[po.Order](ctx, dao.Order, &do.Order{
 			OrderId:              orderID,
 			OrderType:            in.OrderType,
@@ -113,19 +126,6 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderBilling.OrderId: orderID,
 		})); err != nil {
-			return
-		}
-
-		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
-			OrderId: orderID,
-		}, model.WithUK(gdb.Map{
-			dao.UserOrder.UserId: orderPrepareCreateOut.UserID,
-		}), model.WithCondition(gdb.Map{
-			dao.UserOrder.OrderId: "",
-		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "存在进行中订单，请勿重复下单")
-			}
 			return
 		}
 
