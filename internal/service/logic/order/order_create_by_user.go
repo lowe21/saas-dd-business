@@ -129,6 +129,24 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			return
 		}
 
+		if in.EstimateID != "" {
+			if _, err = model.Insert[po.UserAddress](ctx, dao.UserAddress, &do.UserAddress{
+				UserId:    orderPrepareCreateOut.UserID,
+				Address:   in.DestinationAddress,
+				Longitude: in.DestinationLongitude,
+				Latitude:  in.DestinationLatitude,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.UserAddress.UserId: orderPrepareCreateOut.UserID,
+			}), model.WithDuplicate(gdb.Map{
+				dao.UserAddress.Address:   dao.UserAddress.Address,
+				dao.UserAddress.Longitude: dao.UserAddress.Longitude,
+				dao.UserAddress.Latitude:  dao.UserAddress.Latitude,
+				dao.UserAddress.UpdatedAt: dao.UserAddress.UpdatedAt,
+			})); err != nil {
+				return
+			}
+		}
+
 		if in.OrderType == constant.OrderTypeFriend {
 			if _, err = model.Insert[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
 				UserId: in.UserID,
@@ -138,6 +156,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 				dao.UserOrderFriend.Date:   date,
 			}), model.WithDuplicate(gdb.Map{
 				dao.UserOrderFriend.OrderCount: gdb.Raw(dao.UserOrderFriend.OrderCount),
+				dao.UserOrderFriend.UpdatedAt:  dao.UserOrderFriend.UpdatedAt,
 			})); err != nil {
 				return
 			}

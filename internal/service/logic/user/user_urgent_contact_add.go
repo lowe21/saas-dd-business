@@ -61,7 +61,8 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 			dao.UserUrgentContact.UserId:      in.UserID,
 			dao.UserUrgentContact.PhoneNumber: in.PhoneNumber,
 		}), model.WithDuplicate(gdb.Map{
-			dao.UserUrgentContact.Name: dao.UserUrgentContact.Name,
+			dao.UserUrgentContact.Name:      dao.UserUrgentContact.Name,
+			dao.UserUrgentContact.UpdatedAt: dao.UserUrgentContact.UpdatedAt,
 		})); err != nil {
 			return
 		}

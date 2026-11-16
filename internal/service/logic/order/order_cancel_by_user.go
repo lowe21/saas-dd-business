@@ -93,6 +93,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.UserOrderCancel.Date:   date,
 		}), model.WithDuplicate(gdb.Map{
 			dao.UserOrderCancel.CancelCount: gdb.Raw(dao.UserOrderCancel.CancelCount),
+			dao.UserOrderCancel.UpdatedAt:   dao.UserOrderCancel.UpdatedAt,
 		})); err != nil {
 			return
 		}
