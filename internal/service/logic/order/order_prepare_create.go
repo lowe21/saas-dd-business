@@ -95,7 +95,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 
-		userAddOrGetUserIDOut, svcErr := service.User().AddOrGetUserID(ctx, &dto.UserAddOrGetUserIDIn{
+		userAddOut, svcErr := service.User().AddOrGetUserID(ctx, &dto.UserAddOrGetUserIDIn{
 			PhoneNumber:  in.PassengerPhoneNumber,
 			Name:         "代驾用户" + gstr.SubStr(in.PassengerPhoneNumber, -4),
 			CreateReason: "帮朋友叫",
@@ -106,7 +106,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		}
 
 		userInfoOut, svcErr = service.User().Info(ctx, &dto.UserInfoIn{
-			UserID: userAddOrGetUserIDOut.UserID,
+			UserID: userAddOut.UserID,
 		})
 		if svcErr != nil {
 			err = svcErr
@@ -118,7 +118,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		}
 
 		userSettingInfoOut, svcErr := service.User().SettingInfo(ctx, &dto.UserOrderSettingInfoIn{
-			UserID: userAddOrGetUserIDOut.UserID,
+			UserID: userAddOut.UserID,
 		})
 		if svcErr != nil {
 			err = svcErr
@@ -130,7 +130,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		}
 
 		if in.PaymentType == constant.PaymentTypePassenger {
-			userID = userAddOrGetUserIDOut.UserID
+			userID = userAddOut.UserID
 		}
 		passengerPhoneNumber = userInfoOut.PhoneNumber
 		passengerName = userInfoOut.Name
