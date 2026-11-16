@@ -16,6 +16,7 @@ const (
 	UserDailyFriendOrderCreateLimit = 5
 	DriverLocationKey               = "driver:location"
 	DriverLocationTTL               = time.Minute
+	OrderBillingKey                 = "order:billing"
 )
 
 // 身份类型

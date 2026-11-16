@@ -5,9 +5,11 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/encoding/gjson"
+	"github.com/gogf/gf/v2/frame/g"
 
 	"github.com/lowe21/lxv/pkg/model"
 
+	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service/dto"
@@ -31,6 +33,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error) {
+	value, err := g.Redis().Get(ctx, constant.OrderBillingKey+":"+in.OrderID)
+	if err != nil {
+		return
+	}
+	if !value.IsNil() {
+		err = value.Scan(&out)
+		return
+	}
+
 	orderBillingEntity, err := model.FindOne[po.OrderBilling](ctx, dao.OrderBilling, model.WithUK(gdb.Map{
 		dao.OrderBilling.OrderId: in.OrderID,
 	}))
