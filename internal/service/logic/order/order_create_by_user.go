@@ -40,7 +40,6 @@ import (
 func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error) {
 	now := gtime.Now()
 	time := now.Format("H:i")
-	date := now.Format("Y-m-d")
 
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
@@ -77,6 +76,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	}
 
 	orderID := util.Unique(now)
+	date := now.Format("Y-m-d")
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
