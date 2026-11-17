@@ -60,7 +60,6 @@ import (
 //   - out.PaidAt: 支付时间
 //   - out.CancelledAt: 取消时间
 //   - out.CreatedAt: 创建时间
-//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error) {
