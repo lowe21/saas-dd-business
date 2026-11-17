@@ -46,11 +46,10 @@ func (d *Driver) GetLocation(ctx context.Context, in *dto.DriverGetLocationIn) (
 //   - out.Latitude: 纬度
 //   - err: 错误
 func (d *Driver) GetLocationOrNil(ctx context.Context, in *dto.DriverGetLocationIn) (out *dto.DriverGetLocationOut, err error) {
-	values, err := g.Redis().HMGet(ctx, constant.DriverLocationKey+":"+in.DriverID, "longitude", "latitude")
-	if err != nil {
-		return
-	}
-	if len(values) != 2 {
+	key := constant.DriverLocationKey + ":" + in.DriverID
+
+	values, err := g.Redis().HMGet(ctx, key, "longitude", "latitude")
+	if err != nil || len(values) != 2 || values[0].IsNil() || values[1].IsNil() {
 		return
 	}
 
