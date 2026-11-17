@@ -30,14 +30,18 @@ import (
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error) {
-	value, err := g.Redis().Get(ctx, constant.OrderBillingKey+":"+in.OrderID)
+	key := constant.OrderBillingKey + ":" + in.OrderID
+
+	value, err := g.Redis().Get(ctx, key)
 	if err != nil {
 		return
 	}
-	if !value.IsNil() {
+	if !value.IsEmpty() {
 		err = value.Scan(&out)
 		return
 	}
@@ -49,7 +53,8 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 		return
 	}
 	if orderBillingEntity == nil {
-		return &dto.OrderBillingInfoOut{}, nil
+		out = &dto.OrderBillingInfoOut{}
+		return
 	}
 
 	ruleDetails := make([]*dto.OrderBillingRuleItem, 0)
@@ -75,6 +80,8 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 		DirectionPolicy: orderBillingEntity.DirectionPolicy,
 		FeeDetails:      feeDetails,
 		TotalAmount:     orderBillingEntity.TotalAmount,
+		CreatedAt:       orderBillingEntity.CreatedAt,
+		UpdatedAt:       orderBillingEntity.UpdatedAt,
 		Version:         orderBillingEntity.Version,
 	}, nil
 }

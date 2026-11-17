@@ -65,7 +65,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.Order.Status: []string{constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting},
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消失败")
+				err = errcode.New(err, "取消订单失败")
 			}
 			return
 		}
@@ -79,7 +79,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 				dao.UserOrder.OrderId: in.OrderID,
 			})); err != nil {
 				if errcode.Is(err, errcode.ErrOperationFailed) {
-					err = errcode.New(err, "取消失败")
+					err = errcode.New(err, "取消订单失败")
 				}
 				return
 			}
@@ -108,7 +108,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.UserOrderCancel.Date:   date,
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消失败")
+				err = errcode.New(err, "取消订单失败")
 			}
 			return
 		}
