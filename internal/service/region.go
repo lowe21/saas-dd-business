@@ -35,8 +35,6 @@ type (
 		//   - out.RuleID: 规则编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
@@ -53,8 +51,6 @@ type (
 		//   - out.RuleID: 规则编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
@@ -71,8 +67,6 @@ type (
 		//   - out.RuleID: 规则编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
@@ -89,8 +83,6 @@ type (
 		//   - out.RuleID: 规则编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByRegionCodeOrNil(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
