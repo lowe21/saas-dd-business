@@ -53,7 +53,6 @@ type (
 		//   - out.EstimateDetails: 预估明细
 		//   - out.EstimateAmount: 预估金额；单位：元
 		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error)
@@ -79,7 +78,6 @@ type (
 		//   - out.EstimateDetails: 预估明细
 		//   - out.EstimateAmount: 预估金额；单位：元
 		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error)
@@ -109,8 +107,6 @@ type (
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error)
@@ -127,8 +123,6 @@ type (
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error)
