@@ -48,7 +48,6 @@ type (
 		EstimateDetails      []*BillingEstimateItem // 预估明细
 		EstimateAmount       float64                // 预估金额；单位：元
 		CreatedAt            *gtime.Time            // 创建时间
-		UpdatedAt            *gtime.Time            // 更新时间
 		Version              int                    // 乐观锁版本号
 	}
 )
@@ -90,8 +89,6 @@ type (
 		DirectionPolicy string             // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		IsDefault       bool               // 是否默认
 		Status          bool               // 状态；true=启用，false=禁用
-		CreatedAt       *gtime.Time        // 创建时间
-		UpdatedAt       *gtime.Time        // 更新时间
 		Version         int                // 乐观锁版本号
 	}
 )
