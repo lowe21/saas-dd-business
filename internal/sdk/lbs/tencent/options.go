@@ -31,7 +31,6 @@ func defaultOptions() *Options {
 		if err := g.Config().MustGet(nil, "lbs."+providerName).Scan(&providerOptions); err != nil {
 			panic(err)
 		}
-
 		if providerOptions.APIBaseURL == "" {
 			providerOptions.APIBaseURL = apiBaseURL
 		}

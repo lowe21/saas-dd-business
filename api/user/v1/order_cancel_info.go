@@ -13,9 +13,9 @@ type (
 		OrderID string `json:"orderID" valid:"required" description:"订单编号"`
 	}
 	OrderCancelInfoRes struct {
-		CancelCount int                       `json:"cancelCount" description:"剩余取消次数"`
-		FeeDetails  []*OrderCancelInfoFeeItem `json:"feeDetails"  description:"费用明细"`
-		TotalAmount float64                   `json:"totalAmount" description:"总金额；单位：元"`
+		CancelCountLeft int                       `json:"cancelCountLeft" description:"剩余取消次数"`
+		FeeDetails      []*OrderCancelInfoFeeItem `json:"feeDetails"      description:"费用明细"`
+		TotalAmount     float64                   `json:"totalAmount"     description:"总金额；单位：元"`
 	}
 	OrderCancelInfoFeeItem struct {
 		FeeCode     string  `json:"feeCode"     description:"费用编码"`

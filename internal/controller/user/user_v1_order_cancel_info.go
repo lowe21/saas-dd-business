@@ -28,8 +28,8 @@ func (c *ControllerV1) OrderCancelInfo(ctx context.Context, req *v1.OrderCancelI
 	}
 
 	return &v1.OrderCancelInfoRes{
-		CancelCount: orderCancelInfoOut.CancelCount,
-		FeeDetails:  feeDetails,
-		TotalAmount: orderCancelInfoOut.TotalAmount,
+		CancelCountLeft: orderCancelInfoOut.CancelCountLeft,
+		FeeDetails:      feeDetails,
+		TotalAmount:     orderCancelInfoOut.TotalAmount,
 	}, nil
 }

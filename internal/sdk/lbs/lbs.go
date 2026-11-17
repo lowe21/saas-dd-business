@@ -21,6 +21,7 @@ func SetProvider[O any](provider factory.Provider[LBS, O]) {
 func Instance(opts ...Option) (LBS, error) {
 	options := new(*defaultOptions())
 	options.overrides = make(map[string]any)
+
 	for _, opt := range opts {
 		if opt != nil {
 			opt(options)

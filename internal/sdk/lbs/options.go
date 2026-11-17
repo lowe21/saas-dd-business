@@ -23,7 +23,6 @@ func defaultOptions() *Options {
 		if err := g.Config().MustGet(nil, "lbs").Scan(&factoryOptions); err != nil {
 			panic(err)
 		}
-
 		if factoryOptions.ProviderName == "" {
 			factoryOptions.ProviderName = defaultProviderName
 		}

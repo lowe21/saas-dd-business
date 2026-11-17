@@ -26,7 +26,7 @@ import (
 //   - in.CancelReason: 取消原因
 //
 // 返回:
-//   - out.CancelCount: 剩余取消次数
+//   - out.CancelCountLeft: 剩余取消次数
 //   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
 //   - err: 错误
@@ -118,8 +118,8 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 	}
 
 	return &dto.OrderCancelByUserOut{
-		CancelCount: max(orderCancelInfoOut.CancelCount-1, 0),
-		FeeDetails:  orderCancelInfoOut.FeeDetails,
-		TotalAmount: orderCancelInfoOut.TotalAmount,
+		CancelCountLeft: max(orderCancelInfoOut.CancelCountLeft-1, 0),
+		FeeDetails:      orderCancelInfoOut.FeeDetails,
+		TotalAmount:     orderCancelInfoOut.TotalAmount,
 	}, nil
 }
