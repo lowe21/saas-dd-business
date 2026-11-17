@@ -139,7 +139,7 @@ type (
 		//   - out.TravelRecording: 行程录音；true=开启，false=关闭
 		//   - out.TravelSharing: 行程共享；true=开启，false=关闭
 		//   - err: 错误
-		SettingInfo(ctx context.Context, in *dto.UserOrderSettingInfoIn) (out *dto.UserOrderSettingInfoOut, err error)
+		SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out *dto.UserSettingInfoOut, err error)
 		// UrgentContactAdd 用户添加紧急联系人
 		//
 		// 参数:

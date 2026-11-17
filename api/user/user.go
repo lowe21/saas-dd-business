@@ -18,6 +18,7 @@ type IUserV1 interface {
 	OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error)
 	OrderList(ctx context.Context, req *v1.OrderListReq) (res *v1.OrderListRes, err error)
 	OrderRealtimeInfo(ctx context.Context, req *v1.OrderRealtimeInfoReq) (res *v1.OrderRealtimeInfoRes, err error)
+	SettingInfo(ctx context.Context, req *v1.SettingInfoReq) (res *v1.SettingInfoRes, err error)
 	Socket(ctx context.Context, req *v1.SocketReq) (res *v1.SocketRes, err error)
 	UrgentContactAdd(ctx context.Context, req *v1.UrgentContactAddReq) (res *v1.UrgentContactAddRes, err error)
 	UrgentContactDelete(ctx context.Context, req *v1.UrgentContactDeleteReq) (res *v1.UrgentContactDeleteRes, err error)

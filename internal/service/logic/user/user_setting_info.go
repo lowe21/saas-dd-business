@@ -24,7 +24,7 @@ import (
 //   - out.TravelRecording: 行程录音；true=开启，false=关闭
 //   - out.TravelSharing: 行程共享；true=开启，false=关闭
 //   - err: 错误
-func (u *User) SettingInfo(ctx context.Context, in *dto.UserOrderSettingInfoIn) (out *dto.UserOrderSettingInfoOut, err error) {
+func (u *User) SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out *dto.UserSettingInfoOut, err error) {
 	userSettingEntity, err := model.FindOne[po.UserSetting](ctx, dao.UserSetting, model.WithUK(gdb.Map{
 		dao.UserSetting.UserId: in.UserID,
 	}))
@@ -32,10 +32,10 @@ func (u *User) SettingInfo(ctx context.Context, in *dto.UserOrderSettingInfoIn) 
 		return
 	}
 	if userSettingEntity == nil {
-		return &dto.UserOrderSettingInfoOut{}, nil
+		return &dto.UserSettingInfoOut{}, nil
 	}
 
-	return &dto.UserOrderSettingInfoOut{
+	return &dto.UserSettingInfoOut{
 		FriendHelpCall:  gconv.Bool(userSettingEntity.FriendHelpCall),
 		TravelRecording: gconv.Bool(userSettingEntity.TravelRecording),
 		TravelSharing:   gconv.Bool(userSettingEntity.TravelSharing),

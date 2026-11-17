@@ -117,7 +117,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 
-		userSettingInfoOut, svcErr := service.User().SettingInfo(ctx, &dto.UserOrderSettingInfoIn{
+		userSettingInfoOut, svcErr := service.User().SettingInfo(ctx, &dto.UserSettingInfoIn{
 			UserID: userAddOut.UserID,
 		})
 		if svcErr != nil {

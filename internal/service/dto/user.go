@@ -75,10 +75,10 @@ type (
 )
 
 type (
-	UserOrderSettingInfoIn struct {
+	UserSettingInfoIn struct {
 		UserID string // 用户编号
 	}
-	UserOrderSettingInfoOut struct {
+	UserSettingInfoOut struct {
 		FriendHelpCall  bool // 朋友帮我叫代驾；true=开启，false=关闭
 		TravelRecording bool // 行程录音；true=开启，false=关闭
 		TravelSharing   bool // 行程共享；true=开启，false=关闭
