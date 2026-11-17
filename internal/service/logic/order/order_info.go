@@ -121,7 +121,6 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //   - out.PaidAt: 支付时间
 //   - out.CancelledAt: 取消时间
 //   - out.CreatedAt: 创建时间
-//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error) {
@@ -171,7 +170,6 @@ func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.Or
 		PaidAt:               orderEntity.PaidAt,
 		CancelledAt:          orderEntity.CancelledAt,
 		CreatedAt:            orderEntity.CreatedAt,
-		UpdatedAt:            orderEntity.UpdatedAt,
 		Version:              orderEntity.Version,
 	}, nil
 }

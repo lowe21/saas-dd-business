@@ -17,8 +17,6 @@ type (
 		DirectionPolicy string                  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		FeeDetails      []*OrderBillingFeeItem  // 费用明细
 		TotalAmount     float64                 // 总金额；单位：元
-		CreatedAt       *gtime.Time             // 创建时间
-		UpdatedAt       *gtime.Time             // 更新时间
 		Version         int                     // 乐观锁版本号
 	}
 	OrderBillingRuleItem struct {
@@ -144,7 +142,6 @@ type (
 		PaidAt               *gtime.Time // 支付时间
 		CancelledAt          *gtime.Time // 取消时间
 		CreatedAt            *gtime.Time // 创建时间
-		UpdatedAt            *gtime.Time // 更新时间
 		Version              int         // 乐观锁版本号
 	}
 )
