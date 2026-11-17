@@ -25,14 +25,14 @@ func (c *ControllerV1) NearbyDriver(ctx context.Context, req *v1.NearbyDriverReq
 	estimateFastest := 0
 
 	if driverCount > 0 {
-		lbsDirectionCyclingOut, err := service.LBS().DirectionCycling(ctx, &dto.LBSDirectionCyclingIn{
+		lbsDirectionCyclingOut, svcErr := service.LBS().DirectionCycling(ctx, &dto.LBSDirectionCyclingIn{
 			OriginLongitude:      geoSearchIdleDriverOut.List[0].Longitude,
 			OriginLatitude:       geoSearchIdleDriverOut.List[0].Latitude,
 			DestinationLongitude: req.Longitude,
 			DestinationLatitude:  req.Latitude,
 		})
-		if err != nil {
-			g.Log().Error(ctx, err)
+		if svcErr != nil {
+			g.Log().Error(ctx, svcErr)
 		} else {
 			estimateFastest = lbsDirectionCyclingOut.Duration
 		}
