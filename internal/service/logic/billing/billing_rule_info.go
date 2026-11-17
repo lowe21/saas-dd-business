@@ -29,6 +29,8 @@ import (
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error) {
@@ -57,6 +59,8 @@ func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out 
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error) {
@@ -81,6 +85,8 @@ func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) 
 		DirectionPolicy: billingRuleEntity.DirectionPolicy,
 		IsDefault:       gconv.Bool(billingRuleEntity.IsDefault),
 		Status:          gconv.Bool(billingRuleEntity.Status),
+		CreatedAt:       billingRuleEntity.CreatedAt,
+		UpdatedAt:       billingRuleEntity.UpdatedAt,
 		Version:         billingRuleEntity.Version,
 	}, nil
 }

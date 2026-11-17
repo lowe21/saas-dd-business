@@ -44,7 +44,6 @@ func ParseUnique(id string) *gtime.Time {
 		days := gconv.Int(id[2:5])
 		seconds := gconv.Int(id[5:10])
 		microseconds := gconv.Int(id[10:16])
-
 		maxDays := time.Date(year, 12, 31, 0, 0, 0, 0, time.Local).YearDay()
 		maxSeconds := 86400
 

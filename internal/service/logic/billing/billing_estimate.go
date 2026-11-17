@@ -8,6 +8,7 @@ import (
 	"github.com/tidwall/geojson/geometry"
 
 	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/gogf/gf/v2/text/gstr"
 
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -39,6 +40,8 @@ import (
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - err: 错误
 func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out *dto.BillingEstimateOut, err error) {
+	now := gtime.Now()
+
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
 		Latitude:  in.OriginLatitude,
@@ -56,7 +59,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 
 	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
 		RuleID: regionLocationOut.RuleID,
-		Time:   gtime.Now().Format("H:i"),
+		Time:   now.Format("H:i"),
 	})
 	if err != nil {
 		return
@@ -92,7 +95,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	}
 	mileagePrice := ruleItem.MileagePrice
 	durationPrice := ruleItem.DurationPrice
-	estimateID := util.Unique()
+	estimateID := util.Unique(now)
 	estimateMileage := lbsDirectionDrivingOut.Distance
 	estimateDuration := lbsDirectionDrivingOut.Duration
 	estimateDetails := make([]*dto.BillingEstimateItem, 0)
@@ -106,44 +109,46 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 			FeeAmount:   startingPrice,
 		}
 		if isInRegion {
-			startingFee.FeeDescribe = "区域内 " + startingFee.FeeDescribe
+			startingFee.FeeName = "区域内" + startingFee.FeeName
 		} else {
-			startingFee.FeeDescribe = "区域外 " + startingFee.FeeDescribe
+			startingFee.FeeName = "区域外" + startingFee.FeeName
 		}
 		if startingPriceMileage > 0 || startingPriceDuration > 0 {
-			startingFee.FeeDescribe += "（包含"
+			includes := make([]string, 0)
 			if startingPriceMileage > 0 {
-				startingFee.FeeDescribe += fmt.Sprintf(" %.1f公里", startingPriceMileage)
+				includes = append(includes, fmt.Sprintf("%.1f公里", startingPriceMileage))
 			}
 			if startingPriceDuration > 0 {
-				startingFee.FeeDescribe += fmt.Sprintf(" %d分钟", startingPriceDuration)
+				includes = append(includes, fmt.Sprintf("%d分钟", startingPriceDuration))
 			}
-			startingFee.FeeDescribe += "）"
+			if len(includes) > 0 {
+				startingFee.FeeDescribe += "，含" + gstr.Join(includes, "和")
+			}
 		}
 		estimateDetails = append(estimateDetails, startingFee)
 	}
 
-	if mileage := estimateMileage - startingPriceMileage; mileage > 0 {
-		if mileageAmount := mileagePrice * math.Ceil(mileage); mileageAmount > 0 {
+	if mileage := util.DecimalSub(estimateMileage, startingPriceMileage); mileage > 0 {
+		if mileageAmount := util.DecimalMul(mileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     constant.FeeCodeMileageFee,
 				FeeName:     "里程费",
-				FeeDescribe: fmt.Sprintf("超出%.1f公里", mileage),
+				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/公里，超出%.1f公里", ruleItem.StartTime, ruleItem.EndTime, mileagePrice, mileage),
 				FeeAmount:   mileageAmount,
 			})
-			estimateAmount += mileageAmount
+			estimateAmount = util.DecimalAdd(estimateAmount, mileageAmount)
 		}
 	}
 
 	if duration := estimateDuration - startingPriceDuration; duration > 0 {
-		if durationAmount := durationPrice * float64(duration); durationAmount > 0 {
+		if durationAmount := util.DecimalMul(durationPrice, float64(duration)); durationAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
 				FeeCode:     constant.FeeCodeDurationFee,
 				FeeName:     "时长费",
-				FeeDescribe: fmt.Sprintf("超出%d分钟", duration),
+				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/分钟，超出%d分钟", ruleItem.StartTime, ruleItem.EndTime, durationPrice, duration),
 				FeeAmount:   durationAmount,
 			})
-			estimateAmount += durationAmount
+			estimateAmount = util.DecimalAdd(estimateAmount, durationAmount)
 		}
 	}
 

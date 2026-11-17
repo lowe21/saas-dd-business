@@ -37,6 +37,7 @@ import (
 //   - out.EstimateDetails: 预估明细
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error) {
@@ -74,6 +75,7 @@ func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoI
 //   - out.EstimateDetails: 预估明细
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error) {
@@ -91,9 +93,9 @@ func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimate
 		}
 	}
 
-	estimateItem := make([]*dto.BillingEstimateItem, 0)
+	estimateDetails := make([]*dto.BillingEstimateItem, 0)
 	if billingEstimateEntity.EstimateDetails != "" {
-		if err = gjson.Unmarshal([]byte(billingEstimateEntity.EstimateDetails), &estimateItem); err != nil {
+		if err = gjson.Unmarshal([]byte(billingEstimateEntity.EstimateDetails), &estimateDetails); err != nil {
 			return
 		}
 	}
@@ -111,9 +113,10 @@ func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimate
 		DirectionPolicy:      billingEstimateEntity.DirectionPolicy,
 		EstimateMileage:      billingEstimateEntity.EstimateMileage,
 		EstimateDuration:     billingEstimateEntity.EstimateDuration,
-		EstimateDetails:      estimateItem,
+		EstimateDetails:      estimateDetails,
 		EstimateAmount:       billingEstimateEntity.EstimateAmount,
 		CreatedAt:            billingEstimateEntity.CreatedAt,
+		UpdatedAt:            billingEstimateEntity.UpdatedAt,
 		Version:              billingEstimateEntity.Version,
 	}, nil
 }
