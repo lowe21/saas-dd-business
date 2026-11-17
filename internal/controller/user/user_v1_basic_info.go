@@ -10,7 +10,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-func (c *ControllerV1) Info(ctx context.Context, req *v1.InfoReq) (res *v1.InfoRes, err error) {
+func (c *ControllerV1) BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res *v1.BasicInfoRes, err error) {
 	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
 		UserID: req.IdentityID,
 	})
@@ -18,7 +18,7 @@ func (c *ControllerV1) Info(ctx context.Context, req *v1.InfoReq) (res *v1.InfoR
 		return
 	}
 
-	return &v1.InfoRes{
+	return &v1.BasicInfoRes{
 		PhoneNumber: gstr.HideStr(userInfoOut.PhoneNumber, 40, "*"),
 		Name:        userInfoOut.Name,
 		Gender:      userInfoOut.Gender,

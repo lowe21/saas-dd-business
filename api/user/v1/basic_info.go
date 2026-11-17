@@ -7,11 +7,11 @@ import (
 )
 
 type (
-	InfoReq struct {
-		g.Meta `method:"post" path:"/info" auth:"true" security:"jwt" tags:"用户" summary:"信息"`
+	BasicInfoReq struct {
+		g.Meta `method:"post" path:"/basic/info" auth:"true" security:"jwt" tags:"用户" summary:"基本信息"`
 		*jwt.Payload
 	}
-	InfoRes struct {
+	BasicInfoRes struct {
 		PhoneNumber string `json:"phoneNumber" description:"手机号码"`
 		Name        string `json:"name"        description:"名称"`
 		Gender      string `json:"gender"      description:"性别；MALE=男，FEMALE=女"`
