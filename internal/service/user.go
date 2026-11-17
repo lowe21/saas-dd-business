@@ -39,6 +39,8 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
+		//   - out.CreatedAt: 创建时间
+		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error)
@@ -57,6 +59,8 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
+		//   - out.CreatedAt: 创建时间
+		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error)
@@ -75,6 +79,8 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
+		//   - out.CreatedAt: 创建时间
+		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error)
@@ -93,6 +99,8 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
+		//   - out.CreatedAt: 创建时间
+		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error)
@@ -114,7 +122,7 @@ type (
 		//   - in.Date: 日期
 		//
 		// 返回:
-		//   - out.CancelCount: 剩余取消次数
+		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		OrderCancel(ctx context.Context, in *dto.UserOrderCancelIn) (out *dto.UserOrderCancelOut, err error)
 		// OrderFriend 用户帮朋友叫
@@ -125,7 +133,7 @@ type (
 		//   - in.Date: 日期
 		//
 		// 返回:
-		//   - out.OrderCount: 剩余下单次数
+		//   - out.OrderCountLeft: 剩余下单次数
 		//   - err: 错误
 		OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out *dto.UserOrderFriendOut, err error)
 		// Setting 用户设置
@@ -150,6 +158,9 @@ type (
 		//   - out.FriendHelpCall: 朋友帮我叫代驾；true=开启，false=关闭
 		//   - out.TravelRecording: 行程录音；true=开启，false=关闭
 		//   - out.TravelSharing: 行程共享；true=开启，false=关闭
+		//   - out.CreatedAt: 创建时间
+		//   - out.UpdatedAt: 更新时间
+		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out *dto.UserSettingInfoOut, err error)
 		// UrgentContactAdd 用户添加紧急联系人

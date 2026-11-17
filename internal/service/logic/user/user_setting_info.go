@@ -23,6 +23,9 @@ import (
 //   - out.FriendHelpCall: 朋友帮我叫代驾；true=开启，false=关闭
 //   - out.TravelRecording: 行程录音；true=开启，false=关闭
 //   - out.TravelSharing: 行程共享；true=开启，false=关闭
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
+//   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out *dto.UserSettingInfoOut, err error) {
 	userSettingEntity, err := model.FindOne[po.UserSetting](ctx, dao.UserSetting, model.WithUK(gdb.Map{
@@ -32,12 +35,16 @@ func (u *User) SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out 
 		return
 	}
 	if userSettingEntity == nil {
-		return &dto.UserSettingInfoOut{}, nil
+		out = &dto.UserSettingInfoOut{}
+		return
 	}
 
 	return &dto.UserSettingInfoOut{
 		FriendHelpCall:  gconv.Bool(userSettingEntity.FriendHelpCall),
 		TravelRecording: gconv.Bool(userSettingEntity.TravelRecording),
 		TravelSharing:   gconv.Bool(userSettingEntity.TravelSharing),
+		CreatedAt:       userSettingEntity.CreatedAt,
+		UpdatedAt:       userSettingEntity.UpdatedAt,
+		Version:         userSettingEntity.Version,
 	}, nil
 }

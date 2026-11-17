@@ -35,9 +35,10 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		return
 	}
 	if userInfoOut != nil {
-		return &dto.UserAddOrGetUserIDOut{
+		out = &dto.UserAddOrGetUserIDOut{
 			UserID: userInfoOut.UserID,
-		}, nil
+		}
+		return
 	}
 
 	userID := util.Unique()

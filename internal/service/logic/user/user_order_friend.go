@@ -21,7 +21,7 @@ import (
 //   - in.Date: 日期
 //
 // 返回:
-//   - out.OrderCount: 剩余下单次数
+//   - out.OrderCountLeft: 剩余下单次数
 //   - err: 错误
 func (u *User) OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out *dto.UserOrderFriendOut, err error) {
 	userOrderFriendEntity, err := model.FindOne[po.UserOrderFriend](ctx, dao.UserOrderFriend, model.WithUK(gdb.Map{
@@ -32,15 +32,15 @@ func (u *User) OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out 
 		return
 	}
 
-	orderCount := constant.UserDailyFriendOrderCreateLimit
+	orderCountLeft := constant.UserDailyFriendOrderCreateLimit
 	if userOrderFriendEntity != nil {
-		orderCount -= userOrderFriendEntity.OrderCount
-		if orderCount < 0 {
-			orderCount = 0
+		orderCountLeft -= userOrderFriendEntity.OrderCount
+		if orderCountLeft < 0 {
+			orderCountLeft = 0
 		}
 	}
 
 	return &dto.UserOrderFriendOut{
-		OrderCount: orderCount,
+		OrderCountLeft: orderCountLeft,
 	}, nil
 }

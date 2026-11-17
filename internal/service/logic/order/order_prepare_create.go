@@ -90,7 +90,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			err = svcErr
 			return
 		}
-		if userOrderFriendOut.OrderCount <= 0 {
+		if userOrderFriendOut.OrderCountLeft <= 0 {
 			err = errcode.New(errcode.ErrValidationFailed, "今日帮朋友叫单次数已达上限")
 			return
 		}
@@ -159,7 +159,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	if err != nil {
 		return
 	}
-	if userOrderCancelOut.CancelCount <= 0 {
+	if userOrderCancelOut.CancelCountLeft <= 0 {
 		if paymentType == constant.PaymentTypeOrderer {
 			err = errcode.New(errcode.ErrValidationFailed, "今日取消订单次数过多，已限制下单")
 		} else {

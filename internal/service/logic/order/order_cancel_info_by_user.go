@@ -66,7 +66,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 	}
 
 	return &dto.OrderCancelInfoByUserOut{
-		CancelCountLeft: userOrderCancelOut.CancelCount,
+		CancelCountLeft: userOrderCancelOut.CancelCountLeft,
 		FeeDetails:      feeDetails,
 		TotalAmount:     orderBillingInfoOut.TotalAmount,
 	}, nil

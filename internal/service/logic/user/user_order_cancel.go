@@ -21,7 +21,7 @@ import (
 //   - in.Date: 日期
 //
 // 返回:
-//   - out.CancelCount: 剩余取消次数
+//   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (u *User) OrderCancel(ctx context.Context, in *dto.UserOrderCancelIn) (out *dto.UserOrderCancelOut, err error) {
 	userOrderCancelEntity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(gdb.Map{
@@ -32,15 +32,15 @@ func (u *User) OrderCancel(ctx context.Context, in *dto.UserOrderCancelIn) (out 
 		return
 	}
 
-	cancelCount := constant.UserDailyOrderCancelLimit
+	cancelCountLeft := constant.UserDailyOrderCancelLimit
 	if userOrderCancelEntity != nil {
-		cancelCount -= userOrderCancelEntity.CancelCount
-		if cancelCount < 0 {
-			cancelCount = 0
+		cancelCountLeft -= userOrderCancelEntity.CancelCount
+		if cancelCountLeft < 0 {
+			cancelCountLeft = 0
 		}
 	}
 
 	return &dto.UserOrderCancelOut{
-		CancelCount: cancelCount,
+		CancelCountLeft: cancelCountLeft,
 	}, nil
 }

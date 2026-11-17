@@ -29,6 +29,8 @@ import (
 //   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
 //   - out.CreateReason: 创建原因
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error) {
@@ -59,6 +61,8 @@ func (u *User) InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNum
 //   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
 //   - out.CreateReason: 创建原因
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error) {
@@ -78,6 +82,8 @@ func (u *User) InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPho
 		Status:        userEntity.Status,
 		DisableReason: userEntity.DisableReason,
 		CreateReason:  userEntity.CreateReason,
+		CreatedAt:     userEntity.CreatedAt,
+		UpdatedAt:     userEntity.UpdatedAt,
 		Version:       userEntity.Version,
 	}, nil
 }
