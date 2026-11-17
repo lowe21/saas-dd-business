@@ -31,8 +31,6 @@ import (
 //   - out.SessionKey: 会话密钥
 //   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
-//   - out.CreatedAt: 创建时间
-//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error) {
@@ -65,8 +63,6 @@ func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.Drive
 //   - out.SessionKey: 会话密钥
 //   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
-//   - out.CreatedAt: 创建时间
-//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error) {
@@ -88,8 +84,6 @@ func (d *Driver) InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.
 		SessionKey:    driverEntity.SessionKey,
 		Status:        driverEntity.Status,
 		DisableReason: driverEntity.DisableReason,
-		CreatedAt:     driverEntity.CreatedAt,
-		UpdatedAt:     driverEntity.UpdatedAt,
 		Version:       driverEntity.Version,
 	}, nil
 }

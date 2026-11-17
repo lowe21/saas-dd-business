@@ -27,8 +27,6 @@ type (
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.FeeDetails: 费用明细
 		//   - out.TotalAmount: 总金额；单位：元
-		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
@@ -184,7 +182,6 @@ type (
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.UpdatedAt: 更新时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
