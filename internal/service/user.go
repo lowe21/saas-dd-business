@@ -128,6 +128,18 @@ type (
 		//   - out.OrderCount: 剩余下单次数
 		//   - err: 错误
 		OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out *dto.UserOrderFriendOut, err error)
+		// Setting 用户设置
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.Item: 设置项
+		//   - in.Value: 设置值
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		Setting(ctx context.Context, in *dto.UserSettingIn) (out *dto.UserSettingOut, err error)
 		// SettingInfo 用户设置信息
 		//
 		// 参数:

@@ -75,6 +75,15 @@ type (
 )
 
 type (
+	UserSettingIn struct {
+		UserID string // 用户编号
+		Item   string // 设置项
+		Value  any    // 设置值
+	}
+	UserSettingOut struct{}
+)
+
+type (
 	UserSettingInfoIn struct {
 		UserID string // 用户编号
 	}

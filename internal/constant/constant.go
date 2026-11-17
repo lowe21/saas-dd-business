@@ -40,6 +40,13 @@ const (
 	UserStatusDisabled = "DISABLED" // 已禁用
 )
 
+// 用户设置项
+const (
+	UserSettingItemFriendHelpCall  = "FRIEND_HELP_CALL" // 朋友帮我叫代驾
+	UserSettingItemTravelRecording = "TRAVEL_RECORDING" // 行程录音
+	UserSettingItemTravelSharing   = "TRAVEL_SHARING"   // 行程共享
+)
+
 // 订单类型
 const (
 	OrderTypeMyself = "MYSELF" // 给自己叫
