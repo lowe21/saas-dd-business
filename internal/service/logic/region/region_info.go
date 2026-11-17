@@ -28,6 +28,8 @@ import (
 //   - out.RuleID: 规则编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
@@ -56,6 +58,8 @@ func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.Regio
 //   - out.RuleID: 规则编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
+//   - out.CreatedAt: 创建时间
+//   - out.UpdatedAt: 更新时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
@@ -73,6 +77,8 @@ func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.
 		RuleID:      regionEntity.RuleId,
 		Status:      gconv.Bool(regionEntity.Status),
 		Sort:        regionEntity.Sort,
+		CreatedAt:   regionEntity.CreatedAt,
+		UpdatedAt:   regionEntity.UpdatedAt,
 		Version:     regionEntity.Version,
 	}, nil
 }

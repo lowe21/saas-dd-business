@@ -34,11 +34,14 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 		return
 	}
 
-	value, err := gcache.GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%s:%d", constant.RegionFenceKey, in.RegionID, regionInfoOut.Version), func(ctx context.Context) (value any, err error) {
+	key := fmt.Sprintf("%s:%s:%d", constant.RegionFenceKey, in.RegionID, regionInfoOut.Version)
+
+	value, err := gcache.GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		if regionInfoOut.RegionFence == "" {
-			return &dto.RegionFenceOut{
+			value = &dto.RegionFenceOut{
 				Polygon: geometry.NewPoly(nil, nil, nil),
-			}, nil
+			}
+			return
 		}
 
 		geoJSON := &dto.RegionFenceGeoJSON{}

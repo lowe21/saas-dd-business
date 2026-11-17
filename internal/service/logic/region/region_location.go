@@ -44,10 +44,11 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		return
 	}
 	if len(regionEntities) > 0 {
-		return &dto.RegionLocationOut{
+		out = &dto.RegionLocationOut{
 			RegionID: regionEntities[0].RegionId,
 			RuleID:   regionEntities[0].RuleId,
-		}, nil
+		}
+		return
 	}
 
 	lbsParseCoordinatesOut, err := service.LBS().ParseCoordinates(ctx, &dto.LBSParseCoordinatesIn{
