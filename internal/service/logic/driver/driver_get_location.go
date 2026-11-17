@@ -49,7 +49,7 @@ func (d *Driver) GetLocationOrNil(ctx context.Context, in *dto.DriverGetLocation
 	key := constant.DriverLocationKey + ":" + in.DriverID
 
 	values, err := g.Redis().HMGet(ctx, key, "longitude", "latitude")
-	if err != nil || len(values) != 2 || values[0].IsNil() || values[1].IsNil() {
+	if err != nil || values[0].IsEmpty() || values[1].IsEmpty() {
 		return
 	}
 

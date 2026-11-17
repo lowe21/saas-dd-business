@@ -13,7 +13,7 @@ type (
 		Steps    []*LBSDirectionCyclingStep // 路段
 	}
 	LBSDirectionCyclingStep struct {
-		Distance int                         // 路段距离，单位：米
+		Distance int                         // 路段距离；单位：米
 		Polyline []*LBSDirectionCyclingPoint // 线段
 	}
 	LBSDirectionCyclingPoint struct {
@@ -36,8 +36,8 @@ type (
 		Steps    []*LBSDirectionDrivingStep // 路段
 	}
 	LBSDirectionDrivingStep struct {
-		Distance int                         // 路段距离，单位：米
-		Duration int                         // 路段时长，单位：秒
+		Distance int                         // 路段距离；单位：米
+		Duration int                         // 路段时长；单位：秒
 		Polyline []*LBSDirectionDrivingPoint // 线段
 	}
 	LBSDirectionDrivingPoint struct {

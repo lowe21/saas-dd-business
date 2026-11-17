@@ -19,7 +19,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (*Geo) RemoveIdleDriver(ctx context.Context, in *dto.GeoRemoveIdleDriverIn) (out *dto.GeoRemoveIdleDriverOut, err error) {
-	if _, err = g.Redis().Do(ctx, "ZREM", constant.GeoIdleDriverKey, in.DriverID); err != nil {
+	if _, err = g.Redis().ZRem(ctx, constant.GeoIdleDriverKey, in.DriverID); err != nil {
 		return
 	}
 

@@ -31,7 +31,9 @@ import (
 //   - out.Steps: 路段
 //   - err: 错误
 func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingIn) (out *dto.LBSDirectionDrivingOut, err error) {
-	value, err := model.Cache[po.Cache](ctx, dao.Cache).GetOrSetFuncLock(ctx, fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f@%s", constant.LbsDirectionDrivingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude, in.Policy), func(ctx context.Context) (value any, err error) {
+	key := fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f@%s", constant.LbsDirectionDrivingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude, in.Policy)
+
+	value, err := model.Cache[po.Cache](ctx, dao.Cache).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
 		if err != nil {
 			return
@@ -51,7 +53,7 @@ func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingI
 	if err != nil {
 		return
 	}
-	if value == nil || value.IsNil() {
+	if value == nil || value.IsEmpty() {
 		err = errcode.New(errcode.ErrBusinessFailed, "驾车路线规划失败")
 		return
 	}
