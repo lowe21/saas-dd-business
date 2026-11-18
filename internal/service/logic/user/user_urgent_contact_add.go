@@ -29,10 +29,14 @@ import (
 //   - err: 错误
 func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAddIn) (out *dto.UserUrgentContactAddOut, err error) {
 	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
-		if _, err = model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+		userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
 			dao.User.UserId: in.UserID,
-		}), model.WithForUpdate()); err != nil {
+		}), model.WithForUpdate())
+		if err != nil {
 			return
+		}
+		if userEntity.PhoneNumber == in.PhoneNumber {
+			return errcode.New(errcode.ErrValidationFailed, "不能把自己添加为紧急联系人")
 		}
 
 		userUrgentContactEntities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
