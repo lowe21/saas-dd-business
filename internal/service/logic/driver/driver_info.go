@@ -27,6 +27,7 @@ import (
 //   - out.Address: 住址
 //   - out.Rate: 评分
 //   - out.ServiceCount: 服务次数
+//   - out.ApplicationID: 申请编号
 //   - out.TokenID: 令牌编号
 //   - out.SessionKey: 会话密钥
 //   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
@@ -59,6 +60,7 @@ func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.Drive
 //   - out.Address: 住址
 //   - out.Rate: 评分
 //   - out.ServiceCount: 服务次数
+//   - out.ApplicationID: 申请编号
 //   - out.TokenID: 令牌编号
 //   - out.SessionKey: 会话密钥
 //   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
@@ -80,6 +82,7 @@ func (d *Driver) InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.
 		Address:       driverEntity.Address,
 		Rate:          driverEntity.Rate,
 		ServiceCount:  driverEntity.ServiceCount,
+		ApplicationID: driverEntity.ApplicationId,
 		TokenID:       driverEntity.TokenId,
 		SessionKey:    driverEntity.SessionKey,
 		Status:        driverEntity.Status,

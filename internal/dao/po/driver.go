@@ -18,6 +18,7 @@ type Driver struct {
 	Address       string      `json:"address"        orm:"address"        ` // 住址
 	Rate          float64     `json:"rate"           orm:"rate"           ` // 评分
 	ServiceCount  int         `json:"service_count"  orm:"service_count"  ` // 服务次数
+	ApplicationId string      `json:"application_id" orm:"application_id" ` // 申请编号
 	TokenId       string      `json:"token_id"       orm:"token_id"       ` // 令牌编号
 	SessionKey    string      `json:"session_key"    orm:"session_key"    ` // 会话密钥
 	Status        string      `json:"status"         orm:"status"         ` // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用

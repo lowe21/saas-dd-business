@@ -29,6 +29,7 @@ type DriverColumns struct {
 	Address       string // 住址
 	Rate          string // 评分
 	ServiceCount  string // 服务次数
+	ApplicationId string // 申请编号
 	TokenId       string // 令牌编号
 	SessionKey    string // 会话密钥
 	Status        string // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
@@ -48,6 +49,7 @@ var driverColumns = DriverColumns{
 	Address:       "address",
 	Rate:          "rate",
 	ServiceCount:  "service_count",
+	ApplicationId: "application_id",
 	TokenId:       "token_id",
 	SessionKey:    "session_key",
 	Status:        "status",

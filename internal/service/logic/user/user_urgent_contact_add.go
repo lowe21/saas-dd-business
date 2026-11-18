@@ -35,6 +35,9 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 		if err != nil {
 			return
 		}
+		if userEntity == nil {
+			return errcode.New(errcode.ErrValidationFailed, "用户不存在")
+		}
 		if userEntity.PhoneNumber == in.PhoneNumber {
 			return errcode.New(errcode.ErrValidationFailed, "不能把自己添加为紧急联系人")
 		}

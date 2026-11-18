@@ -20,6 +20,7 @@ type Driver struct {
 	Address       any         // 住址
 	Rate          any         // 评分
 	ServiceCount  any         // 服务次数
+	ApplicationId any         // 申请编号
 	TokenId       any         // 令牌编号
 	SessionKey    any         // 会话密钥
 	Status        any         // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
