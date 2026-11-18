@@ -1,6 +1,18 @@
 package dto
 
 type (
+	UserAccountInfoIn struct {
+		UserID string // 用户编号
+	}
+	UserAccountInfoOut struct {
+		Balance            float64 // 余额；单位：元
+		TotalOrderCount    int     // 总订单数
+		TotalPaymentAmount float64 // 总支付金额；单位：元
+		Version            int     // 乐观锁版本号
+	}
+)
+
+type (
 	UserAddOrGetUserIDIn struct {
 		PhoneNumber  string // 手机号码
 		Name         string // 名称

@@ -11,6 +11,7 @@ import (
 )
 
 type IUserV1 interface {
+	AccountInfo(ctx context.Context, req *v1.AccountInfoReq) (res *v1.AccountInfoRes, err error)
 	BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res *v1.BasicInfoRes, err error)
 	Order(ctx context.Context, req *v1.OrderReq) (res *v1.OrderRes, err error)
 	OrderCancel(ctx context.Context, req *v1.OrderCancelReq) (res *v1.OrderCancelRes, err error)
