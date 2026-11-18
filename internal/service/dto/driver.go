@@ -1,5 +1,91 @@
 package dto
 
+import (
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+type (
+	DriverApplicationInfoIn struct {
+		ApplicationID string // 申请编号
+	}
+	DriverApplicationInfoOut struct {
+		DriverID                 string      // 司机编号
+		RegionID                 string      // 区域编号
+		Name                     string      // 名称
+		Gender                   string      // 性别；MALE=男，FEMALE=女
+		Address                  string      // 住址
+		IDCardNumber             string      // 身份证号码
+		IDCardStartDate          *gtime.Time // 身份证有效期起始日期
+		IDCardEndDate            *gtime.Time // 身份证有效期结束日期
+		IDCardIsLongterm         bool        // 身份证是否长期
+		IDCardPortrait           string      // 身份证人像面照片
+		IDCardNational           string      // 身份证国徽面照片
+		IDCardHandheld           string      // 身份证手持照片
+		DriverLicenseType        string      // 驾驶证类型
+		DriverLicenseIssueDate   *gtime.Time // 驾驶证领取日期
+		DriverLicenseExpiryDate  *gtime.Time // 驾驶证到期日期
+		DriverLicenseIsLongterm  bool        // 驾驶证是否长期
+		DriverLicenseOriginal    string      // 驾驶证正本照片
+		DriverLicenseCopy        string      // 驾驶证副本照片
+		NoCriminalLetter         string      // 无犯罪记录证明照片
+		UrgentContactPhoneNumber string      // 紧急联系人手机号码
+		UrgentContactName        string      // 紧急联系人名称
+		Status                   string      // 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
+		RejectReason             string      // 驳回原因
+		ReviewerID               string      // 审核人编号
+		ReviewerName             string      // 审核人名称
+		ReviewedAt               *gtime.Time // 审核时间
+		CreatedAt                *gtime.Time // 创建时间
+		Version                  int         // 乐观锁版本号
+	}
+)
+
+type (
+	DriverApplicationLogIn struct {
+		ApplicationID string // 申请编号
+	}
+	DriverApplicationLogOut struct {
+		List []*DriverApplicationLogItem // 列表
+	}
+	DriverApplicationLogItem struct {
+		OperatorID   string      // 操作人编号
+		OperatorType string      // 操作人类型；DRIVER=司机，ADMIN=管理员
+		OperatorName string      // 操作人名称
+		Title        string      // 标题
+		Content      string      // 内容
+		CreatedAt    *gtime.Time // 创建时间
+	}
+)
+
+type (
+	DriverApplicationSubmitIn struct {
+		DriverID                 string      // 司机编号
+		RegionID                 string      // 区域编号
+		Name                     string      // 名称
+		Gender                   string      // 性别；MALE=男，FEMALE=女
+		Address                  string      // 住址
+		IDCardNumber             string      // 身份证号码
+		IDCardStartDate          *gtime.Time // 身份证有效期起始日期
+		IDCardEndDate            *gtime.Time // 身份证有效期结束日期
+		IDCardIsLongterm         bool        // 身份证是否长期
+		IDCardPortrait           string      // 身份证人像面照片
+		IDCardNational           string      // 身份证国徽面照片
+		IDCardHandheld           string      // 身份证手持照片
+		DriverLicenseType        string      // 驾驶证类型
+		DriverLicenseIssueDate   *gtime.Time // 驾驶证领取日期
+		DriverLicenseExpiryDate  *gtime.Time // 驾驶证到期日期
+		DriverLicenseIsLongterm  bool        // 驾驶证是否长期
+		DriverLicenseOriginal    string      // 驾驶证正本照片
+		DriverLicenseCopy        string      // 驾驶证副本照片
+		NoCriminalLetter         string      // 无犯罪记录证明照片
+		UrgentContactPhoneNumber string      // 紧急联系人手机号码
+		UrgentContactName        string      // 紧急联系人名称
+	}
+	DriverApplicationSubmitOut struct {
+		ApplicationID string // 申请编号
+	}
+)
+
 type (
 	DriverGetLocationIn struct {
 		DriverID string // 司机编号
@@ -21,6 +107,7 @@ type (
 		Address       string  // 住址
 		Rate          float64 // 评分
 		ServiceCount  int     // 服务次数
+		ApplicationID string  // 申请编号
 		TokenID       string  // 令牌编号
 		SessionKey    string  // 会话密钥
 		Status        string  // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用

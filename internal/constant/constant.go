@@ -47,6 +47,13 @@ const (
 	UserSettingItemTravelSharing   = "TRAVEL_SHARING"   // 行程共享
 )
 
+// 司机入驻申请状态
+const (
+	DriverApplicationStatusReviewing = "REVIEWING" // 审核中
+	DriverApplicationStatusApproved  = "APPROVED"  // 已通过
+	DriverApplicationStatusRejected  = "REJECTED"  // 已驳回
+)
+
 // 订单类型
 const (
 	OrderTypeMyself = "MYSELF" // 给自己叫
