@@ -24,7 +24,9 @@ import (
 func (u *User) UrgentContactList(ctx context.Context, in *dto.UserUrgentContactListIn) (out *dto.UserUrgentContactListOut, err error) {
 	userUrgentContactEntities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
 		dao.UserUrgentContact.UserId: in.UserID,
-	}), model.WithOrder(dao.UserUrgentContact.Id, model.Asc))
+	}), model.WithOrder(
+		dao.UserUrgentContact.Id, model.Asc,
+	))
 	if err != nil {
 		return
 	}
