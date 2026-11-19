@@ -261,7 +261,7 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisticsDailyInfoIn) (out *dto.DriverStatisticsDailyInfoOut, err error)
-		// WorkInfo 司机做工信息
+		// WorkInfo 司机工作信息
 		//
 		// 参数:
 		//   - ctx: 上下文

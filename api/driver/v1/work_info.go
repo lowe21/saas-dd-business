@@ -8,7 +8,7 @@ import (
 
 type (
 	WorkInfoReq struct {
-		g.Meta `method:"post" path:"/work/info" auth:"true" security:"jwt" tags:"司机" summary:"做工信息"`
+		g.Meta `method:"post" path:"/work/info" auth:"true" security:"jwt" tags:"司机" summary:"工作信息"`
 		*jwt.Payload
 	}
 	WorkInfoRes struct {

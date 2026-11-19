@@ -14,7 +14,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// WorkInfo 司机做工信息
+// WorkInfo 司机工作信息
 //
 // 参数:
 //   - ctx: 上下文
