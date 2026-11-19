@@ -7,11 +7,15 @@ import (
 )
 
 type (
-	ApplicationInfoReq struct {
-		g.Meta `method:"post" path:"/application/info" auth:"true" security:"jwt" tags:"司机" summary:"入驻申请信息"`
+	ApplicationDetailsReq struct {
+		g.Meta `method:"post" path:"/application/details" auth:"true" security:"jwt" tags:"司机" summary:"入驻申请详情"`
 		*jwt.Payload
 	}
-	ApplicationInfoRes struct {
+	ApplicationDetailsRes struct {
+		Info    *ApplicationInfo      `json:"info"    description:"申请信息"`
+		LogList []*ApplicationLogItem `json:"logList" description:"日志列表"`
+	}
+	ApplicationInfo struct {
 		ApplicationID            string `json:"applicationID"            description:"申请编号"`
 		RegionID                 string `json:"regionID"                 description:"区域编号"`
 		Name                     string `json:"name"                     description:"名称"`
@@ -36,5 +40,13 @@ type (
 		Status                   string `json:"status"                   description:"状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回"`
 		RejectReason             string `json:"rejectReason"             description:"驳回原因"`
 		CreatedAt                string `json:"createdAt"                description:"创建时间"`
+	}
+	ApplicationLogItem struct {
+		OperatorID   string `json:"operatorID"   description:"操作人编号"`
+		OperatorType string `json:"operatorType" description:"操作人类型；DRIVER=司机，ADMIN=管理员"`
+		OperatorName string `json:"operatorName" description:"操作人名称"`
+		Title        string `json:"title"        description:"标题"`
+		Content      string `json:"content"      description:"内容"`
+		CreatedAt    string `json:"createdAt"    description:"创建时间"`
 	}
 )
