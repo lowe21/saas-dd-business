@@ -154,7 +154,7 @@ type (
 		//   - out.OrderCountLeft: 剩余下单次数
 		//   - err: 错误
 		OrderFriend(ctx context.Context, in *dto.UserOrderFriendIn) (out *dto.UserOrderFriendOut, err error)
-		// Setting 用户设置
+		// SettingChange 用户设置变更
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -165,7 +165,7 @@ type (
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		Setting(ctx context.Context, in *dto.UserSettingIn) (out *dto.UserSettingOut, err error)
+		SettingChange(ctx context.Context, in *dto.UserSettingChangeIn) (out *dto.UserSettingChangeOut, err error)
 		// SettingInfo 用户设置信息
 		//
 		// 参数:

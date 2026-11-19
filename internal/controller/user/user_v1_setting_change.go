@@ -8,8 +8,8 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-func (c *ControllerV1) Setting(ctx context.Context, req *v1.SettingReq) (res *v1.SettingRes, err error) {
-	if _, err = service.User().Setting(ctx, &dto.UserSettingIn{
+func (c *ControllerV1) SettingChange(ctx context.Context, req *v1.SettingChangeReq) (res *v1.SettingChangeRes, err error) {
+	if _, err = service.User().SettingChange(ctx, &dto.UserSettingChangeIn{
 		UserID: req.IdentityID,
 		Item:   req.Item,
 		Value:  req.Value,
@@ -17,5 +17,5 @@ func (c *ControllerV1) Setting(ctx context.Context, req *v1.SettingReq) (res *v1
 		return
 	}
 
-	return &v1.SettingRes{}, nil
+	return &v1.SettingChangeRes{}, nil
 }

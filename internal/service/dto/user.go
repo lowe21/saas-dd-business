@@ -87,12 +87,12 @@ type (
 )
 
 type (
-	UserSettingIn struct {
+	UserSettingChangeIn struct {
 		UserID string // 用户编号
 		Item   string // 设置项
 		Value  any    // 设置值
 	}
-	UserSettingOut struct{}
+	UserSettingChangeOut struct{}
 )
 
 type (

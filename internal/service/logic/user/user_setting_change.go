@@ -16,7 +16,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// Setting 用户设置
+// SettingChange 用户设置变更
 //
 // 参数:
 //   - ctx: 上下文
@@ -27,7 +27,7 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (u *User) Setting(ctx context.Context, in *dto.UserSettingIn) (out *dto.UserSettingOut, err error) {
+func (u *User) SettingChange(ctx context.Context, in *dto.UserSettingChangeIn) (out *dto.UserSettingChangeOut, err error) {
 	data := &do.UserSetting{}
 
 	switch in.Item {
@@ -54,5 +54,5 @@ func (u *User) Setting(ctx context.Context, in *dto.UserSettingIn) (out *dto.Use
 		return
 	}
 
-	return &dto.UserSettingOut{}, nil
+	return &dto.UserSettingChangeOut{}, nil
 }
