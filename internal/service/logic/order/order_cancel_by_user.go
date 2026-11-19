@@ -71,12 +71,12 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		}
 
 		if status == constant.OrderStatusCancelled {
-			if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
+			if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 				OrderId: "",
 			}, model.WithUK(gdb.Map{
-				dao.UserOrder.UserId: in.UserID,
+				dao.UserOrderCurrent.UserId: in.UserID,
 			}), model.WithCondition(gdb.Map{
-				dao.UserOrder.OrderId: in.OrderID,
+				dao.UserOrderCurrent.OrderId: in.OrderID,
 			})); err != nil {
 				if errcode.Is(err, errcode.ErrOperationFailed) {
 					err = errcode.New(err, "取消订单失败")

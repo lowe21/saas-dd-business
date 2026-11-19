@@ -58,21 +58,21 @@ type (
 )
 
 type (
-	UserOrderIn struct {
-		UserID string // 用户编号
-	}
-	UserOrderOut struct {
-		OrderID string // 订单编号
-	}
-)
-
-type (
 	UserOrderCancelIn struct {
 		UserID string // 用户编号
 		Date   string // 日期
 	}
 	UserOrderCancelOut struct {
 		CancelCountLeft int // 剩余取消次数
+	}
+)
+
+type (
+	UserOrderCurrentIn struct {
+		UserID string // 用户编号
+	}
+	UserOrderCurrentOut struct {
+		OrderID string // 订单编号
 	}
 )
 

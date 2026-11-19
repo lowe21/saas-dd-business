@@ -7,11 +7,11 @@ import (
 )
 
 type (
-	OrderReq struct {
-		g.Meta `method:"post" path:"/order" auth:"true" security:"jwt" tags:"用户" summary:"订单"`
+	OrderCurrentReq struct {
+		g.Meta `method:"post" path:"/order/current" auth:"true" security:"jwt" tags:"用户" summary:"当前订单"`
 		*jwt.Payload
 	}
-	OrderRes struct {
+	OrderCurrentRes struct {
 		OrderID string `json:"orderID" description:"订单编号"`
 	}
 )

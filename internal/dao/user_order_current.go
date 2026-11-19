@@ -13,22 +13,22 @@ import (
 	"saas-dd-business/internal/dao/po"
 )
 
-type UserOrderDao struct {
-	*internal.UserOrderDao
-	internal.UserOrderColumns
+type UserOrderCurrentDao struct {
+	*internal.UserOrderCurrentDao
+	internal.UserOrderCurrentColumns
 }
 
-var UserOrder = func() *UserOrderDao {
-	dao := internal.NewUserOrderDao()
+var UserOrderCurrent = func() *UserOrderCurrentDao {
+	dao := internal.NewUserOrderCurrentDao()
 
-	return &UserOrderDao{
-		UserOrderDao:     dao,
-		UserOrderColumns: dao.Columns(),
+	return &UserOrderCurrentDao{
+		UserOrderCurrentDao:     dao,
+		UserOrderCurrentColumns: dao.Columns(),
 	}
 }()
 
-func (u *UserOrderDao) Ctx(ctx context.Context) *gdb.Model {
-	model := u.UserOrderDao.Ctx(ctx)
+func (u *UserOrderCurrentDao) Ctx(ctx context.Context) *gdb.Model {
+	model := u.UserOrderCurrentDao.Ctx(ctx)
 	if tx := gdb.TXFromCtx(ctx, u.Group()); tx != nil {
 		model = model.TX(tx)
 	}
@@ -36,6 +36,6 @@ func (u *UserOrderDao) Ctx(ctx context.Context) *gdb.Model {
 	return model
 }
 
-func (u *UserOrderDao) Entity() *po.UserOrder {
+func (u *UserOrderCurrentDao) Entity() *po.UserOrderCurrent {
 	return nil
 }

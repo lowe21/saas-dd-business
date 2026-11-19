@@ -60,15 +60,15 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
 	}
 	if in.Status == "" || in.Status == constant.OrderStatusOngoing {
-		userOrderOut, svcErr := service.User().Order(ctx, &dto.UserOrderIn{
+		userOrderCurrentOut, svcErr := service.User().OrderCurrent(ctx, &dto.UserOrderCurrentIn{
 			UserID: in.UserID,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
-		if userOrderOut.OrderID != "" {
-			conditionOr[dao.Order.OrderId] = userOrderOut.OrderID
+		if userOrderCurrentOut.OrderID != "" {
+			conditionOr[dao.Order.OrderId] = userOrderCurrentOut.OrderID
 		}
 	}
 

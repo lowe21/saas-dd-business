@@ -11,16 +11,16 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// UserOrderDao is the data access object for the table dd_user_order.
-type UserOrderDao struct {
-	table    string             // table is the underlying table name of the DAO.
-	group    string             // group is the database configuration group name of the current DAO.
-	columns  UserOrderColumns   // columns contains all the column names of Table for convenient usage.
-	handlers []gdb.ModelHandler // handlers for customized model modification.
+// UserOrderCurrentDao is the data access object for the table dd_user_order_current.
+type UserOrderCurrentDao struct {
+	table    string                  // table is the underlying table name of the DAO.
+	group    string                  // group is the database configuration group name of the current DAO.
+	columns  UserOrderCurrentColumns // columns contains all the column names of Table for convenient usage.
+	handlers []gdb.ModelHandler      // handlers for customized model modification.
 }
 
-// UserOrderColumns defines and stores column names for the table dd_user_order.
-type UserOrderColumns struct {
+// UserOrderCurrentColumns defines and stores column names for the table dd_user_order_current.
+type UserOrderCurrentColumns struct {
 	Id        string // 自增编号
 	UserId    string // 用户编号
 	OrderId   string // 订单编号
@@ -29,8 +29,8 @@ type UserOrderColumns struct {
 	Version   string // 乐观锁版本号
 }
 
-// userOrderColumns holds the columns for the table dd_user_order.
-var userOrderColumns = UserOrderColumns{
+// userOrderCurrentColumns holds the columns for the table dd_user_order_current.
+var userOrderCurrentColumns = UserOrderCurrentColumns{
 	Id:        "id",
 	UserId:    "user_id",
 	OrderId:   "order_id",
@@ -39,38 +39,38 @@ var userOrderColumns = UserOrderColumns{
 	Version:   "version",
 }
 
-// NewUserOrderDao creates and returns a new DAO object for table data access.
-func NewUserOrderDao(handlers ...gdb.ModelHandler) *UserOrderDao {
-	return &UserOrderDao{
+// NewUserOrderCurrentDao creates and returns a new DAO object for table data access.
+func NewUserOrderCurrentDao(handlers ...gdb.ModelHandler) *UserOrderCurrentDao {
+	return &UserOrderCurrentDao{
 		group:    "default",
-		table:    "dd_user_order",
-		columns:  userOrderColumns,
+		table:    "dd_user_order_current",
+		columns:  userOrderCurrentColumns,
 		handlers: handlers,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of the current DAO.
-func (dao *UserOrderDao) DB() gdb.DB {
+func (dao *UserOrderCurrentDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of the current DAO.
-func (dao *UserOrderDao) Table() string {
+func (dao *UserOrderCurrentDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of the current DAO.
-func (dao *UserOrderDao) Columns() UserOrderColumns {
+func (dao *UserOrderCurrentDao) Columns() UserOrderCurrentColumns {
 	return dao.columns
 }
 
 // Group returns the database configuration group name of the current DAO.
-func (dao *UserOrderDao) Group() string {
+func (dao *UserOrderCurrentDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns a Model for the current DAO. It automatically sets the context for the current operation.
-func (dao *UserOrderDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *UserOrderCurrentDao) Ctx(ctx context.Context) *gdb.Model {
 	model := dao.DB().Model(dao.table)
 	for _, handler := range dao.handlers {
 		model = handler(model)
@@ -84,6 +84,6 @@ func (dao *UserOrderDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note: Do not commit or roll back the transaction in function f,
 // as it is automatically handled by this function.
-func (dao *UserOrderDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *UserOrderCurrentDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

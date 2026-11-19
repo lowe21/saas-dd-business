@@ -9,9 +9,9 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// UserOrder is the golang structure of table dd_user_order for DAO operations like Where/Data.
-type UserOrder struct {
-	g.Meta    `orm:"table:dd_user_order, do:true"`
+// UserOrderCurrent is the golang structure of table dd_user_order_current for DAO operations like Where/Data.
+type UserOrderCurrent struct {
+	g.Meta    `orm:"table:dd_user_order_current, do:true"`
 	Id        any         // 自增编号
 	UserId    any         // 用户编号
 	OrderId   any         // 订单编号

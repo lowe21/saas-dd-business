@@ -122,16 +122,6 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error)
-		// Order 用户订单
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.UserID: 用户编号
-		//
-		// 返回:
-		//   - out.OrderID: 订单编号
-		//   - err: 错误
-		Order(ctx context.Context, in *dto.UserOrderIn) (out *dto.UserOrderOut, err error)
 		// OrderCancel 用户取消订单
 		//
 		// 参数:
@@ -143,6 +133,16 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		OrderCancel(ctx context.Context, in *dto.UserOrderCancelIn) (out *dto.UserOrderCancelOut, err error)
+		// OrderCurrent 用户当前订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//
+		// 返回:
+		//   - out.OrderID: 订单编号
+		//   - err: 错误
+		OrderCurrent(ctx context.Context, in *dto.UserOrderCurrentIn) (out *dto.UserOrderCurrentOut, err error)
 		// OrderFriend 用户帮朋友叫
 		//
 		// 参数:

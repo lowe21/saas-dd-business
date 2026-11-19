@@ -8,8 +8,8 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// UserOrder is the golang structure for table user_order.
-type UserOrder struct {
+// UserOrderCurrent is the golang structure for table user_order_current.
+type UserOrderCurrent struct {
 	Id        uint64      `json:"id"         orm:"id"         ` // 自增编号
 	UserId    string      `json:"user_id"    orm:"user_id"    ` // 用户编号
 	OrderId   string      `json:"order_id"   orm:"order_id"   ` // 订单编号

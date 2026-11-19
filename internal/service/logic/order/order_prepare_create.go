@@ -137,13 +137,13 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		paymentType = in.PaymentType
 	}
 
-	userOrderOut, err := service.User().Order(ctx, &dto.UserOrderIn{
+	userOrderCurrentOut, err := service.User().OrderCurrent(ctx, &dto.UserOrderCurrentIn{
 		UserID: userID,
 	})
 	if err != nil {
 		return
 	}
-	if userOrderOut.OrderID != "" {
+	if userOrderCurrentOut.OrderID != "" {
 		if paymentType == constant.PaymentTypeOrderer {
 			err = errcode.New(errcode.ErrValidationFailed, "存在进行中或未支付订单")
 		} else {

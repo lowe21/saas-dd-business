@@ -79,12 +79,12 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	date := now.Format("Y-m-d")
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		if err = model.UpdateOneOrFail[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
+		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: orderID,
 		}, model.WithUK(gdb.Map{
-			dao.UserOrder.UserId: orderPrepareCreateOut.UserID,
+			dao.UserOrderCurrent.UserId: orderPrepareCreateOut.UserID,
 		}), model.WithCondition(gdb.Map{
-			dao.UserOrder.OrderId: "",
+			dao.UserOrderCurrent.OrderId: "",
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
 				err = errcode.New(err, "存在进行中订单，请勿重复下单")

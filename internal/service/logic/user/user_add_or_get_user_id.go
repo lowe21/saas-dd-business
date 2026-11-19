@@ -66,10 +66,10 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 			return
 		}
 
-		if _, err = model.Insert[po.UserOrder](ctx, dao.UserOrder, &do.UserOrder{
+		if _, err = model.Insert[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			UserId: userID,
 		}, model.WithInvalidateUK(gdb.Map{
-			dao.UserOrder.UserId: userID,
+			dao.UserOrderCurrent.UserId: userID,
 		})); err != nil {
 			return
 		}
