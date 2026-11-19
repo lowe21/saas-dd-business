@@ -72,7 +72,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		switch driverWorkEntity.Status {
 		case constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening:
 		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
-			err = errcode.New(errcode.ErrValidationFailed, "订单进行中无法操作")
+			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
 			return
 		default:
 			err = errcode.New(errcode.ErrValidationFailed, "未知状态")

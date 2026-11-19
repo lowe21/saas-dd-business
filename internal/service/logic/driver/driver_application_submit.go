@@ -48,9 +48,14 @@ import (
 //   - out.ApplicationID: 申请编号
 //   - err: 错误
 func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicationSubmitIn) (out *dto.DriverApplicationSubmitOut, err error) {
-	if _, err = service.Region().Info(ctx, &dto.RegionInfoIn{
+	regionInfoOut, err := service.Region().Info(ctx, &dto.RegionInfoIn{
 		RegionID: in.RegionID,
-	}); err != nil {
+	})
+	if err != nil {
+		return
+	}
+	if !regionInfoOut.Status {
+		err = errcode.New(errcode.ErrValidationFailed, "所选区域暂未开通服务")
 		return
 	}
 
@@ -64,8 +69,14 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		if err != nil {
 			return
 		}
-		if driverEntity == nil {
-			return errcode.New(errcode.ErrValidationFailed, "司机不存在")
+		switch driverEntity.Status {
+		case constant.DriverStatusUnjoined:
+		case constant.DriverStatusNormal:
+			return errcode.New(errcode.ErrValidationFailed, "入驻申请已完成，请勿重复申请")
+		case constant.DriverStatusDisabled:
+			return errcode.New(errcode.ErrValidationFailed, "账号已禁用")
+		default:
+			return errcode.New(errcode.ErrValidationFailed, "未知状态")
 		}
 		if driverEntity.PhoneNumber == in.UrgentContactPhoneNumber {
 			return errcode.New(errcode.ErrValidationFailed, "不能把自己设置为紧急联系人")
@@ -78,20 +89,19 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 				err = modErr
 				return
 			}
-			if driverApplicationEntity == nil {
-				return errcode.New(errcode.ErrValidationFailed, "司机入驻申请不存在")
-			}
-			switch driverApplicationEntity.Status {
-			case constant.DriverApplicationStatusReviewing:
-				err = errcode.New(errcode.ErrValidationFailed, "入驻申请审核中，请耐心等待")
-				return
-			case constant.DriverApplicationStatusApproved:
-				err = errcode.New(errcode.ErrValidationFailed, "入驻申请已通过，无需重复提交")
-				return
-			case constant.DriverApplicationStatusRejected:
-			default:
-				err = errcode.New(errcode.ErrValidationFailed, "未知状态")
-				return
+			if driverApplicationEntity != nil {
+				switch driverApplicationEntity.Status {
+				case constant.DriverApplicationStatusReviewing:
+					err = errcode.New(errcode.ErrValidationFailed, "入驻申请审核中，请耐心等待")
+					return
+				case constant.DriverApplicationStatusApproved:
+					err = errcode.New(errcode.ErrValidationFailed, "入驻申请已通过，无需重复提交")
+					return
+				case constant.DriverApplicationStatusRejected:
+				default:
+					err = errcode.New(errcode.ErrValidationFailed, "未知状态")
+					return
+				}
 			}
 		}
 
