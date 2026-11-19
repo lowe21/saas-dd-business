@@ -57,3 +57,14 @@ type (
 		RuleID   string // 规则编号
 	}
 )
+
+type (
+	RegionOptionByDriverIn  struct{}
+	RegionOptionByDriverOut struct {
+		Option []*RegionItem // 选项
+	}
+	RegionItem struct {
+		RegionID   string // 区域编号
+		RegionName string // 区域名称
+	}
+)

@@ -98,6 +98,16 @@ type (
 		//   - out.RuleID: 规则编号
 		//   - err: 错误
 		Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error)
+		// OptionByDriver 司机区域选项
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in: 无
+		//
+		// 返回:
+		//   - out.Option: 选项
+		//   - err: 错误
+		OptionByDriver(ctx context.Context, _ *dto.RegionOptionByDriverIn) (out *dto.RegionOptionByDriverOut, err error)
 	}
 )
 
