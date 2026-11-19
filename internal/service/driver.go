@@ -220,6 +220,19 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error)
+		// ListeningChange 司机听单状态变更
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Status: 状态；true=开启，false=关闭
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		ListeningChange(ctx context.Context, in *dto.DriverListeningChangeIn) (out *dto.DriverListeningChangeOut, err error)
 		// SetLocation 设置司机定位
 		//
 		// 参数:

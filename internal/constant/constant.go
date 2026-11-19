@@ -47,6 +47,13 @@ const (
 	UserSettingItemTravelSharing   = "TRAVEL_SHARING"   // 行程共享
 )
 
+// 司机状态
+const (
+	DriverStatusUnjoined = "UNJOINED" // 未入驻
+	DriverStatusNormal   = "NORMAL"   // 正常
+	DriverStatusDisabled = "DISABLED" // 已禁用
+)
+
 // 司机入驻申请状态
 const (
 	DriverApplicationStatusReviewing = "REVIEWING" // 审核中
@@ -56,6 +63,7 @@ const (
 
 // 司机做工状态
 const (
+	DriverWorkStatusEmpty         = ""               // 空
 	DriverWorkStatusNotListening  = "NOT_LISTENING"  // 未听单
 	DriverWorkStatusListening     = "LISTENING"      // 听单中
 	DriverWorkStatusAccepted      = "ACCEPTED"       // 已接单

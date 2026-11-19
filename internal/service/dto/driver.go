@@ -131,6 +131,16 @@ type (
 )
 
 type (
+	DriverListeningChangeIn struct {
+		DriverID  string  // 司机编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Status    bool    // 状态；true=开启，false=关闭
+	}
+	DriverListeningChangeOut struct{}
+)
+
+type (
 	DriverSetLocationIn struct {
 		DriverID  string  // 司机编号
 		Longitude float64 // 经度
