@@ -5,6 +5,20 @@ import (
 )
 
 type (
+	DriverAccountInfoIn struct {
+		DriverID string // 司机编号
+	}
+	DriverAccountInfoOut struct {
+		Balance           float64 // 余额；单位：元
+		WithdrawingAmount float64 // 提现中金额；单位：元
+		WithdrawnAmount   float64 // 已提现金额；单位：元
+		TotalOrderCount   int     // 总订单数
+		TotalIncomeAmount float64 // 总收入金额；单位：元
+		Version           int     // 乐观锁版本号
+	}
+)
+
+type (
 	DriverApplicationInfoIn struct {
 		ApplicationID string // 申请编号
 	}
