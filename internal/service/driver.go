@@ -233,6 +233,21 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		SetLocation(ctx context.Context, in *dto.DriverSetLocationIn) (out *dto.DriverSetLocationOut, err error)
+		// StatisticsDailyInfo 司机每日统计信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.Date: 日期
+		//
+		// 返回:
+		//   - out.Date: 日期
+		//   - out.OrderCount: 订单数
+		//   - out.IncomeAmount: 收入金额；单位：元
+		//   - out.OnlineDuration: 在线时长；单位：小时
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisticsDailyInfoIn) (out *dto.DriverStatisticsDailyInfoOut, err error)
 	}
 )
 

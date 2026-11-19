@@ -139,3 +139,17 @@ type (
 	}
 	DriverSetLocationOut struct{}
 )
+
+type (
+	DriverStatisticsDailyInfoIn struct {
+		DriverID string // 司机编号
+		Date     string // 日期
+	}
+	DriverStatisticsDailyInfoOut struct {
+		Date           string  // 日期
+		OrderCount     int     // 订单数
+		IncomeAmount   float64 // 收入金额；单位：元
+		OnlineDuration float64 // 在线时长；单位：小时
+		Version        int     // 乐观锁版本号
+	}
+)
