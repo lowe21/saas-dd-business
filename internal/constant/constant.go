@@ -54,6 +54,18 @@ const (
 	DriverApplicationStatusRejected  = "REJECTED"  // 已驳回
 )
 
+// 司机做工状态
+const (
+	DriverWorkStatusNotListening  = "NOT_LISTENING"  // 未听单
+	DriverWorkStatusListening     = "LISTENING"      // 听单中
+	DriverWorkStatusAccepted      = "ACCEPTED"       // 已接单
+	DriverWorkStatusReadied       = "READIED"        // 已就位
+	DriverWorkStatusWaiting       = "WAITING"        // 等候中
+	DriverWorkStatusDriving       = "DRIVING"        // 行驶中
+	DriverWorkStatusWaitingMidway = "WAITING_MIDWAY" // 中途等候
+	DriverWorkStatusArrived       = "ARRIVED"        // 已到达
+)
+
 // 订单类型
 const (
 	OrderTypeMyself = "MYSELF" // 给自己叫
