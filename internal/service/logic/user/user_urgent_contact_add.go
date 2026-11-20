@@ -28,7 +28,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAddIn) (out *dto.UserUrgentContactAddOut, err error) {
-	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
+	if err = model.Transaction[po.UserUrgentContact](ctx, dao.UserUrgentContact, func(ctx context.Context, _ gdb.TX) (err error) {
 		userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
 			dao.User.UserId: in.UserID,
 		}), model.WithForUpdate())
