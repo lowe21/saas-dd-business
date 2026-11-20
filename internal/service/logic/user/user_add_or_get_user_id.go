@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -41,7 +42,8 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		return
 	}
 
-	userID := util.Unique()
+	now := gtime.Now()
+	userID := util.Unique(now)
 
 	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
 		if _, err = model.Insert[po.User](ctx, dao.User, &do.User{
@@ -50,38 +52,56 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 			Name:         in.Name,
 			Status:       constant.UserStatusNormal,
 			CreateReason: in.CreateReason,
+			CreatedAt:    now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.User.UserId: userID,
 		}), model.WithInvalidateUK(gdb.Map{
 			dao.User.PhoneNumber: in.PhoneNumber,
+		}), model.WithDuplicate(gdb.Map{
+			dao.User.UserId: gdb.Raw(dao.User.UserId),
 		})); err != nil {
 			return
 		}
 
+		userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+			dao.User.PhoneNumber: in.PhoneNumber,
+		}), model.WithForUpdate())
+		if err != nil {
+			return
+		}
+		userID = userEntity.UserId
+
 		if _, err = model.Insert[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
-			UserId: userID,
+			UserId:    userID,
+			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserAccount.UserId: userID,
+		}), model.WithDuplicate(gdb.Map{
+			dao.UserAccount.UserId: gdb.Raw(dao.UserAccount.UserId),
 		})); err != nil {
 			return
 		}
 
 		if _, err = model.Insert[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
-			UserId: userID,
+			UserId:    userID,
+			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: userID,
+		}), model.WithDuplicate(gdb.Map{
+			dao.UserOrderCurrent.UserId: gdb.Raw(dao.UserOrderCurrent.UserId),
 		})); err != nil {
 			return
 		}
 
-		if _, err = model.Insert[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
+		_, err = model.Insert[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
 			UserId:         userID,
 			FriendHelpCall: true,
+			CreatedAt:      now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserSetting.UserId: userID,
-		})); err != nil {
-			return
-		}
+		}), model.WithDuplicate(gdb.Map{
+			dao.UserSetting.UserId: gdb.Raw(dao.UserSetting.UserId),
+		}))
 		return
 	}); err != nil {
 		return
