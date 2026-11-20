@@ -34,6 +34,7 @@ func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesI
 		if err != nil {
 			return
 		}
+
 		return instance.ParseCoordinates(ctx, &lbs.ParseCoordinatesParam{
 			Longitude: in.Longitude,
 			Latitude:  in.Latitude,
