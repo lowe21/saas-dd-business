@@ -31,16 +31,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
-	regionInfoOut, err := service.Region().InfoOrNil(ctx, in)
+	out, err = service.Region().InfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if regionInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "区域不存在")
-		return
 	}
 
-	return regionInfoOut, nil
+	return
 }
 
 // InfoOrNil 区域信息，不存在则返回nil
@@ -59,20 +58,20 @@ func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.Regio
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
-	regionEntity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(gdb.Map{
 		dao.Region.RegionId: in.RegionID,
 	}))
-	if err != nil || regionEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	return &dto.RegionInfoOut{
-		RegionCode:  regionEntity.RegionCode,
-		RegionName:  regionEntity.RegionName,
-		RegionFence: regionEntity.RegionFence,
-		RuleID:      regionEntity.RuleId,
-		Status:      gconv.Bool(regionEntity.Status),
-		Sort:        regionEntity.Sort,
-		Version:     regionEntity.Version,
+		RegionCode:  entity.RegionCode,
+		RegionName:  entity.RegionName,
+		RegionFence: entity.RegionFence,
+		RuleID:      entity.RuleId,
+		Status:      gconv.Bool(entity.Status),
+		Sort:        entity.Sort,
+		Version:     entity.Version,
 	}, nil
 }

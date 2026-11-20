@@ -63,13 +63,13 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 			return
 		}
 
-		userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+		entity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
 			dao.User.PhoneNumber: in.PhoneNumber,
 		}), model.WithForUpdate())
 		if err != nil {
 			return
 		}
-		userID = userEntity.UserId
+		userID = entity.UserId
 
 		if _, err = model.Insert[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
 			UserId:    userID,
