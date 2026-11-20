@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) BillingEstimate(ctx context.Context, req *v1.BillingEstimateReq) (res *v1.BillingEstimateRes, err error) {
-	billingEstimateOut, err := service.Billing().Estimate(ctx, &dto.BillingEstimateIn{
+	out, err := service.Billing().Estimate(ctx, &dto.BillingEstimateIn{
 		OriginAddress:        req.OriginAddress,
 		OriginLongitude:      req.OriginLongitude,
 		OriginLatitude:       req.OriginLatitude,
@@ -21,8 +21,8 @@ func (c *ControllerV1) BillingEstimate(ctx context.Context, req *v1.BillingEstim
 		return
 	}
 
-	estimateDetails := make([]*v1.BillingEstimateItem, len(billingEstimateOut.EstimateDetails))
-	for i, estimateItem := range billingEstimateOut.EstimateDetails {
+	estimateDetails := make([]*v1.BillingEstimateItem, len(out.EstimateDetails))
+	for i, estimateItem := range out.EstimateDetails {
 		estimateDetails[i] = &v1.BillingEstimateItem{
 			FeeCode:     estimateItem.FeeCode,
 			FeeName:     estimateItem.FeeName,
@@ -32,10 +32,10 @@ func (c *ControllerV1) BillingEstimate(ctx context.Context, req *v1.BillingEstim
 	}
 
 	return &v1.BillingEstimateRes{
-		EstimateID:       billingEstimateOut.EstimateID,
-		EstimateMileage:  billingEstimateOut.EstimateMileage,
-		EstimateDuration: billingEstimateOut.EstimateDuration,
+		EstimateID:       out.EstimateID,
+		EstimateMileage:  out.EstimateMileage,
+		EstimateDuration: out.EstimateDuration,
 		EstimateDetails:  estimateDetails,
-		EstimateAmount:   billingEstimateOut.EstimateAmount,
+		EstimateAmount:   out.EstimateAmount,
 	}, nil
 }

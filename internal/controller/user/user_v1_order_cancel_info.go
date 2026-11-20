@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) OrderCancelInfo(ctx context.Context, req *v1.OrderCancelInfoReq) (res *v1.OrderCancelInfoRes, err error) {
-	orderCancelInfoOut, err := service.Order().CancelInfoByUser(ctx, &dto.OrderCancelInfoByUserIn{
+	out, err := service.Order().CancelInfoByUser(ctx, &dto.OrderCancelInfoByUserIn{
 		UserID:  req.IdentityID,
 		OrderID: req.OrderID,
 	})
@@ -17,8 +17,8 @@ func (c *ControllerV1) OrderCancelInfo(ctx context.Context, req *v1.OrderCancelI
 		return
 	}
 
-	feeDetails := make([]*v1.OrderCancelInfoFeeItem, len(orderCancelInfoOut.FeeDetails))
-	for i, feeItem := range orderCancelInfoOut.FeeDetails {
+	feeDetails := make([]*v1.OrderCancelInfoFeeItem, len(out.FeeDetails))
+	for i, feeItem := range out.FeeDetails {
 		feeDetails[i] = &v1.OrderCancelInfoFeeItem{
 			FeeCode:     feeItem.FeeCode,
 			FeeName:     feeItem.FeeName,
@@ -28,8 +28,8 @@ func (c *ControllerV1) OrderCancelInfo(ctx context.Context, req *v1.OrderCancelI
 	}
 
 	return &v1.OrderCancelInfoRes{
-		CancelCountLeft: orderCancelInfoOut.CancelCountLeft,
+		CancelCountLeft: out.CancelCountLeft,
 		FeeDetails:      feeDetails,
-		TotalAmount:     orderCancelInfoOut.TotalAmount,
+		TotalAmount:     out.TotalAmount,
 	}, nil
 }

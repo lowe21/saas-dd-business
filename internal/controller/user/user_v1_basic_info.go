@@ -11,7 +11,7 @@ import (
 )
 
 func (c *ControllerV1) BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res *v1.BasicInfoRes, err error) {
-	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
+	out, err := service.User().Info(ctx, &dto.UserInfoIn{
 		UserID: req.IdentityID,
 	})
 	if err != nil {
@@ -19,8 +19,8 @@ func (c *ControllerV1) BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res
 	}
 
 	return &v1.BasicInfoRes{
-		PhoneNumber: gstr.HideStr(userInfoOut.PhoneNumber, 40, "*"),
-		Name:        userInfoOut.Name,
-		Gender:      userInfoOut.Gender,
+		PhoneNumber: gstr.HideStr(out.PhoneNumber, 40, "*"),
+		Name:        out.Name,
+		Gender:      out.Gender,
 	}, nil
 }

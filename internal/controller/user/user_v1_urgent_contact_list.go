@@ -9,15 +9,15 @@ import (
 )
 
 func (c *ControllerV1) UrgentContactList(ctx context.Context, req *v1.UrgentContactListReq) (res *v1.UrgentContactListRes, err error) {
-	userUrgentContactListOut, err := service.User().UrgentContactList(ctx, &dto.UserUrgentContactListIn{
+	out, err := service.User().UrgentContactList(ctx, &dto.UserUrgentContactListIn{
 		UserID: req.IdentityID,
 	})
 	if err != nil {
 		return
 	}
 
-	list := make([]*v1.UrgentContactItem, len(userUrgentContactListOut.List))
-	for i, item := range userUrgentContactListOut.List {
+	list := make([]*v1.UrgentContactItem, len(out.List))
+	for i, item := range out.List {
 		list[i] = &v1.UrgentContactItem{
 			PhoneNumber: item.PhoneNumber,
 			Name:        item.Name,

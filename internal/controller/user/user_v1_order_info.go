@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error) {
-	orderInfoOut, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
+	out, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
 		UserID:  req.IdentityID,
 		OrderID: req.OrderID,
 	})
@@ -18,25 +18,25 @@ func (c *ControllerV1) OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res
 	}
 
 	return &v1.OrderInfoRes{
-		OriginAddress:        orderInfoOut.OriginAddress,
-		OriginLongitude:      orderInfoOut.OriginLongitude,
-		OriginLatitude:       orderInfoOut.OriginLatitude,
-		DestinationAddress:   orderInfoOut.DestinationAddress,
-		DestinationLongitude: orderInfoOut.DestinationLongitude,
-		DestinationLatitude:  orderInfoOut.DestinationLatitude,
-		EndAddress:           orderInfoOut.EndAddress,
-		EndLongitude:         orderInfoOut.EndLongitude,
-		EndLatitude:          orderInfoOut.EndLatitude,
-		DriverID:             orderInfoOut.DriverID,
-		DriverName:           orderInfoOut.DriverName,
-		PaymentMethod:        orderInfoOut.PaymentMethod,
-		PaymentAmount:        orderInfoOut.PaymentAmount,
-		TotalAmount:          orderInfoOut.TotalAmount,
-		IsEvaluate:           orderInfoOut.IsEvaluate,
-		IsInvoice:            orderInfoOut.IsInvoice,
-		Status:               orderInfoOut.Status,
-		PaidAt:               orderInfoOut.PaidAt.String(),
-		CancelledAt:          orderInfoOut.CancelledAt.String(),
-		CreatedAt:            orderInfoOut.CreatedAt.String(),
+		OriginAddress:        out.OriginAddress,
+		OriginLongitude:      out.OriginLongitude,
+		OriginLatitude:       out.OriginLatitude,
+		DestinationAddress:   out.DestinationAddress,
+		DestinationLongitude: out.DestinationLongitude,
+		DestinationLatitude:  out.DestinationLatitude,
+		EndAddress:           out.EndAddress,
+		EndLongitude:         out.EndLongitude,
+		EndLatitude:          out.EndLatitude,
+		DriverID:             out.DriverID,
+		DriverName:           out.DriverName,
+		PaymentMethod:        out.PaymentMethod,
+		PaymentAmount:        out.PaymentAmount,
+		TotalAmount:          out.TotalAmount,
+		IsEvaluate:           out.IsEvaluate,
+		IsInvoice:            out.IsInvoice,
+		Status:               out.Status,
+		PaidAt:               out.PaidAt.String(),
+		CancelledAt:          out.CancelledAt.String(),
+		CreatedAt:            out.CreatedAt.String(),
 	}, nil
 }

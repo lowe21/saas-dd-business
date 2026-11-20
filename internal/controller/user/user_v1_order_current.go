@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) OrderCurrent(ctx context.Context, req *v1.OrderCurrentReq) (res *v1.OrderCurrentRes, err error) {
-	userOrderCurrentOut, err := service.User().OrderCurrent(ctx, &dto.UserOrderCurrentIn{
+	out, err := service.User().OrderCurrent(ctx, &dto.UserOrderCurrentIn{
 		UserID: req.IdentityID,
 	})
 	if err != nil {
@@ -17,6 +17,6 @@ func (c *ControllerV1) OrderCurrent(ctx context.Context, req *v1.OrderCurrentReq
 	}
 
 	return &v1.OrderCurrentRes{
-		OrderID: userOrderCurrentOut.OrderID,
+		OrderID: out.OrderID,
 	}, nil
 }
