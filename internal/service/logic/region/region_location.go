@@ -20,14 +20,36 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
+//   - in.RegionID: 区域编号
 //   - in.Longitude: 经度
 //   - in.Latitude: 纬度
 //
 // 返回:
 //   - out.RegionID: 区域编号
+//   - out.RegionName: 区域名称
 //   - out.RuleID: 规则编号
 //   - err: 错误
 func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error) {
+	if in.RegionID != "" {
+		regionInfoOut, modErr := service.Region().InfoOrNil(ctx, &dto.RegionInfoIn{
+			RegionID: in.RegionID,
+		})
+		if modErr != nil {
+			err = modErr
+			return
+		}
+		if regionInfoOut == nil || !regionInfoOut.Status {
+			err = errcode.New(errcode.ErrValidationFailed, "当前区域暂未开通服务")
+			return
+		}
+
+		return &dto.RegionLocationOut{
+			RegionID:   in.RegionID,
+			RegionName: regionInfoOut.RegionName,
+			RuleID:     regionInfoOut.RuleID,
+		}, nil
+	}
+
 	point := fmt.Sprintf("POINT(%f %f)", in.Longitude, in.Latitude)
 
 	regionEntities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
@@ -81,7 +103,8 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	}
 
 	return &dto.RegionLocationOut{
-		RegionID: regionInfoOut.RegionID,
-		RuleID:   regionInfoOut.RuleID,
+		RegionID:   regionInfoOut.RegionID,
+		RegionName: regionInfoOut.RegionName,
+		RuleID:     regionInfoOut.RuleID,
 	}, nil
 }

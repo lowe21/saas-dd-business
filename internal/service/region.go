@@ -90,11 +90,13 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
 		//   - in.Longitude: 经度
 		//   - in.Latitude: 纬度
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
+		//   - out.RegionName: 区域名称
 		//   - out.RuleID: 规则编号
 		//   - err: 错误
 		Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error)

@@ -17,6 +17,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
 		//
 		// 返回:
 		//   - out: 无
@@ -26,6 +27,7 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
 		//   - in.Longitude: 经度
 		//   - in.Latitude: 纬度
 		//   - in.Radius: 半径；单位：公里
@@ -39,6 +41,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
 		//   - in.Longitude: 经度
 		//   - in.Latitude: 纬度
 		//

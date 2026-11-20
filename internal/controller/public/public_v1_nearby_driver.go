@@ -18,7 +18,8 @@ func (c *ControllerV1) NearbyDriver(ctx context.Context, req *v1.NearbyDriverReq
 		Radius:    constant.GeoIdleDriverRadius,
 	})
 	if err != nil {
-		return
+		g.Log().Error(ctx, err)
+		return &v1.NearbyDriverRes{}, nil
 	}
 
 	driverCount := len(geoSearchIdleDriverOut.List)

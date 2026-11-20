@@ -7,6 +7,7 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 
 	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -14,6 +15,7 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
+//   - in.RegionID: 区域编号
 //   - in.Longitude: 经度
 //   - in.Latitude: 纬度
 //   - in.Radius: 半径；单位：公里
@@ -22,7 +24,18 @@ import (
 //   - out.List: 列表
 //   - err: 错误
 func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn) (out *dto.GeoSearchIdleDriverOut, err error) {
-	value, err := g.Redis().Do(ctx, "GEOSEARCH", constant.GeoIdleDriverKey, "FROMLONLAT", in.Longitude, in.Latitude, "BYRADIUS", in.Radius, "KM", "ASC", "WITHDIST", "WITHCOORD")
+	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
+		RegionID:  in.RegionID,
+		Longitude: in.Longitude,
+		Latitude:  in.Latitude,
+	})
+	if err != nil {
+		return
+	}
+
+	key := constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
+
+	value, err := g.Redis().Do(ctx, "GEOSEARCH", key, "FROMLONLAT", in.Longitude, in.Latitude, "BYRADIUS", in.Radius, "KM", "ASC", "WITHDIST", "WITHCOORD")
 	if err != nil {
 		return
 	}
