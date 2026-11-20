@@ -39,9 +39,9 @@ type (
 		//   - in.CancelReason: 取消原因
 		//
 		// 返回:
-		//   - out.CancelCountLeft: 剩余取消次数
 		//   - out.FeeDetails: 费用明细
 		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error)
 		// CancelInfoByUser 用户订单取消信息
@@ -53,9 +53,9 @@ type (
 		//   - in.Date: 日期
 		//
 		// 返回:
-		//   - out.CancelCountLeft: 剩余取消次数
 		//   - out.FeeDetails: 费用明细
 		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error)
 		// CheckCancel 检查取消订单
@@ -212,6 +212,7 @@ type (
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
+		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out *dto.OrderInfoByUserOut, err error)
 		// ListByUser 用户订单列表
@@ -270,6 +271,7 @@ type (
 		//   - out.DestinationAddress: 目的地
 		//   - out.DestinationLongitude: 目的地经度
 		//   - out.DestinationLatitude: 目的地纬度
+		//   - out.FeeDetails: 费用明细
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.DriverInfo: 司机信息

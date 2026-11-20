@@ -37,6 +37,7 @@ import (
 //   - out.PaidAt: 支付时间
 //   - out.CancelledAt: 取消时间
 //   - out.CreatedAt: 创建时间
+//   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (o *Order) InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out *dto.OrderInfoByUserOut, err error) {
 	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
@@ -71,5 +72,6 @@ func (o *Order) InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out 
 		PaidAt:               orderInfoOut.PaidAt,
 		CancelledAt:          orderInfoOut.CancelledAt,
 		CreatedAt:            orderInfoOut.CreatedAt,
+		Version:              orderInfoOut.Version,
 	}, nil
 }

@@ -63,16 +63,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error) {
-	orderInfoOut, err := service.Order().InfoOrNil(ctx, in)
+	out, err = service.Order().InfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if orderInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
-		return
 	}
 
-	return orderInfoOut, nil
+	return
 }
 
 // InfoOrNil 订单信息，不存在则返回nil
@@ -123,52 +122,52 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error) {
-	orderEntity, err := model.FindOne[po.Order](ctx, dao.Order, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.Order](ctx, dao.Order, model.WithUK(gdb.Map{
 		dao.Order.OrderId: in.OrderID,
 	}))
-	if err != nil || orderEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	return &dto.OrderInfoOut{
-		OrderType:            orderEntity.OrderType,
-		RegionID:             orderEntity.RegionId,
-		UserID:               orderEntity.UserId,
-		OrdererPhoneNumber:   orderEntity.OrdererPhoneNumber,
-		OrdererName:          orderEntity.OrdererName,
-		PassengerPhoneNumber: orderEntity.PassengerPhoneNumber,
-		PassengerName:        orderEntity.PassengerName,
-		OriginAddress:        orderEntity.OriginAddress,
-		OriginLongitude:      orderEntity.OriginLongitude,
-		OriginLatitude:       orderEntity.OriginLatitude,
-		DestinationAddress:   orderEntity.DestinationAddress,
-		DestinationLongitude: orderEntity.DestinationLongitude,
-		DestinationLatitude:  orderEntity.DestinationLatitude,
-		EndAddress:           orderEntity.EndAddress,
-		EndLongitude:         orderEntity.EndLongitude,
-		EndLatitude:          orderEntity.EndLatitude,
-		EstimateID:           orderEntity.EstimateId,
-		RuleID:               orderEntity.RuleId,
-		DriverID:             orderEntity.DriverId,
-		DriverPhoneNumber:    orderEntity.DriverPhoneNumber,
-		DriverName:           orderEntity.DriverName,
-		PaymentType:          orderEntity.PaymentType,
-		PaymentMethod:        orderEntity.PaymentMethod,
-		PaymentAmount:        orderEntity.PaymentAmount,
-		TotalAmount:          orderEntity.TotalAmount,
-		IsEvaluate:           gconv.Bool(orderEntity.IsEvaluate),
-		IsInvoice:            gconv.Bool(orderEntity.IsInvoice),
-		Status:               orderEntity.Status,
-		CancelType:           orderEntity.CancelType,
-		CancelReason:         orderEntity.CancelReason,
-		DispatchedAt:         orderEntity.DispatchedAt,
-		AcceptedAt:           orderEntity.AcceptedAt,
-		ReadiedAt:            orderEntity.ReadiedAt,
-		DrivenAt:             orderEntity.DrivenAt,
-		ArrivedAt:            orderEntity.ArrivedAt,
-		PaidAt:               orderEntity.PaidAt,
-		CancelledAt:          orderEntity.CancelledAt,
-		CreatedAt:            orderEntity.CreatedAt,
-		Version:              orderEntity.Version,
+		OrderType:            entity.OrderType,
+		RegionID:             entity.RegionId,
+		UserID:               entity.UserId,
+		OrdererPhoneNumber:   entity.OrdererPhoneNumber,
+		OrdererName:          entity.OrdererName,
+		PassengerPhoneNumber: entity.PassengerPhoneNumber,
+		PassengerName:        entity.PassengerName,
+		OriginAddress:        entity.OriginAddress,
+		OriginLongitude:      entity.OriginLongitude,
+		OriginLatitude:       entity.OriginLatitude,
+		DestinationAddress:   entity.DestinationAddress,
+		DestinationLongitude: entity.DestinationLongitude,
+		DestinationLatitude:  entity.DestinationLatitude,
+		EndAddress:           entity.EndAddress,
+		EndLongitude:         entity.EndLongitude,
+		EndLatitude:          entity.EndLatitude,
+		EstimateID:           entity.EstimateId,
+		RuleID:               entity.RuleId,
+		DriverID:             entity.DriverId,
+		DriverPhoneNumber:    entity.DriverPhoneNumber,
+		DriverName:           entity.DriverName,
+		PaymentType:          entity.PaymentType,
+		PaymentMethod:        entity.PaymentMethod,
+		PaymentAmount:        entity.PaymentAmount,
+		TotalAmount:          entity.TotalAmount,
+		IsEvaluate:           gconv.Bool(entity.IsEvaluate),
+		IsInvoice:            gconv.Bool(entity.IsInvoice),
+		Status:               entity.Status,
+		CancelType:           entity.CancelType,
+		CancelReason:         entity.CancelReason,
+		DispatchedAt:         entity.DispatchedAt,
+		AcceptedAt:           entity.AcceptedAt,
+		ReadiedAt:            entity.ReadiedAt,
+		DrivenAt:             entity.DrivenAt,
+		ArrivedAt:            entity.ArrivedAt,
+		PaidAt:               entity.PaidAt,
+		CancelledAt:          entity.CancelledAt,
+		CreatedAt:            entity.CreatedAt,
+		Version:              entity.Version,
 	}, nil
 }

@@ -72,8 +72,8 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	userID := in.UserID
 	ordererPhoneNumber := userInfoOut.PhoneNumber
 	ordererName := userInfoOut.Name
-	passengerPhoneNumber := userInfoOut.PhoneNumber
-	passengerName := userInfoOut.Name
+	passengerPhoneNumber := ordererPhoneNumber
+	passengerName := ordererName
 	paymentType := constant.PaymentTypeOrderer
 
 	if in.OrderType == constant.OrderTypeFriend {

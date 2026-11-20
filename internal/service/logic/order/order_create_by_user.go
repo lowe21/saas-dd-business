@@ -39,7 +39,6 @@ import (
 //   - err: 错误
 func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error) {
 	now := gtime.Now()
-	time := now.Format("H:i")
 
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
@@ -51,7 +50,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 
 	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
 		RuleID: regionLocationOut.RuleID,
-		Time:   time,
+		Time:   now.Format("H:i"),
 	})
 	if err != nil {
 		return
@@ -76,7 +75,6 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	}
 
 	orderID := util.Unique(now)
-	date := now.Format("Y-m-d")
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
@@ -90,6 +88,39 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 				err = errcode.New(err, "存在进行中订单，请勿重复下单")
 			}
 			return
+		}
+
+		if in.OrderType == constant.OrderTypeFriend {
+			date := now.Format("Y-m-d")
+
+			if _, err = model.Insert[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
+				UserId: in.UserID,
+				Date:   now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.UserOrderFriend.UserId: in.UserID,
+				dao.UserOrderFriend.Date:   date,
+			}), model.WithDuplicate(gdb.Map{
+				dao.UserOrderFriend.OrderCount: gdb.Raw(dao.UserOrderFriend.OrderCount),
+			})); err != nil {
+				return
+			}
+
+			if err = model.UpdateOneOrFail[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
+				OrderCount: gdb.Counter{
+					Field: dao.UserOrderFriend.OrderCount,
+					Value: 1,
+				},
+			}, model.WithUK(gdb.Map{
+				dao.UserOrderFriend.UserId: in.UserID,
+				dao.UserOrderFriend.Date:   date,
+			}), model.WithCondition(gdb.Map{
+				model.WhereLT(dao.UserOrderFriend.OrderCount): constant.UserDailyFriendOrderCreateLimit,
+			})); err != nil {
+				if errcode.Is(err, errcode.ErrOperationFailed) {
+					err = errcode.New(errcode.ErrValidationFailed, "今日帮朋友叫单次数已达上限")
+				}
+				return
+			}
 		}
 
 		if _, err = model.Insert[po.Order](ctx, dao.Order, &do.Order{
@@ -118,48 +149,15 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			return
 		}
 
-		if _, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+		_, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			OrderId:         orderID,
 			RuleId:          regionLocationOut.RuleID,
 			RuleDetails:     billingRuleDetailsOut.RuleDetails,
 			DirectionPolicy: billingRuleDetailsOut.DirectionPolicy,
+			CreatedAt:       now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderBilling.OrderId: orderID,
-		})); err != nil {
-			return
-		}
-
-		if in.OrderType == constant.OrderTypeFriend {
-			if _, err = model.Insert[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
-				UserId: in.UserID,
-				Date:   now,
-			}, model.WithInvalidateUK(gdb.Map{
-				dao.UserOrderFriend.UserId: in.UserID,
-				dao.UserOrderFriend.Date:   date,
-			}), model.WithDuplicate(gdb.Map{
-				dao.UserOrderFriend.OrderCount: gdb.Raw(dao.UserOrderFriend.OrderCount),
-				dao.UserOrderFriend.UpdatedAt:  dao.UserOrderFriend.UpdatedAt,
-			})); err != nil {
-				return
-			}
-
-			if err = model.UpdateOneOrFail[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
-				OrderCount: gdb.Counter{
-					Field: dao.UserOrderFriend.OrderCount,
-					Value: 1,
-				},
-			}, model.WithUK(gdb.Map{
-				dao.UserOrderFriend.UserId: in.UserID,
-				dao.UserOrderFriend.Date:   date,
-			}), model.WithCondition(gdb.Map{
-				model.WhereLT(dao.UserOrderFriend.OrderCount): constant.UserDailyFriendOrderCreateLimit,
-			})); err != nil {
-				if errcode.Is(err, errcode.ErrOperationFailed) {
-					err = errcode.New(errcode.ErrValidationFailed, "今日帮朋友叫单次数已达上限")
-				}
-				return
-			}
-		}
+		}))
 		return
 	}); err != nil {
 		return

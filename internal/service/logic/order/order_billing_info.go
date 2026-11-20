@@ -44,40 +44,40 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 		return
 	}
 
-	orderBillingEntity, err := model.FindOne[po.OrderBilling](ctx, dao.OrderBilling, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.OrderBilling](ctx, dao.OrderBilling, model.WithUK(gdb.Map{
 		dao.OrderBilling.OrderId: in.OrderID,
 	}))
 	if err != nil {
 		return
 	}
-	if orderBillingEntity == nil {
+	if entity == nil {
 		out = &dto.OrderBillingInfoOut{}
 		return
 	}
 
 	ruleDetails := make([]*dto.OrderBillingRuleItem, 0)
-	if orderBillingEntity.RuleDetails != "" {
-		if err = gjson.Unmarshal([]byte(orderBillingEntity.RuleDetails), &ruleDetails); err != nil {
+	if entity.RuleDetails != "" {
+		if err = gjson.Unmarshal([]byte(entity.RuleDetails), &ruleDetails); err != nil {
 			return
 		}
 	}
 
 	feeDetails := make([]*dto.OrderBillingFeeItem, 0)
-	if orderBillingEntity.FeeDetails != "" {
-		if err = gjson.Unmarshal([]byte(orderBillingEntity.FeeDetails), &feeDetails); err != nil {
+	if entity.FeeDetails != "" {
+		if err = gjson.Unmarshal([]byte(entity.FeeDetails), &feeDetails); err != nil {
 			return
 		}
 	}
 
 	return &dto.OrderBillingInfoOut{
-		DrivingMileage:  orderBillingEntity.DrivingMileage,
-		DrivingDuration: orderBillingEntity.DrivingDuration,
-		WaitingDuration: orderBillingEntity.WaitingDuration,
-		RuleID:          orderBillingEntity.RuleId,
+		DrivingMileage:  entity.DrivingMileage,
+		DrivingDuration: entity.DrivingDuration,
+		WaitingDuration: entity.WaitingDuration,
+		RuleID:          entity.RuleId,
 		RuleDetails:     ruleDetails,
-		DirectionPolicy: orderBillingEntity.DirectionPolicy,
+		DirectionPolicy: entity.DirectionPolicy,
 		FeeDetails:      feeDetails,
-		TotalAmount:     orderBillingEntity.TotalAmount,
-		Version:         orderBillingEntity.Version,
+		TotalAmount:     entity.TotalAmount,
+		Version:         entity.Version,
 	}, nil
 }

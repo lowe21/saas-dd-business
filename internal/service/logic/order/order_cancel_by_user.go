@@ -26,43 +26,62 @@ import (
 //   - in.CancelReason: 取消原因
 //
 // 返回:
-//   - out.CancelCountLeft: 剩余取消次数
 //   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
+//   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error) {
 	now := gtime.Now()
-	date := now.Format("Y-m-d")
 
-	orderCancelInfoOut, err := service.Order().CancelInfoByUser(ctx, &dto.OrderCancelInfoByUserIn{
+	orderInfoOut, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
 		UserID:  in.UserID,
 		OrderID: in.OrderID,
-		Date:    date,
 	})
 	if err != nil {
 		return
 	}
 
+	if _, err = service.Order().CheckCancel(ctx, &dto.OrderCheckCancelIn{
+		Status: orderInfoOut.Status,
+	}); err != nil {
+		return
+	}
+
+	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
+		OrderID: in.OrderID,
+	})
+	if err != nil {
+		return
+	}
+
+	feeDetails := make([]*dto.OrderCancelFeeItem, len(orderBillingInfoOut.FeeDetails))
+	for i, feeItem := range orderBillingInfoOut.FeeDetails {
+		feeDetails[i] = &dto.OrderCancelFeeItem{
+			FeeCode:     feeItem.FeeCode,
+			FeeName:     feeItem.FeeName,
+			FeeDescribe: feeItem.FeeDescribe,
+			FeeAmount:   feeItem.FeeAmount,
+		}
+	}
+	totalAmount := orderBillingInfoOut.TotalAmount
+	cancelCountLeft := constant.UserDailyOrderCancelLimit
+
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		paymentMethod := ""
-		status := constant.OrderStatusCancelled
-		if orderCancelInfoOut.TotalAmount > 0 {
-			paymentMethod = constant.PaymentMethodOnline
-			status = constant.OrderStatusUnpaid
+		orderId := ""
+		if totalAmount > 0 {
+			orderId = in.OrderID
 		}
 
-		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-			PaymentMethod: paymentMethod,
-			TotalAmount:   orderCancelInfoOut.TotalAmount,
-			Status:        status,
-			CancelType:    constant.CancelTypeUser,
-			CancelReason:  in.CancelReason,
-			CancelledAt:   now,
+		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
+			OrderId: orderId,
+			Version: gdb.Counter{
+				Field: dao.UserOrderCurrent.Version,
+				Value: 1,
+			},
 		}, model.WithUK(gdb.Map{
-			dao.Order.OrderId: in.OrderID,
+			dao.UserOrderCurrent.UserId: in.UserID,
 		}), model.WithCondition(gdb.Map{
-			dao.Order.UserId: in.UserID,
-			dao.Order.Status: []string{constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting},
+			dao.UserOrderCurrent.OrderId: in.OrderID,
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
 				err = errcode.New(err, "取消订单失败")
@@ -70,20 +89,38 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			return
 		}
 
-		if status == constant.OrderStatusCancelled {
-			if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
-				OrderId: "",
-			}, model.WithUK(gdb.Map{
-				dao.UserOrderCurrent.UserId: in.UserID,
-			}), model.WithCondition(gdb.Map{
-				dao.UserOrderCurrent.OrderId: in.OrderID,
-			})); err != nil {
-				if errcode.Is(err, errcode.ErrOperationFailed) {
-					err = errcode.New(err, "取消订单失败")
-				}
-				return
-			}
+		paymentMethod := ""
+		status := constant.OrderStatusCancelled
+		if totalAmount > 0 {
+			paymentMethod = constant.PaymentMethodOnline
+			status = constant.OrderStatusUnpaid
 		}
+
+		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+			PaymentMethod: paymentMethod,
+			TotalAmount:   totalAmount,
+			Status:        status,
+			CancelType:    constant.CancelTypeUser,
+			CancelReason:  in.CancelReason,
+			CancelledAt:   now,
+			Version: gdb.Counter{
+				Field: dao.Order.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.Order.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.Order.UserId:  in.UserID,
+			dao.Order.Status:  orderInfoOut.Status,
+			dao.Order.Version: orderInfoOut.Version,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "取消订单失败")
+			}
+			return
+		}
+
+		date := now.Format("Y-m-d")
 
 		if _, err = model.Insert[po.UserOrderCancel](ctx, dao.UserOrderCancel, &do.UserOrderCancel{
 			UserId: in.UserID,
@@ -93,7 +130,6 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.UserOrderCancel.Date:   date,
 		}), model.WithDuplicate(gdb.Map{
 			dao.UserOrderCancel.CancelCount: gdb.Raw(dao.UserOrderCancel.CancelCount),
-			dao.UserOrderCancel.UpdatedAt:   dao.UserOrderCancel.UpdatedAt,
 		})); err != nil {
 			return
 		}
@@ -112,14 +148,23 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			}
 			return
 		}
+
+		entity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(gdb.Map{
+			dao.UserOrderCancel.UserId: in.UserID,
+			dao.UserOrderCancel.Date:   date,
+		}))
+		if err != nil {
+			return
+		}
+		cancelCountLeft = max(cancelCountLeft-entity.CancelCount, 0)
 		return
 	}); err != nil {
 		return
 	}
 
 	return &dto.OrderCancelByUserOut{
-		CancelCountLeft: max(orderCancelInfoOut.CancelCountLeft-1, 0),
-		FeeDetails:      orderCancelInfoOut.FeeDetails,
-		TotalAmount:     orderCancelInfoOut.TotalAmount,
+		FeeDetails:      feeDetails,
+		TotalAmount:     totalAmount,
+		CancelCountLeft: cancelCountLeft,
 	}, nil
 }

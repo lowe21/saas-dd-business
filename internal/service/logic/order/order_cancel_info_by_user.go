@@ -3,8 +3,6 @@ package order
 import (
 	"context"
 
-	"github.com/lowe21/lxv/pkg/errcode"
-
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
@@ -18,33 +16,22 @@ import (
 //   - in.Date: 日期
 //
 // 返回:
-//   - out.CancelCountLeft: 剩余取消次数
 //   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
+//   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error) {
-	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+	orderInfoOut, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
+		UserID:  in.UserID,
 		OrderID: in.OrderID,
 	})
 	if err != nil {
-		return
-	}
-	if orderInfoOut.UserID != in.UserID {
-		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
 		return
 	}
 
 	if _, err = service.Order().CheckCancel(ctx, &dto.OrderCheckCancelIn{
 		Status: orderInfoOut.Status,
 	}); err != nil {
-		return
-	}
-
-	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
-		UserID: in.UserID,
-		Date:   in.Date,
-	})
-	if err != nil {
 		return
 	}
 
@@ -65,9 +52,17 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 		}
 	}
 
+	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
+		UserID: in.UserID,
+		Date:   in.Date,
+	})
+	if err != nil {
+		return
+	}
+
 	return &dto.OrderCancelInfoByUserOut{
-		CancelCountLeft: userOrderCancelOut.CancelCountLeft,
 		FeeDetails:      feeDetails,
 		TotalAmount:     orderBillingInfoOut.TotalAmount,
+		CancelCountLeft: userOrderCancelOut.CancelCountLeft,
 	}, nil
 }

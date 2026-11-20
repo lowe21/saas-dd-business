@@ -14,9 +14,9 @@ type (
 		CancelReason string `json:"cancelReason" valid:"required|max-length:100" description:"取消原因"`
 	}
 	OrderCancelRes struct {
-		CancelCountLeft int                   `json:"cancelCountLeft" description:"剩余取消次数"`
 		FeeDetails      []*OrderCancelFeeItem `json:"feeDetails"      description:"费用明细"`
 		TotalAmount     float64               `json:"totalAmount"     description:"总金额；单位：元"`
+		CancelCountLeft int                   `json:"cancelCountLeft" description:"剩余取消次数"`
 	}
 	OrderCancelFeeItem struct {
 		FeeCode     string  `json:"feeCode"     description:"费用编码"`

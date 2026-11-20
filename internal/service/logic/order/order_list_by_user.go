@@ -33,11 +33,11 @@ import (
 //   - err: 错误
 func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out *dto.OrderListByUserOut, err error) {
 	now := gtime.Now()
-	startAt := now.AddDate(-1, 0, 0).StartOfDay()
+	startAt := now.AddDate(0, -6, 0).StartOfDay()
 	endAt := now.EndOfDay()
 	if in.StartAt != nil && !in.StartAt.IsZero() && in.EndAt != nil && !in.EndAt.IsZero() {
-		if in.EndAt.After(in.StartAt.AddDate(1, 0, 0)) {
-			err = errcode.New(errcode.ErrValidationFailed, "查询跨度不能超过12个月")
+		if in.EndAt.After(in.StartAt.AddDate(0, 6, 0)) {
+			err = errcode.New(errcode.ErrValidationFailed, "查询跨度不能超过6个月")
 			return
 		}
 		startAt = in.StartAt.StartOfDay()
@@ -72,7 +72,7 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 		}
 	}
 
-	orderEntities, totalCount, err := model.FindList[po.Order](ctx, dao.Order, model.WithFields(
+	entities, totalCount, err := model.FindList[po.Order](ctx, dao.Order, model.WithFields(
 		dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt,
 	), model.WithCondition(condition), model.WithConditionOr(conditionOr), model.WithOrder(
 		dao.Order.Id, model.Desc,
@@ -81,15 +81,15 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 		return
 	}
 
-	list := make([]*dto.OrderItemByUser, len(orderEntities))
-	for i, orderEntity := range orderEntities {
+	list := make([]*dto.OrderItemByUser, len(entities))
+	for i, entity := range entities {
 		list[i] = &dto.OrderItemByUser{
-			OrderID:            orderEntity.OrderId,
-			OriginAddress:      orderEntity.OriginAddress,
-			DestinationAddress: orderEntity.DestinationAddress,
-			TotalAmount:        orderEntity.TotalAmount,
-			Status:             orderEntity.Status,
-			CreatedAt:          orderEntity.CreatedAt,
+			OrderID:            entity.OrderId,
+			OriginAddress:      entity.OriginAddress,
+			DestinationAddress: entity.DestinationAddress,
+			TotalAmount:        entity.TotalAmount,
+			Status:             entity.Status,
+			CreatedAt:          entity.CreatedAt,
 		}
 	}
 
