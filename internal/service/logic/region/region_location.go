@@ -43,17 +43,18 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 			return
 		}
 
-		return &dto.RegionLocationOut{
+		out = &dto.RegionLocationOut{
 			RegionID:   in.RegionID,
 			RegionName: regionInfoOut.RegionName,
 			RuleID:     regionInfoOut.RuleID,
-		}, nil
+		}
+		return
 	}
 
 	point := fmt.Sprintf("POINT(%f %f)", in.Longitude, in.Latitude)
 
 	regionEntities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
-		dao.Region.RegionId, dao.Region.RuleId,
+		dao.Region.RegionId, dao.Region.RegionName, dao.Region.RuleId,
 	), model.WithCondition(gdb.Map{
 		model.WherePointInPolygon(dao.Region.RegionFence): []string{point, point},
 		dao.Region.Status: true,
@@ -67,8 +68,9 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	}
 	if len(regionEntities) > 0 {
 		out = &dto.RegionLocationOut{
-			RegionID: regionEntities[0].RegionId,
-			RuleID:   regionEntities[0].RuleId,
+			RegionID:   regionEntities[0].RegionId,
+			RegionName: regionEntities[0].RegionName,
+			RuleID:     regionEntities[0].RuleId,
 		}
 		return
 	}
