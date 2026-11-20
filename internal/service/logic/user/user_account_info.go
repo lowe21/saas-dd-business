@@ -27,16 +27,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error) {
-	userAccountInfoOut, err := service.User().AccountInfoOrNil(ctx, in)
+	out, err = service.User().AccountInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if userAccountInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "用户账户不存在")
-		return
 	}
 
-	return userAccountInfoOut, nil
+	return
 }
 
 // AccountInfoOrNil 用户账户信息，不存在则返回nil
@@ -52,17 +51,17 @@ func (u *User) AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out 
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) AccountInfoOrNil(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error) {
-	userAccountEntity, err := model.FindOne[po.UserAccount](ctx, dao.UserAccount, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.UserAccount](ctx, dao.UserAccount, model.WithUK(gdb.Map{
 		dao.UserAccount.UserId: in.UserID,
 	}))
-	if err != nil || userAccountEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	return &dto.UserAccountInfoOut{
-		Balance:            userAccountEntity.Balance,
-		TotalOrderCount:    userAccountEntity.TotalOrderCount,
-		TotalPaymentAmount: userAccountEntity.TotalPaymentAmount,
-		Version:            userAccountEntity.Version,
+		Balance:            entity.Balance,
+		TotalOrderCount:    entity.TotalOrderCount,
+		TotalPaymentAmount: entity.TotalPaymentAmount,
+		Version:            entity.Version,
 	}, nil
 }

@@ -32,16 +32,16 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error) {
-	userInfoOut, err := service.User().InfoOrNil(ctx, in)
+	out, err = service.User().InfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if userInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "用户不存在")
-		return
+
 	}
 
-	return userInfoOut, nil
+	return
 }
 
 // InfoOrNil 用户信息，不存在则返回nil
@@ -62,22 +62,22 @@ func (u *User) Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoO
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (u *User) InfoOrNil(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error) {
-	userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
 		dao.User.UserId: in.UserID,
 	}))
-	if err != nil || userEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	return &dto.UserInfoOut{
-		PhoneNumber:   userEntity.PhoneNumber,
-		Name:          userEntity.Name,
-		Gender:        userEntity.Gender,
-		TokenID:       userEntity.TokenId,
-		SessionKey:    userEntity.SessionKey,
-		Status:        userEntity.Status,
-		DisableReason: userEntity.DisableReason,
-		CreateReason:  userEntity.CreateReason,
-		Version:       userEntity.Version,
+		PhoneNumber:   entity.PhoneNumber,
+		Name:          entity.Name,
+		Gender:        entity.Gender,
+		TokenID:       entity.TokenId,
+		SessionKey:    entity.SessionKey,
+		Status:        entity.Status,
+		DisableReason: entity.DisableReason,
+		CreateReason:  entity.CreateReason,
+		Version:       entity.Version,
 	}, nil
 }

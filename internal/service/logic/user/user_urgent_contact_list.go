@@ -22,7 +22,7 @@ import (
 //   - out.List: 列表
 //   - err: 错误
 func (u *User) UrgentContactList(ctx context.Context, in *dto.UserUrgentContactListIn) (out *dto.UserUrgentContactListOut, err error) {
-	userUrgentContactEntities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
+	entities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
 		dao.UserUrgentContact.UserId: in.UserID,
 	}), model.WithOrder(
 		dao.UserUrgentContact.Id, model.Asc,
@@ -31,11 +31,11 @@ func (u *User) UrgentContactList(ctx context.Context, in *dto.UserUrgentContactL
 		return
 	}
 
-	list := make([]*dto.UserUrgentContactItem, len(userUrgentContactEntities))
-	for i, userUrgentContactEntity := range userUrgentContactEntities {
+	list := make([]*dto.UserUrgentContactItem, len(entities))
+	for i, entity := range entities {
 		list[i] = &dto.UserUrgentContactItem{
-			PhoneNumber: userUrgentContactEntity.PhoneNumber,
-			Name:        userUrgentContactEntity.Name,
+			PhoneNumber: entity.PhoneNumber,
+			Name:        entity.Name,
 		}
 	}
 

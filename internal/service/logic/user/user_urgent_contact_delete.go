@@ -23,10 +23,19 @@ import (
 //   - out: 无
 //   - err: 错误
 func (u *User) UrgentContactDelete(ctx context.Context, in *dto.UserUrgentContactDeleteIn) (out *dto.UserUrgentContactDeleteOut, err error) {
-	if _, err = model.DeleteOne[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithUK(gdb.Map{
-		dao.UserUrgentContact.UserId:      in.UserID,
-		dao.UserUrgentContact.PhoneNumber: in.PhoneNumber,
-	})); err != nil {
+	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
+		if _, err = model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+			dao.User.UserId: in.UserID,
+		}), model.WithForUpdate()); err != nil {
+			return
+		}
+
+		_, err = model.DeleteOne[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithUK(gdb.Map{
+			dao.UserUrgentContact.UserId:      in.UserID,
+			dao.UserUrgentContact.PhoneNumber: in.PhoneNumber,
+		}))
+		return
+	}); err != nil {
 		return
 	}
 

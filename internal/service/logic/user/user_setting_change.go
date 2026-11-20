@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/util/gconv"
 
@@ -44,11 +45,11 @@ func (u *User) SettingChange(ctx context.Context, in *dto.UserSettingChangeIn) (
 			data.TravelSharing = gconv.Bool(in.Value)
 		}
 	default:
-		err = errcode.New(errcode.ErrValidationFailed, "不支持的设置项")
+		err = errcode.New(errcode.ErrValidationFailed, "未知设置项")
 		return
 	}
 
-	if _, err = model.UpdateOne[po.UserSetting](ctx, dao.UserSetting, data, model.WithUK(g.Map{
+	if _, err = model.UpdateOne[po.UserSetting](ctx, dao.UserSetting, data, model.WithUK(gdb.Map{
 		dao.UserSetting.UserId: in.UserID,
 	})); err != nil {
 		return

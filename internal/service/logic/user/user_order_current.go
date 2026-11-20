@@ -22,18 +22,19 @@ import (
 //   - out.OrderID: 订单编号
 //   - err: 错误
 func (u *User) OrderCurrent(ctx context.Context, in *dto.UserOrderCurrentIn) (out *dto.UserOrderCurrentOut, err error) {
-	userOrderCurrentEntity, err := model.FindOne[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, model.WithUK(gdb.Map{
 		dao.UserOrderCurrent.UserId: in.UserID,
 	}))
 	if err != nil {
 		return
 	}
-	if userOrderCurrentEntity == nil {
-		out = &dto.UserOrderCurrentOut{}
-		return
+
+	orderID := ""
+	if entity != nil {
+		orderID = entity.OrderId
 	}
 
 	return &dto.UserOrderCurrentOut{
-		OrderID: userOrderCurrentEntity.OrderId,
+		OrderID: orderID,
 	}, nil
 }

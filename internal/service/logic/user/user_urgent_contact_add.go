@@ -57,7 +57,7 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 			return errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("最多只能添加%d名紧急联系人", constant.UserUrgentContactLimit))
 		}
 
-		if _, err = model.Insert[po.UserUrgentContact](ctx, dao.UserUrgentContact, &do.UserUrgentContact{
+		_, err = model.Insert[po.UserUrgentContact](ctx, dao.UserUrgentContact, &do.UserUrgentContact{
 			UserId:      in.UserID,
 			PhoneNumber: in.PhoneNumber,
 			Name:        in.Name,
@@ -65,11 +65,8 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 			dao.UserUrgentContact.UserId:      in.UserID,
 			dao.UserUrgentContact.PhoneNumber: in.PhoneNumber,
 		}), model.WithDuplicate(gdb.Map{
-			dao.UserUrgentContact.Name:      dao.UserUrgentContact.Name,
-			dao.UserUrgentContact.UpdatedAt: dao.UserUrgentContact.UpdatedAt,
-		})); err != nil {
-			return
-		}
+			dao.UserUrgentContact.Name: dao.UserUrgentContact.Name,
+		}))
 		return
 	}); err != nil {
 		return
