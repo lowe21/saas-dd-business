@@ -2,6 +2,7 @@ package driver
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
@@ -30,6 +31,21 @@ import (
 //   - out: 无
 //   - err: 错误
 func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningChangeIn) (out *dto.DriverListeningChangeOut, err error) {
+	currentRegionID := ""
+	targetRegionID := ""
+
+	if in.Status {
+		regionLocationOut, svcErr := service.Region().Location(ctx, &dto.RegionLocationIn{
+			Longitude: in.Longitude,
+			Latitude:  in.Latitude,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		targetRegionID = regionLocationOut.RegionID
+	}
+
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
 		driverEntity, err := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{
 			dao.Driver.DriverId: in.DriverID,
@@ -71,6 +87,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 
 		switch driverWorkEntity.Status {
 		case constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening:
+			currentRegionID = driverWorkEntity.RegionId
 		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
 			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
 			return
@@ -81,11 +98,33 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 
 		status := constant.DriverWorkStatusNotListening
 		if in.Status {
+			regionLocationOut, svcErr := service.Region().Location(ctx, &dto.RegionLocationIn{
+				RegionID: targetRegionID,
+			})
+			if svcErr != nil {
+				err = svcErr
+				return
+			}
+
+			driverRegionEntity, modErr := model.FindOne[po.DriverRegion](ctx, dao.DriverRegion, model.WithUK(gdb.Map{
+				dao.DriverRegion.DriverId: in.DriverID,
+				dao.DriverRegion.RegionId: regionLocationOut.RegionID,
+			}), model.WithForUpdate())
+			if modErr != nil {
+				err = modErr
+				return
+			}
+			if driverRegionEntity == nil {
+				err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("抱歉，您无法在%s听单", regionLocationOut.RegionName))
+				return
+			}
+
 			status = constant.DriverWorkStatusListening
 		}
 
 		if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			Status: status,
+			RegionId: targetRegionID,
+			Status:   status,
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
@@ -98,19 +137,23 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		return
 	}
 
+	if currentRegionID != "" && currentRegionID != targetRegionID {
+		if _, svcErr := service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
+			DriverID: in.DriverID,
+			RegionID: currentRegionID,
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
+		}
+	}
+
 	if in.Status {
-		if _, err := service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
+		if _, svcErr := service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
 			DriverID:  in.DriverID,
+			RegionID:  targetRegionID,
 			Longitude: in.Longitude,
 			Latitude:  in.Latitude,
-		}); err != nil {
-			g.Log().Error(ctx, err)
-		}
-	} else {
-		if _, err := service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
-			DriverID: in.DriverID,
-		}); err != nil {
-			g.Log().Error(ctx, err)
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
 		}
 	}
 
