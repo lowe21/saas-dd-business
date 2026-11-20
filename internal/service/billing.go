@@ -45,8 +45,8 @@ type (
 		//   - out.DestinationAddress: 目的地
 		//   - out.DestinationLongitude: 目的地经度
 		//   - out.DestinationLatitude: 目的地纬度
-		//   - out.BillingRuleID: 计费规则编号
-		//   - out.BillingRuleDetails: 计费规则明细
+		//   - out.RuleID: 规则编号
+		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.EstimateMileage: 预估里程；单位：公里
 		//   - out.EstimateDuration: 预估时长；单位：分钟
@@ -70,8 +70,8 @@ type (
 		//   - out.DestinationAddress: 目的地
 		//   - out.DestinationLongitude: 目的地经度
 		//   - out.DestinationLatitude: 目的地纬度
-		//   - out.BillingRuleID: 计费规则编号
-		//   - out.BillingRuleDetails: 计费规则明细
+		//   - out.RuleID: 规则编号
+		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.EstimateMileage: 预估里程；单位：公里
 		//   - out.EstimateDuration: 预估时长；单位：分钟

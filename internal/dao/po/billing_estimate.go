@@ -19,8 +19,8 @@ type BillingEstimate struct {
 	DestinationAddress   string      `json:"destination_address"   orm:"destination_address"   ` // 目的地
 	DestinationLongitude float64     `json:"destination_longitude" orm:"destination_longitude" ` // 目的地经度
 	DestinationLatitude  float64     `json:"destination_latitude"  orm:"destination_latitude"  ` // 目的地纬度
-	BillingRuleId        string      `json:"billing_rule_id"       orm:"billing_rule_id"       ` // 计费规则编号
-	BillingRuleDetails   string      `json:"billing_rule_details"  orm:"billing_rule_details"  ` // 计费规则明细
+	RuleId               string      `json:"rule_id"               orm:"rule_id"               ` // 规则编号
+	RuleDetails          string      `json:"rule_details"          orm:"rule_details"          ` // 规则明细
 	DirectionPolicy      string      `json:"direction_policy"      orm:"direction_policy"      ` // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	EstimateMileage      float64     `json:"estimate_mileage"      orm:"estimate_mileage"      ` // 预估里程；单位：公里
 	EstimateDuration     int         `json:"estimate_duration"     orm:"estimate_duration"     ` // 预估时长：单位：分钟

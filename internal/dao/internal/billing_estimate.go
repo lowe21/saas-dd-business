@@ -30,8 +30,8 @@ type BillingEstimateColumns struct {
 	DestinationAddress   string // 目的地
 	DestinationLongitude string // 目的地经度
 	DestinationLatitude  string // 目的地纬度
-	BillingRuleId        string // 计费规则编号
-	BillingRuleDetails   string // 计费规则明细
+	RuleId               string // 规则编号
+	RuleDetails          string // 规则明细
 	DirectionPolicy      string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	EstimateMileage      string // 预估里程；单位：公里
 	EstimateDuration     string // 预估时长：单位：分钟
@@ -53,8 +53,8 @@ var billingEstimateColumns = BillingEstimateColumns{
 	DestinationAddress:   "destination_address",
 	DestinationLongitude: "destination_longitude",
 	DestinationLatitude:  "destination_latitude",
-	BillingRuleId:        "billing_rule_id",
-	BillingRuleDetails:   "billing_rule_details",
+	RuleId:               "rule_id",
+	RuleDetails:          "rule_details",
 	DirectionPolicy:      "direction_policy",
 	EstimateMileage:      "estimate_mileage",
 	EstimateDuration:     "estimate_duration",

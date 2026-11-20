@@ -40,8 +40,8 @@ type (
 		DestinationAddress   string                 // 目的地
 		DestinationLongitude float64                // 目的地经度
 		DestinationLatitude  float64                // 目的地纬度
-		BillingRuleID        string                 // 计费规则编号
-		BillingRuleDetails   []*BillingRuleItem     // 计费规则明细
+		RuleID               string                 // 规则编号
+		RuleDetails          []*BillingRuleItem     // 规则明细
 		DirectionPolicy      string                 // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		EstimateMileage      float64                // 预估里程；单位：公里
 		EstimateDuration     int                    // 预估时长：单位：分钟

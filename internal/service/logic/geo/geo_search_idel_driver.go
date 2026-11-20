@@ -46,7 +46,6 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 	for i, item := range data {
 		fields := item.Vars()
 		coordinates := fields[2].Vars()
-
 		list[i] = &dto.GeoSearchIdleDriverItem{
 			DriverID:  fields[0].String(),
 			Distance:  math.Ceil(fields[1].Float64()*10) / 10,

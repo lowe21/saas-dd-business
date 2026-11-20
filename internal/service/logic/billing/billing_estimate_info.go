@@ -29,8 +29,8 @@ import (
 //   - out.DestinationAddress: 目的地
 //   - out.DestinationLongitude: 目的地经度
 //   - out.DestinationLatitude: 目的地纬度
-//   - out.BillingRuleID: 计费规则编号
-//   - out.BillingRuleDetails: 计费规则明细
+//   - out.RuleID: 规则编号
+//   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.EstimateMileage: 预估里程；单位：公里
 //   - out.EstimateDuration: 预估时长；单位：分钟
@@ -66,8 +66,8 @@ func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoI
 //   - out.DestinationAddress: 目的地
 //   - out.DestinationLongitude: 目的地经度
 //   - out.DestinationLatitude: 目的地纬度
-//   - out.BillingRuleID: 计费规则编号
-//   - out.BillingRuleDetails: 计费规则明细
+//   - out.RuleID: 规则编号
+//   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.EstimateMileage: 预估里程；单位：公里
 //   - out.EstimateDuration: 预估时长；单位：分钟
@@ -77,43 +77,43 @@ func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoI
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error) {
-	billingEstimateEntity, err := model.FindOne[po.BillingEstimate](ctx, dao.BillingEstimate, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.BillingEstimate](ctx, dao.BillingEstimate, model.WithUK(gdb.Map{
 		dao.BillingEstimate.EstimateId: in.EstimateID,
 	}))
-	if err != nil || billingEstimateEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
-	billingRuleDetails := make([]*dto.BillingRuleItem, 0)
-	if billingEstimateEntity.BillingRuleDetails != "" {
-		if err = gjson.Unmarshal([]byte(billingEstimateEntity.BillingRuleDetails), &billingRuleDetails); err != nil {
+	ruleDetails := make([]*dto.BillingRuleItem, 0)
+	if entity.RuleDetails != "" {
+		if err = gjson.Unmarshal([]byte(entity.RuleDetails), &ruleDetails); err != nil {
 			return
 		}
 	}
 
 	estimateDetails := make([]*dto.BillingEstimateItem, 0)
-	if billingEstimateEntity.EstimateDetails != "" {
-		if err = gjson.Unmarshal([]byte(billingEstimateEntity.EstimateDetails), &estimateDetails); err != nil {
+	if entity.EstimateDetails != "" {
+		if err = gjson.Unmarshal([]byte(entity.EstimateDetails), &estimateDetails); err != nil {
 			return
 		}
 	}
 
 	return &dto.BillingEstimateInfoOut{
-		RegionID:             billingEstimateEntity.RegionId,
-		OriginAddress:        billingEstimateEntity.OriginAddress,
-		OriginLongitude:      billingEstimateEntity.OriginLongitude,
-		OriginLatitude:       billingEstimateEntity.OriginLatitude,
-		DestinationAddress:   billingEstimateEntity.DestinationAddress,
-		DestinationLongitude: billingEstimateEntity.DestinationLongitude,
-		DestinationLatitude:  billingEstimateEntity.DestinationLatitude,
-		BillingRuleID:        billingEstimateEntity.BillingRuleId,
-		BillingRuleDetails:   billingRuleDetails,
-		DirectionPolicy:      billingEstimateEntity.DirectionPolicy,
-		EstimateMileage:      billingEstimateEntity.EstimateMileage,
-		EstimateDuration:     billingEstimateEntity.EstimateDuration,
+		RegionID:             entity.RegionId,
+		OriginAddress:        entity.OriginAddress,
+		OriginLongitude:      entity.OriginLongitude,
+		OriginLatitude:       entity.OriginLatitude,
+		DestinationAddress:   entity.DestinationAddress,
+		DestinationLongitude: entity.DestinationLongitude,
+		DestinationLatitude:  entity.DestinationLatitude,
+		RuleID:               entity.RuleId,
+		RuleDetails:          ruleDetails,
+		DirectionPolicy:      entity.DirectionPolicy,
+		EstimateMileage:      entity.EstimateMileage,
+		EstimateDuration:     entity.EstimateDuration,
 		EstimateDetails:      estimateDetails,
-		EstimateAmount:       billingEstimateEntity.EstimateAmount,
-		CreatedAt:            billingEstimateEntity.CreatedAt,
-		Version:              billingEstimateEntity.Version,
+		EstimateAmount:       entity.EstimateAmount,
+		CreatedAt:            entity.CreatedAt,
+		Version:              entity.Version,
 	}, nil
 }

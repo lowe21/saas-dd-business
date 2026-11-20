@@ -32,16 +32,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error) {
-	billingRuleInfoOut, err := service.Billing().RuleInfoOrNil(ctx, in)
+	out, err = service.Billing().RuleInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if billingRuleInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "计费规则不存在")
-		return
 	}
 
-	return billingRuleInfoOut, nil
+	return
 }
 
 // RuleInfoOrNil 计费规则信息，不存在则返回nil
@@ -60,27 +59,27 @@ func (b *Billing) RuleInfo(ctx context.Context, in *dto.BillingRuleInfoIn) (out 
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) RuleInfoOrNil(ctx context.Context, in *dto.BillingRuleInfoIn) (out *dto.BillingRuleInfoOut, err error) {
-	billingRuleEntity, err := model.FindOne[po.BillingRule](ctx, dao.BillingRule, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.BillingRule](ctx, dao.BillingRule, model.WithUK(gdb.Map{
 		dao.BillingRule.RuleId: in.RuleID,
 	}))
-	if err != nil || billingRuleEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	ruleDetails := make([]*dto.BillingRuleItem, 0)
-	if billingRuleEntity.RuleDetails != "" {
-		if err = gjson.Unmarshal([]byte(billingRuleEntity.RuleDetails), &ruleDetails); err != nil {
+	if entity.RuleDetails != "" {
+		if err = gjson.Unmarshal([]byte(entity.RuleDetails), &ruleDetails); err != nil {
 			return
 		}
 	}
 
 	return &dto.BillingRuleInfoOut{
-		RegionID:        billingRuleEntity.RegionId,
-		RuleName:        billingRuleEntity.RuleName,
+		RegionID:        entity.RegionId,
+		RuleName:        entity.RuleName,
 		RuleDetails:     ruleDetails,
-		DirectionPolicy: billingRuleEntity.DirectionPolicy,
-		IsDefault:       gconv.Bool(billingRuleEntity.IsDefault),
-		Status:          gconv.Bool(billingRuleEntity.Status),
-		Version:         billingRuleEntity.Version,
+		DirectionPolicy: entity.DirectionPolicy,
+		IsDefault:       gconv.Bool(entity.IsDefault),
+		Status:          gconv.Bool(entity.Status),
+		Version:         entity.Version,
 	}, nil
 }
