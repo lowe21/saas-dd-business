@@ -18,6 +18,7 @@ func (c *ControllerV1) WorkInfo(ctx context.Context, req *v1.WorkInfoReq) (res *
 
 	return &v1.WorkInfoRes{
 		OrderID:  driverWorkInfoOut.OrderID,
+		RegionID: driverWorkInfoOut.RegionID,
 		IsOnline: driverWorkInfoOut.IsOnline,
 		Status:   driverWorkInfoOut.Status,
 	}, nil

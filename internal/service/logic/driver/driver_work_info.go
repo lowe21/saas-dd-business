@@ -22,6 +22,7 @@ import (
 //
 // 返回:
 //   - out.OrderID: 订单编号
+//   - out.RegionID: 区域编号
 //   - out.IsOnline: 是否在线
 //   - out.Status: 状态；NOT_LISTENING=未听单，LISTENING=听单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达
 //   - out.Version: 乐观锁版本号
@@ -42,6 +43,7 @@ func (d *Driver) WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *d
 
 	return &dto.DriverWorkInfoOut{
 		OrderID:  driverWorkEntity.OrderId,
+		RegionID: driverWorkEntity.RegionId,
 		IsOnline: gconv.Bool(driverWorkEntity.IsOnline),
 		Status:   driverWorkEntity.Status,
 		Version:  driverWorkEntity.Version,
