@@ -22,24 +22,24 @@ import (
 //   - out.List: 列表
 //   - err: 错误
 func (d *Driver) ApplicationLog(ctx context.Context, in *dto.DriverApplicationLogIn) (out *dto.DriverApplicationLogOut, err error) {
-	driverApplicationLogEntities, err := model.FindAll[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, model.WithCondition(gdb.Map{
+	entities, err := model.FindAll[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, model.WithCondition(gdb.Map{
 		dao.DriverApplicationLog.ApplicationId: in.ApplicationID,
 	}), model.WithOrder(
-		dao.DriverApplicationLog.Id, model.Desc,
+		dao.DriverApplicationLog.Id, model.Asc,
 	))
 	if err != nil {
 		return
 	}
 
-	list := make([]*dto.DriverApplicationLogItem, len(driverApplicationLogEntities))
-	for i, driverApplicationLogEntity := range driverApplicationLogEntities {
+	list := make([]*dto.DriverApplicationLogItem, len(entities))
+	for i, entity := range entities {
 		list[i] = &dto.DriverApplicationLogItem{
-			OperatorID:   driverApplicationLogEntity.OperatorId,
-			OperatorType: driverApplicationLogEntity.OperatorType,
-			OperatorName: driverApplicationLogEntity.OperatorName,
-			Title:        driverApplicationLogEntity.Title,
-			Content:      driverApplicationLogEntity.Content,
-			CreatedAt:    driverApplicationLogEntity.CreatedAt,
+			OperatorID:   entity.OperatorId,
+			OperatorType: entity.OperatorType,
+			OperatorName: entity.OperatorName,
+			Title:        entity.Title,
+			Content:      entity.Content,
+			CreatedAt:    entity.CreatedAt,
 		}
 	}
 

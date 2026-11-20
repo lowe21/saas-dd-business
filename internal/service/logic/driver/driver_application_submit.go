@@ -69,6 +69,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		if err != nil {
 			return
 		}
+
 		switch driverEntity.Status {
 		case constant.DriverStatusUnjoined:
 		case constant.DriverStatusNormal:
@@ -78,9 +79,11 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		default:
 			return errcode.New(errcode.ErrValidationFailed, "未知状态")
 		}
+
 		if driverEntity.PhoneNumber == in.UrgentContactPhoneNumber {
 			return errcode.New(errcode.ErrValidationFailed, "不能把自己设置为紧急联系人")
 		}
+
 		if driverEntity.ApplicationId != "" {
 			driverApplicationEntity, modErr := model.FindOne[po.DriverApplication](ctx, dao.DriverApplication, model.WithUK(gdb.Map{
 				dao.DriverApplication.ApplicationId: driverEntity.ApplicationId,
@@ -152,6 +155,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			OperatorName:  in.Name,
 			Title:         "入驻申请已提交",
 			Content:       "申请已进入系统审核列表，请耐心等待",
+			CreatedAt:     now,
 		}); err != nil {
 			return
 		}
@@ -166,7 +170,6 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			if errcode.Is(err, errcode.ErrOperationFailed) {
 				err = errcode.New(err, "提交入驻申请失败")
 			}
-			return
 		}
 		return
 	}); err != nil {

@@ -23,16 +23,15 @@ import (
 //   - out.Latitude: 纬度
 //   - err: 错误
 func (d *Driver) GetLocation(ctx context.Context, in *dto.DriverGetLocationIn) (out *dto.DriverGetLocationOut, err error) {
-	driverGetLocationOut, err := service.Driver().GetLocationOrNil(ctx, in)
+	out, err = service.Driver().GetLocationOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if driverGetLocationOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "司机定位不存在")
-		return
 	}
 
-	return driverGetLocationOut, nil
+	return
 }
 
 // GetLocationOrNil 获取司机定位，不存在则返回nil

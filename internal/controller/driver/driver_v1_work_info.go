@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) WorkInfo(ctx context.Context, req *v1.WorkInfoReq) (res *v1.WorkInfoRes, err error) {
-	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+	out, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
 		DriverID: req.IdentityID,
 	})
 	if err != nil {
@@ -17,9 +17,9 @@ func (c *ControllerV1) WorkInfo(ctx context.Context, req *v1.WorkInfoReq) (res *
 	}
 
 	return &v1.WorkInfoRes{
-		OrderID:  driverWorkInfoOut.OrderID,
-		RegionID: driverWorkInfoOut.RegionID,
-		IsOnline: driverWorkInfoOut.IsOnline,
-		Status:   driverWorkInfoOut.Status,
+		OrderID:  out.OrderID,
+		RegionID: out.RegionID,
+		IsOnline: out.IsOnline,
+		Status:   out.Status,
 	}, nil
 }

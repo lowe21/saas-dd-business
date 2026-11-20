@@ -34,14 +34,14 @@ func (d *Driver) StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisti
 		date = gtime.Now().Format("Y-m-d")
 	}
 
-	driverStatisticsDailyEntity, err := model.FindOne[po.DriverStatisticsDaily](ctx, dao.DriverStatisticsDaily, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.DriverStatisticsDaily](ctx, dao.DriverStatisticsDaily, model.WithUK(gdb.Map{
 		dao.DriverStatisticsDaily.DriverId: in.DriverID,
 		dao.DriverStatisticsDaily.Date:     date,
 	}))
 	if err != nil {
 		return
 	}
-	if driverStatisticsDailyEntity == nil {
+	if entity == nil {
 		out = &dto.DriverStatisticsDailyInfoOut{
 			Date: date,
 		}
@@ -49,10 +49,10 @@ func (d *Driver) StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisti
 	}
 
 	return &dto.DriverStatisticsDailyInfoOut{
-		Date:           driverStatisticsDailyEntity.Date.Format("Y-m-d"),
-		OrderCount:     driverStatisticsDailyEntity.OrderCount,
-		IncomeAmount:   driverStatisticsDailyEntity.IncomeAmount,
-		OnlineDuration: math.Round(float64(driverStatisticsDailyEntity.OnlineDuration)/360) / 10,
-		Version:        driverStatisticsDailyEntity.Version,
+		Date:           entity.Date.Format("Y-m-d"),
+		OrderCount:     entity.OrderCount,
+		IncomeAmount:   entity.IncomeAmount,
+		OnlineDuration: math.Round(float64(entity.OnlineDuration)/360) / 10,
+		Version:        entity.Version,
 	}, nil
 }

@@ -28,13 +28,13 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *dto.DriverWorkInfoOut, err error) {
-	driverWorkEntity, err := model.FindOne[po.DriverWork](ctx, dao.DriverWork, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.DriverWork](ctx, dao.DriverWork, model.WithUK(gdb.Map{
 		dao.DriverWork.DriverId: in.DriverID,
 	}))
 	if err != nil {
 		return
 	}
-	if driverWorkEntity == nil {
+	if entity == nil {
 		out = &dto.DriverWorkInfoOut{
 			Status: constant.DriverWorkStatusNotListening,
 		}
@@ -42,10 +42,10 @@ func (d *Driver) WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *d
 	}
 
 	return &dto.DriverWorkInfoOut{
-		OrderID:  driverWorkEntity.OrderId,
-		RegionID: driverWorkEntity.RegionId,
-		IsOnline: gconv.Bool(driverWorkEntity.IsOnline),
-		Status:   driverWorkEntity.Status,
-		Version:  driverWorkEntity.Version,
+		OrderID:  entity.OrderId,
+		RegionID: entity.RegionId,
+		IsOnline: gconv.Bool(entity.IsOnline),
+		Status:   entity.Status,
+		Version:  entity.Version,
 	}, nil
 }

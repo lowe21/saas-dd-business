@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) AccountInfo(ctx context.Context, req *v1.AccountInfoReq) (res *v1.AccountInfoRes, err error) {
-	driverAccountInfoOut, err := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
+	out, err := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
 		DriverID: req.IdentityID,
 	})
 	if err != nil {
@@ -17,10 +17,10 @@ func (c *ControllerV1) AccountInfo(ctx context.Context, req *v1.AccountInfoReq) 
 	}
 
 	return &v1.AccountInfoRes{
-		Balance:           driverAccountInfoOut.Balance,
-		WithdrawingAmount: driverAccountInfoOut.WithdrawingAmount,
-		WithdrawnAmount:   driverAccountInfoOut.WithdrawnAmount,
-		TotalOrderCount:   driverAccountInfoOut.TotalOrderCount,
-		TotalIncomeAmount: driverAccountInfoOut.TotalIncomeAmount,
+		Balance:           out.Balance,
+		WithdrawingAmount: out.WithdrawingAmount,
+		WithdrawnAmount:   out.WithdrawnAmount,
+		TotalOrderCount:   out.TotalOrderCount,
+		TotalIncomeAmount: out.TotalIncomeAmount,
 	}, nil
 }

@@ -20,6 +20,7 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.ApplicationID: 申请编号
+//   - in.DriverID: 司机编号
 //
 // 返回:
 //   - out.DriverID: 司机编号
@@ -52,16 +53,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error) {
-	driverApplicationInfoOut, err := service.Driver().ApplicationInfoOrNil(ctx, in)
+	out, err = service.Driver().ApplicationInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if driverApplicationInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "司机入驻申请不存在")
-		return
 	}
 
-	return driverApplicationInfoOut, nil
+	return
 }
 
 // ApplicationInfoOrNil 司机申请入驻信息，不存在则返回nil
@@ -69,6 +69,7 @@ func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationI
 // 参数:
 //   - ctx: 上下文
 //   - in.ApplicationID: 申请编号
+//   - in.DriverID: 司机编号
 //
 // 返回:
 //   - out.DriverID: 司机编号
@@ -101,41 +102,44 @@ func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationI
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error) {
-	driverApplicationEntity, err := model.FindOne[po.DriverApplication](ctx, dao.DriverApplication, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.DriverApplication](ctx, dao.DriverApplication, model.WithUK(gdb.Map{
 		dao.DriverApplication.ApplicationId: in.ApplicationID,
 	}))
-	if err != nil || driverApplicationEntity == nil {
+	if err != nil || entity == nil {
+		return
+	}
+	if in.DriverID != "" && in.DriverID != entity.DriverId {
 		return
 	}
 
 	return &dto.DriverApplicationInfoOut{
-		DriverID:                 driverApplicationEntity.DriverId,
-		RegionID:                 driverApplicationEntity.RegionId,
-		Name:                     driverApplicationEntity.Name,
-		Gender:                   driverApplicationEntity.Gender,
-		Address:                  driverApplicationEntity.Address,
-		IDCardNumber:             driverApplicationEntity.IdCardNumber,
-		IDCardStartDate:          driverApplicationEntity.IdCardStartDate,
-		IDCardEndDate:            driverApplicationEntity.IdCardEndDate,
-		IDCardIsLongterm:         gconv.Bool(driverApplicationEntity.IdCardIsLongterm),
-		IDCardPortrait:           driverApplicationEntity.IdCardPortrait,
-		IDCardNational:           driverApplicationEntity.IdCardNational,
-		IDCardHandheld:           driverApplicationEntity.IdCardHandheld,
-		DriverLicenseType:        driverApplicationEntity.DriverLicenseType,
-		DriverLicenseIssueDate:   driverApplicationEntity.DriverLicenseIssueDate,
-		DriverLicenseExpiryDate:  driverApplicationEntity.DriverLicenseExpiryDate,
-		DriverLicenseIsLongterm:  gconv.Bool(driverApplicationEntity.DriverLicenseIsLongterm),
-		DriverLicenseOriginal:    driverApplicationEntity.DriverLicenseOriginal,
-		DriverLicenseCopy:        driverApplicationEntity.DriverLicenseCopy,
-		NoCriminalLetter:         driverApplicationEntity.NoCriminalLetter,
-		UrgentContactPhoneNumber: driverApplicationEntity.UrgentContactPhoneNumber,
-		UrgentContactName:        driverApplicationEntity.UrgentContactName,
-		Status:                   driverApplicationEntity.Status,
-		RejectReason:             driverApplicationEntity.RejectReason,
-		ReviewerID:               driverApplicationEntity.ReviewerId,
-		ReviewerName:             driverApplicationEntity.ReviewerName,
-		ReviewedAt:               driverApplicationEntity.ReviewedAt,
-		CreatedAt:                driverApplicationEntity.CreatedAt,
-		Version:                  driverApplicationEntity.Version,
+		DriverID:                 entity.DriverId,
+		RegionID:                 entity.RegionId,
+		Name:                     entity.Name,
+		Gender:                   entity.Gender,
+		Address:                  entity.Address,
+		IDCardNumber:             entity.IdCardNumber,
+		IDCardStartDate:          entity.IdCardStartDate,
+		IDCardEndDate:            entity.IdCardEndDate,
+		IDCardIsLongterm:         gconv.Bool(entity.IdCardIsLongterm),
+		IDCardPortrait:           entity.IdCardPortrait,
+		IDCardNational:           entity.IdCardNational,
+		IDCardHandheld:           entity.IdCardHandheld,
+		DriverLicenseType:        entity.DriverLicenseType,
+		DriverLicenseIssueDate:   entity.DriverLicenseIssueDate,
+		DriverLicenseExpiryDate:  entity.DriverLicenseExpiryDate,
+		DriverLicenseIsLongterm:  gconv.Bool(entity.DriverLicenseIsLongterm),
+		DriverLicenseOriginal:    entity.DriverLicenseOriginal,
+		DriverLicenseCopy:        entity.DriverLicenseCopy,
+		NoCriminalLetter:         entity.NoCriminalLetter,
+		UrgentContactPhoneNumber: entity.UrgentContactPhoneNumber,
+		UrgentContactName:        entity.UrgentContactName,
+		Status:                   entity.Status,
+		RejectReason:             entity.RejectReason,
+		ReviewerID:               entity.ReviewerId,
+		ReviewerName:             entity.ReviewerName,
+		ReviewedAt:               entity.ReviewedAt,
+		CreatedAt:                entity.CreatedAt,
+		Version:                  entity.Version,
 	}, nil
 }

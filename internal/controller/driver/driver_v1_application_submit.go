@@ -11,7 +11,7 @@ import (
 )
 
 func (c *ControllerV1) ApplicationSubmit(ctx context.Context, req *v1.ApplicationSubmitReq) (res *v1.ApplicationSubmitRes, err error) {
-	driverApplicationSubmitOut, err := service.Driver().ApplicationSubmit(ctx, &dto.DriverApplicationSubmitIn{
+	out, err := service.Driver().ApplicationSubmit(ctx, &dto.DriverApplicationSubmitIn{
 		DriverID:                 req.IdentityID,
 		RegionID:                 req.RegionID,
 		Name:                     req.Name,
@@ -39,6 +39,6 @@ func (c *ControllerV1) ApplicationSubmit(ctx context.Context, req *v1.Applicatio
 	}
 
 	return &v1.ApplicationSubmitRes{
-		ApplicationID: driverApplicationSubmitOut.ApplicationID,
+		ApplicationID: out.ApplicationID,
 	}, nil
 }

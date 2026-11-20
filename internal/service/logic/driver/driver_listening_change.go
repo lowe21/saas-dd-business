@@ -115,23 +115,21 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 				return
 			}
 			if driverRegionEntity == nil {
-				err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("抱歉，您无法在%s听单", regionLocationOut.RegionName))
+				err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("您无法在%s听单", regionLocationOut.RegionName))
 				return
 			}
 
 			status = constant.DriverWorkStatusListening
 		}
 
-		if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+		_, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 			RegionId: targetRegionID,
 			Status:   status,
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
 			dao.DriverWork.Status: []string{constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening},
-		})); err != nil {
-			return
-		}
+		}))
 		return
 	}); err != nil {
 		return

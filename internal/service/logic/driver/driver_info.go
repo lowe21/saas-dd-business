@@ -35,16 +35,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error) {
-	driverInfoOut, err := service.Driver().InfoOrNil(ctx, in)
+	out, err = service.Driver().InfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if driverInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "司机不存在")
-		return
 	}
 
-	return driverInfoOut, nil
+	return
 }
 
 // InfoOrNil 司机信息，不存在则返回nil
@@ -68,25 +67,25 @@ func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.Drive
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error) {
-	driverEntity, err := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{
 		dao.Driver.DriverId: in.DriverID,
 	}))
-	if err != nil || driverEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	return &dto.DriverInfoOut{
-		PhoneNumber:   driverEntity.PhoneNumber,
-		Name:          driverEntity.Name,
-		Gender:        driverEntity.Gender,
-		Address:       driverEntity.Address,
-		Rate:          driverEntity.Rate,
-		ServiceCount:  driverEntity.ServiceCount,
-		ApplicationID: driverEntity.ApplicationId,
-		TokenID:       driverEntity.TokenId,
-		SessionKey:    driverEntity.SessionKey,
-		Status:        driverEntity.Status,
-		DisableReason: driverEntity.DisableReason,
-		Version:       driverEntity.Version,
+		PhoneNumber:   entity.PhoneNumber,
+		Name:          entity.Name,
+		Gender:        entity.Gender,
+		Address:       entity.Address,
+		Rate:          entity.Rate,
+		ServiceCount:  entity.ServiceCount,
+		ApplicationID: entity.ApplicationId,
+		TokenID:       entity.TokenId,
+		SessionKey:    entity.SessionKey,
+		Status:        entity.Status,
+		DisableReason: entity.DisableReason,
+		Version:       entity.Version,
 	}, nil
 }

@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) StatisticsDailyInfo(ctx context.Context, req *v1.StatisticsDailyInfoReq) (res *v1.StatisticsDailyInfoRes, err error) {
-	driverStatisticsDailyInfoOut, err := service.Driver().StatisticsDailyInfo(ctx, &dto.DriverStatisticsDailyInfoIn{
+	out, err := service.Driver().StatisticsDailyInfo(ctx, &dto.DriverStatisticsDailyInfoIn{
 		DriverID: req.IdentityID,
 		Date:     req.Date,
 	})
@@ -18,9 +18,9 @@ func (c *ControllerV1) StatisticsDailyInfo(ctx context.Context, req *v1.Statisti
 	}
 
 	return &v1.StatisticsDailyInfoRes{
-		Date:           driverStatisticsDailyInfoOut.Date,
-		OrderCount:     driverStatisticsDailyInfoOut.OrderCount,
-		IncomeAmount:   driverStatisticsDailyInfoOut.IncomeAmount,
-		OnlineDuration: driverStatisticsDailyInfoOut.OnlineDuration,
+		Date:           out.Date,
+		OrderCount:     out.OrderCount,
+		IncomeAmount:   out.IncomeAmount,
+		OnlineDuration: out.OnlineDuration,
 	}, nil
 }

@@ -29,16 +29,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error) {
-	driverAccountInfoOut, err := service.Driver().AccountInfoOrNil(ctx, in)
+	out, err = service.Driver().AccountInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if driverAccountInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "司机账户不存在")
-		return
 	}
 
-	return driverAccountInfoOut, nil
+	return
 }
 
 // AccountInfoOrNil 司机账户信息，不存在则返回nil
@@ -56,19 +55,19 @@ func (d *Driver) AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) AccountInfoOrNil(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error) {
-	driverAccountEntity, err := model.FindOne[po.DriverAccount](ctx, dao.DriverAccount, model.WithUK(gdb.Map{
+	entity, err := model.FindOne[po.DriverAccount](ctx, dao.DriverAccount, model.WithUK(gdb.Map{
 		dao.DriverAccount.DriverId: in.DriverID,
 	}))
-	if err != nil || driverAccountEntity == nil {
+	if err != nil || entity == nil {
 		return
 	}
 
 	return &dto.DriverAccountInfoOut{
-		Balance:           driverAccountEntity.Balance,
-		WithdrawingAmount: driverAccountEntity.WithdrawingAmount,
-		WithdrawnAmount:   driverAccountEntity.WithdrawnAmount,
-		TotalOrderCount:   driverAccountEntity.TotalOrderCount,
-		TotalIncomeAmount: driverAccountEntity.TotalIncomeAmount,
-		Version:           driverAccountEntity.Version,
+		Balance:           entity.Balance,
+		WithdrawingAmount: entity.WithdrawingAmount,
+		WithdrawnAmount:   entity.WithdrawnAmount,
+		TotalOrderCount:   entity.TotalOrderCount,
+		TotalIncomeAmount: entity.TotalIncomeAmount,
+		Version:           entity.Version,
 	}, nil
 }

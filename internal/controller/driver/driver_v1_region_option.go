@@ -9,13 +9,13 @@ import (
 )
 
 func (c *ControllerV1) RegionOption(ctx context.Context, _ *v1.RegionOptionReq) (res *v1.RegionOptionRes, err error) {
-	regionOptionOut, err := service.Region().OptionByDriver(ctx, &dto.RegionOptionByDriverIn{})
+	out, err := service.Region().OptionByDriver(ctx, &dto.RegionOptionByDriverIn{})
 	if err != nil {
 		return
 	}
 
-	option := make([]*v1.RegionItem, len(regionOptionOut.Option))
-	for i, item := range regionOptionOut.Option {
+	option := make([]*v1.RegionItem, len(out.Option))
+	for i, item := range out.Option {
 		option[i] = &v1.RegionItem{
 			RegionID:   item.RegionID,
 			RegionName: item.RegionName,

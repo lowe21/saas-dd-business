@@ -21,6 +21,7 @@ type (
 type (
 	DriverApplicationInfoIn struct {
 		ApplicationID string // 申请编号
+		DriverID      string // 司机编号
 	}
 	DriverApplicationInfoOut struct {
 		DriverID                 string      // 司机编号
