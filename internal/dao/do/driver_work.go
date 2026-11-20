@@ -15,6 +15,7 @@ type DriverWork struct {
 	Id        any         // 自增编号
 	DriverId  any         // 司机编号
 	OrderId   any         // 订单编号
+	RegionId  any         // 区域编号
 	IsOnline  any         // 是否在线；0=否，1=是
 	Status    any         // 状态；NOT_LISTENING=未听单，LISTENING=听单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达
 	CreatedAt *gtime.Time // 创建时间

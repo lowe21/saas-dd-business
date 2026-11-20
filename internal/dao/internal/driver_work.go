@@ -24,6 +24,7 @@ type DriverWorkColumns struct {
 	Id        string // 自增编号
 	DriverId  string // 司机编号
 	OrderId   string // 订单编号
+	RegionId  string // 区域编号
 	IsOnline  string // 是否在线；0=否，1=是
 	Status    string // 状态；NOT_LISTENING=未听单，LISTENING=听单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达
 	CreatedAt string // 创建时间
@@ -36,6 +37,7 @@ var driverWorkColumns = DriverWorkColumns{
 	Id:        "id",
 	DriverId:  "driver_id",
 	OrderId:   "order_id",
+	RegionId:  "region_id",
 	IsOnline:  "is_online",
 	Status:    "status",
 	CreatedAt: "created_at",
