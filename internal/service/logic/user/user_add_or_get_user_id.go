@@ -65,7 +65,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 
 		entity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
 			dao.User.PhoneNumber: in.PhoneNumber,
-		}), model.WithForUpdate())
+		}))
 		if err != nil {
 			return
 		}
