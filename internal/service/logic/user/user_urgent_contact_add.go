@@ -13,6 +13,7 @@ import (
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/do"
 	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -28,32 +29,48 @@ import (
 //   - out: 无
 //   - err: 错误
 func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAddIn) (out *dto.UserUrgentContactAddOut, err error) {
+	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
+		UserID: in.UserID,
+	})
+	if err != nil {
+		return
+	}
+	if userInfoOut.PhoneNumber == in.PhoneNumber {
+		err = errcode.New(errcode.ErrValidationFailed, "不能把自己添加为紧急联系人")
+		return
+	}
+
 	if err = model.Transaction[po.UserUrgentContact](ctx, dao.UserUrgentContact, func(ctx context.Context, _ gdb.TX) (err error) {
-		userEntity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+		if err = model.UpdateOneOrFail[po.User](ctx, dao.User, &do.User{
+			Version: gdb.Counter{
+				Field: dao.User.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
 			dao.User.UserId: in.UserID,
-		}), model.WithForUpdate())
-		if err != nil {
+		}), model.WithInvalidateUK(gdb.Map{
+			dao.User.PhoneNumber: userInfoOut.PhoneNumber,
+		}), model.WithCondition(gdb.Map{
+			dao.User.Version: userInfoOut.Version,
+		})); err != nil {
 			return
 		}
-		if userEntity.PhoneNumber == in.PhoneNumber {
-			return errcode.New(errcode.ErrValidationFailed, "不能把自己添加为紧急联系人")
-		}
 
-		userUrgentContactEntities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
+		entities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
 			dao.UserUrgentContact.UserId: in.UserID,
-		}), model.WithForUpdate())
+		}))
 		if err != nil {
 			return
 		}
 
 		exist := false
-		for _, userUrgentContactEntity := range userUrgentContactEntities {
-			if userUrgentContactEntity.PhoneNumber == in.PhoneNumber {
+		for _, entity := range entities {
+			if entity.PhoneNumber == in.PhoneNumber {
 				exist = true
 				break
 			}
 		}
-		if !exist && len(userUrgentContactEntities) >= constant.UserUrgentContactLimit {
+		if !exist && len(entities) >= constant.UserUrgentContactLimit {
 			return errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("最多只能添加%d名紧急联系人", constant.UserUrgentContactLimit))
 		}
 
