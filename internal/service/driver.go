@@ -47,7 +47,6 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.ApplicationID: 申请编号
-		//   - in.DriverID: 司机编号
 		//
 		// 返回:
 		//   - out.DriverID: 司机编号
@@ -85,7 +84,6 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.ApplicationID: 申请编号
-		//   - in.DriverID: 司机编号
 		//
 		// 返回:
 		//   - out.DriverID: 司机编号
@@ -118,6 +116,43 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error)
+		// ApplicationInfoByUser 司机申请入驻信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.ApplicationID: 申请编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.Name: 名称
+		//   - out.Gender: 性别；MALE=男，FEMALE=女
+		//   - out.Address: 住址
+		//   - out.IDCardNumber: 身份证号码
+		//   - out.IDCardStartDate: 身份证有效期起始日期
+		//   - out.IDCardEndDate: 身份证有效期结束日期
+		//   - out.IDCardIsLongterm: 身份证是否长期
+		//   - out.IDCardPortrait: 身份证人像面照片
+		//   - out.IDCardNational: 身份证国徽面照片
+		//   - out.IDCardHandheld: 身份证手持照片
+		//   - out.DriverLicenseType: 驾驶证类型
+		//   - out.DriverLicenseIssueDate: 驾驶证领取日期
+		//   - out.DriverLicenseExpiryDate: 驾驶证到期日期
+		//   - out.DriverLicenseIsLongterm: 驾驶证是否长期
+		//   - out.DriverLicenseOriginal: 驾驶证正本照片
+		//   - out.DriverLicenseCopy: 驾驶证副本照片
+		//   - out.NoCriminalLetter: 无犯罪记录证明照片
+		//   - out.UrgentContactPhoneNumber: 紧急联系人手机号码
+		//   - out.UrgentContactName: 紧急联系人名称
+		//   - out.Status: 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
+		//   - out.RejectReason: 驳回原因
+		//   - out.ReviewerID: 审核人编号
+		//   - out.ReviewerName: 审核人名称
+		//   - out.ReviewedAt: 审核时间
+		//   - out.CreatedAt: 创建时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		ApplicationInfoByUser(ctx context.Context, in *dto.DriverApplicationInfoByDriverIn) (out *dto.DriverApplicationInfoByDriverOut, err error)
 		// ApplicationLog 司机入驻申请日志
 		//
 		// 参数:
@@ -235,6 +270,32 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		ListeningChange(ctx context.Context, in *dto.DriverListeningChangeIn) (out *dto.DriverListeningChangeOut, err error)
+		// RegionInfo 司机区域信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.ID: 自增编号
+		//   - out.RegionID: 区域编号
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		RegionInfo(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error)
+		// RegionInfoOrNil 司机区域信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.ID: 自增编号
+		//   - out.RegionID: 区域编号
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		RegionInfoOrNil(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error)
 		// SetLocation 设置司机定位
 		//
 		// 参数:

@@ -59,55 +59,58 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		return
 	}
 
+	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+
+	switch driverInfoOut.Status {
+	case constant.DriverStatusUnjoined:
+	case constant.DriverStatusNormal:
+		err = errcode.New(errcode.ErrValidationFailed, "入驻申请已完成，请勿重复申请")
+		return
+	case constant.DriverStatusDisabled:
+		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
+		return
+	default:
+		err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
+		return
+	}
+
+	if driverInfoOut.PhoneNumber == in.UrgentContactPhoneNumber {
+		err = errcode.New(errcode.ErrValidationFailed, "不能把自己设置为紧急联系人")
+		return
+	}
+	if driverInfoOut.ApplicationID != "" {
+		driverApplicationInfoOut, svcErr := service.Driver().ApplicationInfoOrNil(ctx, &dto.DriverApplicationInfoIn{
+			ApplicationID: driverInfoOut.ApplicationID,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if driverApplicationInfoOut != nil {
+			switch driverApplicationInfoOut.Status {
+			case constant.DriverApplicationStatusReviewing:
+				err = errcode.New(errcode.ErrValidationFailed, "入驻申请审核中，请耐心等待")
+				return
+			case constant.DriverApplicationStatusApproved:
+				err = errcode.New(errcode.ErrValidationFailed, "入驻申请已通过，无需重复提交")
+				return
+			case constant.DriverApplicationStatusRejected:
+			default:
+				err = errcode.New(errcode.ErrValidationFailed, "司机入驻申请状态无效")
+				return
+			}
+		}
+	}
+
 	now := gtime.Now()
 	applicationID := util.Unique(now)
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
-		driverEntity, err := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{
-			dao.Driver.DriverId: in.DriverID,
-		}), model.WithForUpdate())
-		if err != nil {
-			return
-		}
-
-		switch driverEntity.Status {
-		case constant.DriverStatusUnjoined:
-		case constant.DriverStatusNormal:
-			return errcode.New(errcode.ErrValidationFailed, "入驻申请已完成，请勿重复申请")
-		case constant.DriverStatusDisabled:
-			return errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		default:
-			return errcode.New(errcode.ErrValidationFailed, "未知状态")
-		}
-
-		if driverEntity.PhoneNumber == in.UrgentContactPhoneNumber {
-			return errcode.New(errcode.ErrValidationFailed, "不能把自己设置为紧急联系人")
-		}
-
-		if driverEntity.ApplicationId != "" {
-			driverApplicationEntity, modErr := model.FindOne[po.DriverApplication](ctx, dao.DriverApplication, model.WithUK(gdb.Map{
-				dao.DriverApplication.ApplicationId: driverEntity.ApplicationId,
-			}), model.WithForUpdate())
-			if modErr != nil {
-				err = modErr
-				return
-			}
-			if driverApplicationEntity != nil {
-				switch driverApplicationEntity.Status {
-				case constant.DriverApplicationStatusReviewing:
-					err = errcode.New(errcode.ErrValidationFailed, "入驻申请审核中，请耐心等待")
-					return
-				case constant.DriverApplicationStatusApproved:
-					err = errcode.New(errcode.ErrValidationFailed, "入驻申请已通过，无需重复提交")
-					return
-				case constant.DriverApplicationStatusRejected:
-				default:
-					err = errcode.New(errcode.ErrValidationFailed, "未知状态")
-					return
-				}
-			}
-		}
-
 		idCardEndDate := in.IDCardEndDate
 		if in.IDCardIsLongterm {
 			idCardEndDate = gtime.New()
@@ -115,6 +118,27 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		driverLicenseExpiryDate := in.DriverLicenseExpiryDate
 		if in.DriverLicenseIsLongterm {
 			driverLicenseExpiryDate = gtime.New()
+		}
+
+		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
+			ApplicationId: applicationID,
+			Version: gdb.Counter{
+				Field: dao.Driver.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.Driver.DriverId: in.DriverID,
+		}), model.WithInvalidateUK(gdb.Map{
+			dao.Driver.PhoneNumber: driverInfoOut.PhoneNumber,
+		}), model.WithCondition(gdb.Map{
+			dao.Driver.ApplicationId: driverInfoOut.ApplicationID,
+			dao.Driver.Status:        constant.DriverStatusUnjoined,
+			dao.Driver.Version:       driverInfoOut.Version,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "提交入驻申请失败")
+			}
+			return
 		}
 
 		if _, err = model.Insert[po.DriverApplication](ctx, dao.DriverApplication, &do.DriverApplication{
@@ -148,7 +172,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			return
 		}
 
-		if _, err = model.Insert[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, &do.DriverApplicationLog{
+		_, err = model.Insert[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, &do.DriverApplicationLog{
 			ApplicationId: applicationID,
 			OperatorId:    in.DriverID,
 			OperatorType:  constant.IdentityTypeDriver,
@@ -156,21 +180,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			Title:         "入驻申请已提交",
 			Content:       "申请已进入系统审核列表，请耐心等待",
 			CreatedAt:     now,
-		}); err != nil {
-			return
-		}
-
-		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
-			ApplicationId: applicationID,
-		}, model.WithUK(gdb.Map{
-			dao.Driver.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.Driver.ApplicationId: driverEntity.ApplicationId,
-		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "提交入驻申请失败")
-			}
-		}
+		})
 		return
 	}); err != nil {
 		return

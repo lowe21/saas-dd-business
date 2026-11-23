@@ -31,8 +31,44 @@ import (
 //   - out: 无
 //   - err: 错误
 func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningChangeIn) (out *dto.DriverListeningChangeOut, err error) {
-	currentRegionID := ""
-	targetRegionID := ""
+	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+
+	switch driverInfoOut.Status {
+	case constant.DriverStatusUnjoined:
+		err = errcode.New(errcode.ErrValidationFailed, "请先完成入驻申请")
+		return
+	case constant.DriverStatusNormal:
+	case constant.DriverStatusDisabled:
+		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
+		return
+	default:
+		err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
+		return
+	}
+
+	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+
+	switch driverWorkInfoOut.Status {
+	case constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening:
+	case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
+		err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
+		return
+	default:
+		err = errcode.New(errcode.ErrValidationFailed, "司机工作状态无效")
+		return
+	}
+
+	driverRegionInfoOut := &dto.DriverRegionInfoOut{}
 
 	if in.Status {
 		regionLocationOut, svcErr := service.Region().Location(ctx, &dto.RegionLocationIn{
@@ -43,102 +79,93 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			err = svcErr
 			return
 		}
-		targetRegionID = regionLocationOut.RegionID
+
+		driverRegionInfoOut, svcErr = service.Driver().RegionInfoOrNil(ctx, &dto.DriverRegionInfoIn{
+			DriverID: in.DriverID,
+			RegionID: regionLocationOut.RegionID,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if driverRegionInfoOut == nil {
+			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("无法在%s听单", regionLocationOut.RegionName))
+			return
+		}
 	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
-		driverEntity, err := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{
-			dao.Driver.DriverId: in.DriverID,
-		}), model.WithForUpdate())
-		if err != nil {
-			return
-		}
-		if in.Status {
-			switch driverEntity.Status {
-			case constant.DriverStatusUnjoined:
-				err = errcode.New(errcode.ErrValidationFailed, "请先完成入驻申请")
-				return
-			case constant.DriverStatusNormal:
-			case constant.DriverStatusDisabled:
-				err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-				return
-			default:
-				err = errcode.New(errcode.ErrValidationFailed, "未知状态")
-				return
-			}
-		}
-
-		driverWorkEntity, err := model.FindOne[po.DriverWork](ctx, dao.DriverWork, model.WithUK(gdb.Map{
-			dao.DriverWork.DriverId: in.DriverID,
-		}), model.WithForUpdate())
-		if err != nil {
-			return
-		}
-		if driverWorkEntity == nil {
-			if _, err = model.Insert[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-				DriverId: in.DriverID,
-			}, model.WithInvalidateUK(gdb.Map{
-				dao.DriverWork.DriverId: in.DriverID,
-			})); err != nil {
-				return
-			}
-			driverWorkEntity = &po.DriverWork{}
-		}
-
-		switch driverWorkEntity.Status {
-		case constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening:
-			currentRegionID = driverWorkEntity.RegionId
-		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
-			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
-			return
-		default:
-			err = errcode.New(errcode.ErrValidationFailed, "未知状态")
-			return
-		}
-
 		status := constant.DriverWorkStatusNotListening
 		if in.Status {
-			regionLocationOut, svcErr := service.Region().Location(ctx, &dto.RegionLocationIn{
-				RegionID: targetRegionID,
-			})
-			if svcErr != nil {
-				err = svcErr
-				return
-			}
-
-			driverRegionEntity, modErr := model.FindOne[po.DriverRegion](ctx, dao.DriverRegion, model.WithUK(gdb.Map{
-				dao.DriverRegion.DriverId: in.DriverID,
-				dao.DriverRegion.RegionId: regionLocationOut.RegionID,
-			}), model.WithForUpdate())
-			if modErr != nil {
-				err = modErr
-				return
-			}
-			if driverRegionEntity == nil {
-				err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("您无法在%s听单", regionLocationOut.RegionName))
-				return
-			}
-
 			status = constant.DriverWorkStatusListening
 		}
 
-		_, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			RegionId: targetRegionID,
+		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
+			Version: gdb.Counter{
+				Field: dao.Driver.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.Driver.DriverId: in.DriverID,
+		}), model.WithInvalidateUK(gdb.Map{
+			dao.Driver.PhoneNumber: driverInfoOut.PhoneNumber,
+		}), model.WithCondition(gdb.Map{
+			dao.Driver.Status:  driverInfoOut.Status,
+			dao.Driver.Version: driverInfoOut.Version,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "听单状态变更失败")
+			}
+			return
+		}
+
+		if in.Status {
+			if err = model.UpdateOneOrFail[po.DriverRegion](ctx, dao.DriverRegion, &do.DriverRegion{
+				Version: gdb.Counter{
+					Field: dao.DriverRegion.Version,
+					Value: 1,
+				},
+			}, model.WithUK(gdb.Map{
+				dao.DriverRegion.DriverId: in.DriverID,
+				dao.DriverRegion.RegionId: driverRegionInfoOut.RegionID,
+			}), model.WithCondition(gdb.Map{
+				dao.DriverRegion.Id:      driverRegionInfoOut.ID,
+				dao.DriverRegion.Version: driverRegionInfoOut.Version,
+			})); err != nil {
+				if errcode.Is(err, errcode.ErrOperationFailed) {
+					err = errcode.New(err, "听单状态变更失败")
+				}
+				return
+			}
+		}
+
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			RegionId: driverRegionInfoOut.RegionID,
 			Status:   status,
+			Version: gdb.Counter{
+				Field: dao.DriverWork.Version,
+				Value: 1,
+			},
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.Status: []string{constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening},
-		}))
+			dao.DriverWork.RegionId: driverWorkInfoOut.RegionID,
+			dao.DriverWork.Status:   driverWorkInfoOut.Status,
+			dao.DriverWork.Version:  driverWorkInfoOut.Version,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "听单状态变更失败")
+			}
+		}
 		return
 	}); err != nil {
 		return
 	}
 
-	if currentRegionID != "" && currentRegionID != targetRegionID {
+	if driverWorkInfoOut.RegionID != "" && driverWorkInfoOut.RegionID != driverRegionInfoOut.RegionID {
 		if _, svcErr := service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
 			DriverID: in.DriverID,
-			RegionID: currentRegionID,
+			RegionID: driverWorkInfoOut.RegionID,
 		}); svcErr != nil {
 			g.Log().Error(ctx, svcErr)
 		}
@@ -147,7 +174,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	if in.Status {
 		if _, svcErr := service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
 			DriverID:  in.DriverID,
-			RegionID:  targetRegionID,
+			RegionID:  driverRegionInfoOut.RegionID,
 			Longitude: in.Longitude,
 			Latitude:  in.Latitude,
 		}); svcErr != nil {

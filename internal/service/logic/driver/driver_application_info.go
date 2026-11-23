@@ -20,7 +20,6 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.ApplicationID: 申请编号
-//   - in.DriverID: 司机编号
 //
 // 返回:
 //   - out.DriverID: 司机编号
@@ -69,7 +68,6 @@ func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationI
 // 参数:
 //   - ctx: 上下文
 //   - in.ApplicationID: 申请编号
-//   - in.DriverID: 司机编号
 //
 // 返回:
 //   - out.DriverID: 司机编号
@@ -106,9 +104,6 @@ func (d *Driver) ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplica
 		dao.DriverApplication.ApplicationId: in.ApplicationID,
 	}))
 	if err != nil || entity == nil {
-		return
-	}
-	if in.DriverID != "" && in.DriverID != entity.DriverId {
 		return
 	}
 

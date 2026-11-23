@@ -46,7 +46,7 @@ func (u *User) SettingChange(ctx context.Context, in *dto.UserSettingChangeIn) (
 			data.TravelSharing = gconv.Bool(in.Value)
 		}
 	default:
-		err = errcode.New(errcode.ErrValidationFailed, "未知设置项")
+		err = errcode.New(errcode.ErrValidationFailed, "设置项无效")
 		return
 	}
 
