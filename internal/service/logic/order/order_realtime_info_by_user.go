@@ -22,7 +22,6 @@ import (
 //   - out.DestinationAddress: 目的地
 //   - out.DestinationLongitude: 目的地经度
 //   - out.DestinationLatitude: 目的地纬度
-//   - out.FeeDetails: 费用明细
 //   - out.TotalAmount: 总金额；单位：元
 //   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 //   - out.DriverInfo: 司机信息
@@ -42,16 +41,6 @@ func (o *Order) RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInf
 	})
 	if err != nil {
 		return
-	}
-
-	feeDetails := make([]*dto.OrderRealtimeFeeItem, len(orderBillingInfoOut.FeeDetails))
-	for i, feeItem := range orderBillingInfoOut.FeeDetails {
-		feeDetails[i] = &dto.OrderRealtimeFeeItem{
-			FeeCode:     feeItem.FeeCode,
-			FeeName:     feeItem.FeeName,
-			FeeDescribe: feeItem.FeeDescribe,
-			FeeAmount:   feeItem.FeeAmount,
-		}
 	}
 
 	driverInfo := (*dto.OrderDriverInfo)(nil)
@@ -100,7 +89,6 @@ func (o *Order) RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInf
 		DestinationAddress:   orderInfoOut.DestinationAddress,
 		DestinationLongitude: orderInfoOut.DestinationLongitude,
 		DestinationLatitude:  orderInfoOut.DestinationLatitude,
-		FeeDetails:           feeDetails,
 		TotalAmount:          orderBillingInfoOut.TotalAmount,
 		Status:               orderInfoOut.Status,
 		DriverInfo:           driverInfo,

@@ -30,6 +30,21 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
+		// BillingInfoByUser 用户订单计费信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.DrivingMileage: 行驶里程；单位：公里
+		//   - out.DrivingDuration: 行驶时长；单位：分钟
+		//   - out.WaitingDuration: 等候时长；单位：分钟
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - err: 错误
+		BillingInfoByUser(ctx context.Context, in *dto.OrderBillingInfoByUserIn) (out *dto.OrderBillingInfoByUserOut, err error)
 		// CancelByUser 用户取消订单
 		//
 		// 参数:
@@ -271,7 +286,6 @@ type (
 		//   - out.DestinationAddress: 目的地
 		//   - out.DestinationLongitude: 目的地经度
 		//   - out.DestinationLatitude: 目的地纬度
-		//   - out.FeeDetails: 费用明细
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.DriverInfo: 司机信息

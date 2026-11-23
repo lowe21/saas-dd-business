@@ -42,6 +42,20 @@ type (
 )
 
 type (
+	OrderBillingInfoByUserIn struct {
+		UserID  string // 用户编号
+		OrderID string // 订单编号
+	}
+	OrderBillingInfoByUserOut struct {
+		DrivingMileage  float64                // 行驶里程；单位：公里
+		DrivingDuration int                    // 行驶时长；单位：分钟
+		WaitingDuration int                    // 等候时长；单位：分钟
+		FeeDetails      []*OrderBillingFeeItem // 费用明细
+		TotalAmount     float64                // 总金额；单位：元
+	}
+)
+
+type (
 	OrderCancelByUserIn struct {
 		UserID       string // 用户编号
 		OrderID      string // 订单编号
@@ -230,23 +244,16 @@ type (
 		OrderID string // 订单编号
 	}
 	OrderRealtimeInfoByUserOut struct {
-		OriginAddress        string                  // 出发地
-		OriginLongitude      float64                 // 出发地经度
-		OriginLatitude       float64                 // 出发地纬度
-		DestinationAddress   string                  // 目的地
-		DestinationLongitude float64                 // 目的地经度
-		DestinationLatitude  float64                 // 目的地纬度
-		FeeDetails           []*OrderRealtimeFeeItem // 费用明细
-		TotalAmount          float64                 // 总金额；单位：元
-		Status               string                  // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
-		DriverInfo           *OrderDriverInfo        // 司机信息
-		DriverLocation       *OrderDriverLocation    // 司机定位
-	}
-	OrderRealtimeFeeItem struct {
-		FeeCode     string  // 费用编码
-		FeeName     string  // 费用名称
-		FeeDescribe string  // 费用描述
-		FeeAmount   float64 // 费用金额；单位：元
+		OriginAddress        string               // 出发地
+		OriginLongitude      float64              // 出发地经度
+		OriginLatitude       float64              // 出发地纬度
+		DestinationAddress   string               // 目的地
+		DestinationLongitude float64              // 目的地经度
+		DestinationLatitude  float64              // 目的地纬度
+		TotalAmount          float64              // 总金额；单位：元
+		Status               string               // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		DriverInfo           *OrderDriverInfo     // 司机信息
+		DriverLocation       *OrderDriverLocation // 司机定位
 	}
 	OrderDriverInfo struct {
 		DriverID     string  // 司机编号

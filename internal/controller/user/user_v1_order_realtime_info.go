@@ -17,16 +17,6 @@ func (c *ControllerV1) OrderRealtimeInfo(ctx context.Context, req *v1.OrderRealt
 		return
 	}
 
-	feeDetails := make([]*v1.OrderRealtimeFeeItem, len(out.FeeDetails))
-	for i, feeItem := range out.FeeDetails {
-		feeDetails[i] = &v1.OrderRealtimeFeeItem{
-			FeeCode:     feeItem.FeeCode,
-			FeeName:     feeItem.FeeName,
-			FeeDescribe: feeItem.FeeDescribe,
-			FeeAmount:   feeItem.FeeAmount,
-		}
-	}
-
 	driverInfo := (*v1.OrderDriverInfo)(nil)
 	if out.DriverInfo != nil {
 		driverInfo = &v1.OrderDriverInfo{
@@ -53,7 +43,6 @@ func (c *ControllerV1) OrderRealtimeInfo(ctx context.Context, req *v1.OrderRealt
 		DestinationAddress:   out.DestinationAddress,
 		DestinationLongitude: out.DestinationLongitude,
 		DestinationLatitude:  out.DestinationLatitude,
-		FeeDetails:           feeDetails,
 		TotalAmount:          out.TotalAmount,
 		Status:               out.Status,
 		DriverInfo:           driverInfo,
