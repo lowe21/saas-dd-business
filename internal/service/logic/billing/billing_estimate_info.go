@@ -40,16 +40,15 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error) {
-	billingEstimateInfoOut, err := service.Billing().EstimateInfoOrNil(ctx, in)
+	out, err = service.Billing().EstimateInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
-	if billingEstimateInfoOut == nil {
+	if out == nil {
 		err = errcode.New(errcode.ErrValidationFailed, "计费预估不存在")
-		return
 	}
 
-	return billingEstimateInfoOut, nil
+	return
 }
 
 // EstimateInfoOrNil 计费预估信息，不存在则返回nil
