@@ -55,7 +55,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 		if billingEstimateInfoOut == nil || in.Now.Sub(billingEstimateInfoOut.CreatedAt) >= constant.BillingEstimateTTL {
-			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期，请刷新后重新下单")
+			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期，请刷新后重试")
 			return
 		}
 		if fmt.Sprintf("%.6f,%.6f", billingEstimateInfoOut.OriginLongitude, billingEstimateInfoOut.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {

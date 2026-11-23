@@ -85,7 +85,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			dao.UserOrderCurrent.OrderId: "",
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "存在进行中订单，请勿重复下单")
+				err = errcode.New(err, "存在进行中订单")
 			}
 			return
 		}

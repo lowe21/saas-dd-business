@@ -69,7 +69,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 	switch driverInfoOut.Status {
 	case constant.DriverStatusUnjoined:
 	case constant.DriverStatusNormal:
-		err = errcode.New(errcode.ErrValidationFailed, "入驻申请已完成，请勿重复申请")
+		err = errcode.New(errcode.ErrValidationFailed, "入驻申请已完成")
 		return
 	case constant.DriverStatusDisabled:
 		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")

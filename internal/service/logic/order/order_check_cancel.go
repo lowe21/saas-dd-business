@@ -25,7 +25,7 @@ func (o *Order) CheckCancel(_ context.Context, in *dto.OrderCheckCancelIn) (out 
 		err = errcode.New(errcode.ErrValidationFailed, "订单进行中不能取消")
 		return
 	case constant.OrderStatusCancelled:
-		err = errcode.New(errcode.ErrValidationFailed, "订单已取消，请勿重复操作")
+		err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 		return
 	default:
 		err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")

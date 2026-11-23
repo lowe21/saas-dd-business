@@ -63,7 +63,6 @@ const (
 
 // 司机工作状态
 const (
-	DriverWorkStatusEmpty         = ""               // 空
 	DriverWorkStatusNotListening  = "NOT_LISTENING"  // 未听单
 	DriverWorkStatusListening     = "LISTENING"      // 听单中
 	DriverWorkStatusAccepted      = "ACCEPTED"       // 已接单
