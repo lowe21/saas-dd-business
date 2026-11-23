@@ -14,6 +14,7 @@ import (
 	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
 )
 
 // ListByUser 用户订单列表
@@ -68,7 +69,13 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 			return
 		}
 		if userOrderCurrentOut.OrderID != "" {
-			conditionOr[dao.Order.OrderId] = userOrderCurrentOut.OrderID
+			if orderCreatedAt := util.ParseUnique(userOrderCurrentOut.OrderID); !orderCreatedAt.IsZero() {
+				if orderCreatedAt.Before(startAt) || orderCreatedAt.After(endAt) {
+					conditionOr[model.WhereEqual(dao.Order.OrderId)+" AND "+model.WhereBetween(dao.Order.CreatedAt)] = []any{userOrderCurrentOut.OrderID, orderCreatedAt.StartOfMinute(), orderCreatedAt.EndOfMinute()}
+				}
+			} else {
+				conditionOr[dao.Order.OrderId] = userOrderCurrentOut.OrderID
+			}
 		}
 	}
 
