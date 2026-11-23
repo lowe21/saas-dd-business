@@ -19,11 +19,15 @@ type (
 )
 
 type (
-	DriverApplicationInfoIn struct {
-		ApplicationID string // 申请编号
+	DriverApplicationDetailsIn struct {
+		DriverID string // 司机编号
 	}
-	DriverApplicationInfoOut struct {
-		DriverID                 string      // 司机编号
+	DriverApplicationDetailsOut struct {
+		Info    *DriverApplicationInfo      // 申请信息
+		LogList []*DriverApplicationLogItem // 日志列表
+	}
+	DriverApplicationInfo struct {
+		ApplicationID            string      // 申请编号
 		RegionID                 string      // 区域编号
 		Name                     string      // 名称
 		Gender                   string      // 性别；MALE=男，FEMALE=女
@@ -46,20 +50,16 @@ type (
 		UrgentContactName        string      // 紧急联系人名称
 		Status                   string      // 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
 		RejectReason             string      // 驳回原因
-		ReviewerID               string      // 审核人编号
-		ReviewerName             string      // 审核人名称
-		ReviewedAt               *gtime.Time // 审核时间
 		CreatedAt                *gtime.Time // 创建时间
-		Version                  int         // 乐观锁版本号
 	}
 )
 
 type (
-	DriverApplicationInfoByDriverIn struct {
-		DriverID      string // 司机编号
+	DriverApplicationInfoIn struct {
 		ApplicationID string // 申请编号
 	}
-	DriverApplicationInfoByDriverOut struct {
+	DriverApplicationInfoOut struct {
+		DriverID                 string      // 司机编号
 		RegionID                 string      // 区域编号
 		Name                     string      // 名称
 		Gender                   string      // 性别；MALE=男，FEMALE=女

@@ -15,7 +15,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// ApplicationInfo 司机申请入驻信息
+// ApplicationInfo 司机入驻申请信息
 //
 // 参数:
 //   - ctx: 上下文
@@ -63,7 +63,7 @@ func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationI
 	return
 }
 
-// ApplicationInfoOrNil 司机申请入驻信息，不存在则返回nil
+// ApplicationInfoOrNil 司机入驻申请信息，不存在则返回nil
 //
 // 参数:
 //   - ctx: 上下文
