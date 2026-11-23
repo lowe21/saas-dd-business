@@ -59,7 +59,16 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	}
 
 	switch driverWorkInfoOut.Status {
-	case constant.DriverWorkStatusEmpty, constant.DriverWorkStatusNotListening, constant.DriverWorkStatusListening:
+	case constant.DriverWorkStatusNotListening:
+		if !in.Status {
+			err = errcode.New(errcode.ErrValidationFailed, "听单状态已关闭")
+			return
+		}
+	case constant.DriverWorkStatusListening:
+		if in.Status {
+			err = errcode.New(errcode.ErrValidationFailed, "听单状态已开启")
+			return
+		}
 	case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
 		err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
 		return
@@ -156,7 +165,15 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			if errcode.Is(err, errcode.ErrOperationFailed) {
 				err = errcode.New(err, "听单状态变更失败")
 			}
+			return
 		}
+
+		_, err = model.Insert[po.DriverWorkLog](ctx, dao.DriverWorkLog, &do.DriverWorkLog{
+			DriverId:  in.DriverID,
+			Longitude: in.Longitude,
+			Latitude:  in.Latitude,
+			Status:    in.Status,
+		})
 		return
 	}); err != nil {
 		return
