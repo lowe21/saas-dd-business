@@ -89,6 +89,26 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			return
 		}
 
+		if orderInfoOut.DriverID != "" {
+			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+				OrderId: "",
+				Status:  constant.DriverWorkStatusListening,
+				Version: gdb.Counter{
+					Field: dao.DriverWork.Version,
+					Value: 1,
+				},
+			}, model.WithUK(gdb.Map{
+				dao.DriverWork.DriverId: orderInfoOut.DriverID,
+			}), model.WithCondition(gdb.Map{
+				dao.DriverWork.OrderId: in.OrderID,
+			})); err != nil {
+				if errcode.Is(err, errcode.ErrOperationFailed) {
+					err = errcode.New(err, "取消订单失败")
+				}
+				return
+			}
+		}
+
 		paymentMethod := ""
 		status := constant.OrderStatusCancelled
 		if totalAmount > 0 {
@@ -110,42 +130,49 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			dao.Order.UserId:  in.UserID,
-			dao.Order.Status:  orderInfoOut.Status,
-			dao.Order.Version: orderInfoOut.Version,
+			dao.Order.UserId:   in.UserID,
+			dao.Order.DriverId: orderInfoOut.DriverID,
+			dao.Order.Status:   orderInfoOut.Status,
+			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
 				err = errcode.New(err, "取消订单失败")
 			}
 			return
+		}
+
+		if status == constant.OrderStatusCancelled {
+			if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
+				dao.OrderActive.OrderId: in.OrderID,
+			})); err != nil {
+				return
+			}
+		} else {
+			if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+				Status: status,
+			}, model.WithUK(gdb.Map{
+				dao.OrderActive.OrderId: in.OrderID,
+			})); err != nil {
+				return
+			}
 		}
 
 		date := now.Format("Y-m-d")
 
 		if _, err = model.Insert[po.UserOrderCancel](ctx, dao.UserOrderCancel, &do.UserOrderCancel{
-			UserId: in.UserID,
-			Date:   now,
+			UserId:      in.UserID,
+			Date:        now,
+			CancelCount: 1,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserOrderCancel.UserId: in.UserID,
 			dao.UserOrderCancel.Date:   date,
 		}), model.WithDuplicate(gdb.Map{
-			dao.UserOrderCancel.CancelCount: gdb.Raw(dao.UserOrderCancel.CancelCount),
-		})); err != nil {
-			return
-		}
-
-		if err = model.UpdateOneOrFail[po.UserOrderCancel](ctx, dao.UserOrderCancel, &do.UserOrderCancel{
-			CancelCount: gdb.Counter{
+			dao.UserOrderCancel.CancelCount: gdb.Counter{
 				Field: dao.UserOrderCancel.CancelCount,
 				Value: 1,
 			},
-		}, model.WithUK(gdb.Map{
-			dao.UserOrderCancel.UserId: in.UserID,
-			dao.UserOrderCancel.Date:   date,
+			dao.UserOrderCancel.UpdatedAt: dao.UserOrderCancel.UpdatedAt,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
