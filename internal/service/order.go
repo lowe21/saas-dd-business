@@ -88,7 +88,7 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error)
-		// CheckCancel 检查取消订单
+		// CheckCancelByUser 用户检查取消订单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -97,7 +97,7 @@ type (
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		CheckCancel(_ context.Context, in *dto.OrderCheckCancelIn) (out *dto.OrderCheckCancelOut, err error)
+		CheckCancelByUser(_ context.Context, in *dto.OrderCheckCancelByUserIn) (out *dto.OrderCheckCancelByUserOut, err error)
 		// CreateByUser 用户下单
 		//
 		// 参数:

@@ -29,7 +29,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 		return
 	}
 
-	if _, err = service.Order().CheckCancel(ctx, &dto.OrderCheckCancelIn{
+	if _, err = service.Order().CheckCancelByUser(ctx, &dto.OrderCheckCancelByUserIn{
 		Status: orderInfoOut.Status,
 	}); err != nil {
 		return

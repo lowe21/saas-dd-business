@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CheckCancel 检查取消订单
+// CheckCancelByUser 用户检查取消订单
 //
 // 参数:
 //   - ctx: 上下文
@@ -18,7 +18,7 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (o *Order) CheckCancel(_ context.Context, in *dto.OrderCheckCancelIn) (out *dto.OrderCheckCancelOut, err error) {
+func (o *Order) CheckCancelByUser(_ context.Context, in *dto.OrderCheckCancelByUserIn) (out *dto.OrderCheckCancelByUserOut, err error) {
 	switch in.Status {
 	case constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting:
 	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrived:
@@ -32,5 +32,5 @@ func (o *Order) CheckCancel(_ context.Context, in *dto.OrderCheckCancelIn) (out 
 		return
 	}
 
-	return &dto.OrderCheckCancelOut{}, nil
+	return &dto.OrderCheckCancelByUserOut{}, nil
 }
