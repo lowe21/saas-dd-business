@@ -70,6 +70,18 @@ type (
 )
 
 type (
+	OrderCancelByDriverIn struct {
+		DriverID      string // 司机编号
+		OrderID       string // 订单编号
+		OrderIDSuffix string // 订单编号后四位
+		CancelReason  string // 取消原因
+	}
+	OrderCancelByDriverOut struct {
+		CancelCountLeft int // 剩余取消次数
+	}
+)
+
+type (
 	OrderCancelByUserIn struct {
 		UserID       string // 用户编号
 		OrderID      string // 订单编号
@@ -89,10 +101,19 @@ type (
 )
 
 type (
+	OrderCancelInfoByDriverIn struct {
+		DriverID string // 司机编号
+		OrderID  string // 订单编号
+	}
+	OrderCancelInfoByDriverOut struct {
+		CancelCountLeft int // 剩余取消次数
+	}
+)
+
+type (
 	OrderCancelInfoByUserIn struct {
 		UserID  string // 用户编号
 		OrderID string // 订单编号
-		Date    string // 日期
 	}
 	OrderCancelInfoByUserOut struct {
 		FeeDetails      []*OrderCancelFeeItem // 费用明细

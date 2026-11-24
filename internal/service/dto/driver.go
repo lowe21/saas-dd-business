@@ -177,6 +177,16 @@ type (
 )
 
 type (
+	DriverOrderCancelIn struct {
+		DriverID string // 司机编号
+		Date     string // 日期
+	}
+	DriverOrderCancelOut struct {
+		CancelCountLeft int // 剩余取消次数
+	}
+)
+
+type (
 	DriverRegionInfoIn struct {
 		DriverID string // 司机编号
 		RegionID string // 区域编号

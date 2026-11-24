@@ -17,6 +17,7 @@ const (
 	UserUrgentContactLimit          = 3
 	DriverLocationKey               = "driver:location"
 	DriverLocationTTL               = time.Minute
+	DriverDailyOrderCancelLimit     = 3
 	OrderBillingKey                 = "order:billing"
 )
 

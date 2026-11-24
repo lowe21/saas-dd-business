@@ -1,0 +1,159 @@
+package order
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/gogf/gf/v2/text/gstr"
+
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+)
+
+// CancelByDriver 司机订单取消
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.DriverID: 司机编号
+//   - in.OrderID: 订单编号
+//   - in.OrderIDSuffix: 订单编号后四位
+//   - in.CancelReason: 取消原因
+//
+// 返回:
+//   - out.CancelCountLeft: 剩余取消次数
+//   - err: 错误
+func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error) {
+	now := gtime.Now()
+
+	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
+		DriverID: in.DriverID,
+		OrderID:  in.OrderID,
+	})
+	if err != nil {
+		return
+	}
+
+	if _, err = service.Order().CheckCancelByDriver(ctx, &dto.OrderCheckCancelByDriverIn{
+		Status: orderInfoOut.Status,
+	}); err != nil {
+		return
+	}
+
+	if gstr.SubStr(in.OrderID, -4) != in.OrderIDSuffix {
+		err = errcode.New(errcode.ErrValidationFailed, "订单编号后四位错误")
+		return
+	}
+
+	cancelCountLeft := constant.DriverDailyOrderCancelLimit
+
+	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
+			OrderId: "",
+		}, model.WithUK(gdb.Map{
+			dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
+		}), model.WithCondition(gdb.Map{
+			dao.UserOrderCurrent.OrderId: in.OrderID,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "取消订单失败")
+			}
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			OrderId: "",
+			Status:  constant.DriverWorkStatusListening,
+			Version: gdb.Counter{
+				Field: dao.DriverWork.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId: in.OrderID,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "取消订单失败")
+			}
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+			TotalAmount:  0,
+			Status:       constant.OrderStatusCancelled,
+			CancelType:   constant.CancelTypeDriver,
+			CancelReason: in.CancelReason,
+			CancelledAt:  now,
+			Version: gdb.Counter{
+				Field: dao.Order.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.Order.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.Order.UserId:   orderInfoOut.UserID,
+			dao.Order.DriverId: in.DriverID,
+			dao.Order.Status:   orderInfoOut.Status,
+			dao.Order.Version:  orderInfoOut.Version,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(err, "取消订单失败")
+			}
+			return
+		}
+
+		if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
+			dao.OrderActive.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
+		date := now.Format("Y-m-d")
+
+		if _, err = model.Insert[po.DriverOrderCancel](ctx, dao.DriverOrderCancel, &do.DriverOrderCancel{
+			DriverId:    in.DriverID,
+			Date:        now,
+			CancelCount: 1,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.DriverOrderCancel.DriverId: in.DriverID,
+			dao.DriverOrderCancel.Date:     date,
+		}), model.WithDuplicate(gdb.Map{
+			dao.DriverOrderCancel.CancelCount: gdb.Counter{
+				Field: dao.DriverOrderCancel.CancelCount,
+				Value: 1,
+			},
+			dao.DriverOrderCancel.UpdatedAt: dao.DriverOrderCancel.UpdatedAt,
+		})); err != nil {
+			return
+		}
+
+		entity, err := model.FindOne[po.DriverOrderCancel](ctx, dao.DriverOrderCancel, model.WithUK(gdb.Map{
+			dao.DriverOrderCancel.DriverId: in.DriverID,
+			dao.DriverOrderCancel.Date:     date,
+		}))
+		if err != nil {
+			return
+		}
+		cancelCountLeft -= entity.CancelCount
+		return
+	}); err != nil {
+		return
+	}
+
+	if cancelCountLeft < 0 {
+		// TODO 扣减司机评分
+		cancelCountLeft = 0
+	}
+
+	return &dto.OrderCancelByDriverOut{
+		CancelCountLeft: cancelCountLeft,
+	}, nil
+}

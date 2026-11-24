@@ -60,6 +60,19 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - err: 错误
 		BillingInfoByUser(ctx context.Context, in *dto.OrderBillingInfoByUserIn) (out *dto.OrderBillingInfoByUserOut, err error)
+		// CancelByDriver 司机订单取消
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.OrderIDSuffix: 订单编号后四位
+		//   - in.CancelReason: 取消原因
+		//
+		// 返回:
+		//   - out.CancelCountLeft: 剩余取消次数
+		//   - err: 错误
+		CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error)
 		// CancelByUser 用户取消订单
 		//
 		// 参数:
@@ -74,13 +87,23 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error)
+		// CancelInfoByDriver 司机订单取消信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.CancelCountLeft: 剩余取消次数
+		//   - err: 错误
+		CancelInfoByDriver(ctx context.Context, in *dto.OrderCancelInfoByDriverIn) (out *dto.OrderCancelInfoByDriverOut, err error)
 		// CancelInfoByUser 用户订单取消信息
 		//
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.UserID: 用户编号
 		//   - in.OrderID: 订单编号
-		//   - in.Date: 日期
 		//
 		// 返回:
 		//   - out.FeeDetails: 费用明细

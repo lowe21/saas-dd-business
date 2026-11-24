@@ -244,6 +244,17 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		ListeningChange(ctx context.Context, in *dto.DriverListeningChangeIn) (out *dto.DriverListeningChangeOut, err error)
+		// OrderCancel 司机取消订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.Date: 日期
+		//
+		// 返回:
+		//   - out.CancelCountLeft: 剩余取消次数
+		//   - err: 错误
+		OrderCancel(ctx context.Context, in *dto.DriverOrderCancelIn) (out *dto.DriverOrderCancelOut, err error)
 		// RegionInfo 司机区域信息
 		//
 		// 参数:
