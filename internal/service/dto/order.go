@@ -161,6 +161,37 @@ type (
 )
 
 type (
+	OrderInfoByDriverIn struct {
+		DriverID string // 司机编号
+		OrderID  string // 订单编号
+	}
+	OrderInfoByDriverOut struct {
+		UserID               string      // 用户编号
+		UserPhoneNumber      string      // 用户手机号码
+		UserName             string      // 用户名称
+		OriginAddress        string      // 出发地
+		OriginLongitude      float64     // 出发地经度
+		OriginLatitude       float64     // 出发地纬度
+		DestinationAddress   string      // 目的地
+		DestinationLongitude float64     // 目的地经度
+		DestinationLatitude  float64     // 目的地纬度
+		EndAddress           string      // 结束地
+		EndLongitude         float64     // 结束地经度
+		EndLatitude          float64     // 结束地纬度
+		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
+		PaymentAmount        float64     // 支付金额；单位：元
+		TotalAmount          float64     // 总金额；单位：元
+		Status               string      // 状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		CancelType           string      // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
+		CancelReason         string      // 取消原因
+		PaidAt               *gtime.Time // 支付时间
+		CancelledAt          *gtime.Time // 取消时间
+		CreatedAt            *gtime.Time // 创建时间
+		Version              int         // 乐观锁版本号
+	}
+)
+
+type (
 	OrderInfoByUserIn struct {
 		UserID  string // 用户编号
 		OrderID string // 订单编号
