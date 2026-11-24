@@ -88,6 +88,16 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error)
+		// CheckCancelByDriver 司机检查取消订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CheckCancelByDriver(_ context.Context, in *dto.OrderCheckCancelByDriverIn) (out *dto.OrderCheckCancelByDriverOut, err error)
 		// CheckCancelByUser 用户检查取消订单
 		//
 		// 参数:

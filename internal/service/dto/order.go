@@ -102,6 +102,13 @@ type (
 )
 
 type (
+	OrderCheckCancelByDriverIn struct {
+		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+	}
+	OrderCheckCancelByDriverOut struct{}
+)
+
+type (
 	OrderCheckCancelByUserIn struct {
 		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	}
