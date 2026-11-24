@@ -230,6 +230,22 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out *dto.OrderInfoByUserOut, err error)
+		// ListByDriver 司机订单列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.StartAt: 开始时间
+		//   - in.EndAt: 结束时间
+		//   - in.Status: 状态；ONGOING=进行中，UNPAID=未支付，COMPLETED=已完成，CANCELLED=已取消
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (out *dto.OrderListByDriverOut, err error)
 		// ListByUser 用户订单列表
 		//
 		// 参数:

@@ -191,6 +191,29 @@ type (
 )
 
 type (
+	OrderListByDriverIn struct {
+		DriverID string      // 司机编号
+		StartAt  *gtime.Time // 开始时间
+		EndAt    *gtime.Time // 结束时间
+		Status   string      // 状态；ONGOING=进行中，UNPAID=未支付，COMPLETED=已完成，CANCELLED=已取消
+		PageNo   int         // 页码
+		PageSize int         // 每页条数
+	}
+	OrderListByDriverOut struct {
+		List       []*OrderItemByDriver // 列表
+		TotalCount int                  // 总数
+	}
+	OrderItemByDriver struct {
+		OrderID            string      // 订单编号
+		OriginAddress      string      // 出发地
+		DestinationAddress string      // 目的地
+		TotalAmount        float64     // 总金额；单位：元
+		Status             string      // 状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		CreatedAt          *gtime.Time // 创建时间
+	}
+)
+
+type (
 	OrderListByUserIn struct {
 		UserID   string      // 用户编号
 		StartAt  *gtime.Time // 开始时间
