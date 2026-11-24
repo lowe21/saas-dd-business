@@ -3,6 +3,8 @@ package order
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/os/gtime"
+
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
@@ -13,7 +15,6 @@ import (
 //   - ctx: 上下文
 //   - in.UserID: 用户编号
 //   - in.OrderID: 订单编号
-//   - in.Date: 日期
 //
 // 返回:
 //   - out.FeeDetails: 费用明细
@@ -21,6 +22,8 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error) {
+	now := gtime.Now()
+
 	orderInfoOut, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
 		UserID:  in.UserID,
 		OrderID: in.OrderID,
@@ -54,7 +57,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 
 	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
 		UserID: in.UserID,
-		Date:   in.Date,
+		Date:   now.Format("Y-m-d"),
 	})
 	if err != nil {
 		return
