@@ -335,6 +335,24 @@ type (
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//   - err: 错误
 		PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn) (out *dto.OrderPrepareCreateOut, err error)
+		// RealTimeInfoByDriver 司机订单实时信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.OriginAddress: 出发地
+		//   - out.OriginLongitude: 出发地经度
+		//   - out.OriginLatitude: 出发地纬度
+		//   - out.DestinationAddress: 目的地
+		//   - out.DestinationLongitude: 目的地经度
+		//   - out.DestinationLatitude: 目的地纬度
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.Status: 状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - err: 错误
+		RealTimeInfoByDriver(ctx context.Context, in *dto.OrderRealtimeInfoByDriverIn) (out *dto.OrderRealtimeInfoByDriverOut, err error)
 		// RealTimeInfoByUser 用户订单实时信息
 		//
 		// 参数:
