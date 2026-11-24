@@ -30,6 +30,21 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
+		// BillingInfoByDriver 司机订单计费信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.DrivingMileage: 行驶里程；单位：公里
+		//   - out.DrivingDuration: 行驶时长；单位：分钟
+		//   - out.WaitingDuration: 等候时长；单位：分钟
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - err: 错误
+		BillingInfoByDriver(ctx context.Context, in *dto.OrderBillingInfoByDriverIn) (out *dto.OrderBillingInfoByDriverOut, err error)
 		// BillingInfoByUser 用户订单计费信息
 		//
 		// 参数:

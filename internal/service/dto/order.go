@@ -42,6 +42,20 @@ type (
 )
 
 type (
+	OrderBillingInfoByDriverIn struct {
+		DriverID string // 司机编号
+		OrderID  string // 订单编号
+	}
+	OrderBillingInfoByDriverOut struct {
+		DrivingMileage  float64                // 行驶里程；单位：公里
+		DrivingDuration int                    // 行驶时长；单位：分钟
+		WaitingDuration int                    // 等候时长；单位：分钟
+		FeeDetails      []*OrderBillingFeeItem // 费用明细
+		TotalAmount     float64                // 总金额；单位：元
+	}
+)
+
+type (
 	OrderBillingInfoByUserIn struct {
 		UserID  string // 用户编号
 		OrderID string // 订单编号
