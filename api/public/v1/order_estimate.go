@@ -5,8 +5,8 @@ import (
 )
 
 type (
-	BillingEstimateReq struct {
-		g.Meta               `method:"post" path:"/billing/estimate" tags:"公开" summary:"计费预估"`
+	OrderEstimateReq struct {
+		g.Meta               `method:"post" path:"/order/estimate" tags:"公开" summary:"订单预估"`
 		OriginAddress        string  `json:"originAddress"        valid:"required|max-length:100" description:"出发地"`
 		OriginLongitude      float64 `json:"originLongitude"      valid:"required|between:73,136" description:"出发地经度"`
 		OriginLatitude       float64 `json:"originLatitude"       valid:"required|between:3,54"   description:"出发地纬度"`
@@ -14,14 +14,14 @@ type (
 		DestinationLongitude float64 `json:"destinationLongitude" valid:"required|between:73,136" description:"目的地经度"`
 		DestinationLatitude  float64 `json:"destinationLatitude"  valid:"required|between:3,54"   description:"目的地纬度"`
 	}
-	BillingEstimateRes struct {
-		EstimateID       string                 `json:"estimateID"       description:"预估编号"`
-		EstimateMileage  float64                `json:"estimateMileage"  description:"预估里程；单位：公里"`
-		EstimateDuration int                    `json:"estimateDuration" description:"预估时长；单位：分钟"`
-		EstimateDetails  []*BillingEstimateItem `json:"estimateDetails"  description:"预估明细"`
-		EstimateAmount   float64                `json:"estimateAmount"   description:"预估金额；单位：元"`
+	OrderEstimateRes struct {
+		EstimateID       string               `json:"estimateID"       description:"预估编号"`
+		EstimateMileage  float64              `json:"estimateMileage"  description:"预估里程；单位：公里"`
+		EstimateDuration int                  `json:"estimateDuration" description:"预估时长；单位：分钟"`
+		EstimateDetails  []*OrderEstimateItem `json:"estimateDetails"  description:"预估明细"`
+		EstimateAmount   float64              `json:"estimateAmount"   description:"预估金额；单位：元"`
 	}
-	BillingEstimateItem struct {
+	OrderEstimateItem struct {
 		FeeCode     string  `json:"feeCode"     description:"费用编码"`
 		FeeName     string  `json:"feeName"     description:"费用名称"`
 		FeeDescribe string  `json:"feeDescribe" description:"费用描述"`

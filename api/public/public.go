@@ -11,6 +11,6 @@ import (
 )
 
 type IPublicV1 interface {
-	BillingEstimate(ctx context.Context, req *v1.BillingEstimateReq) (res *v1.BillingEstimateRes, err error)
 	NearbyDriver(ctx context.Context, req *v1.NearbyDriverReq) (res *v1.NearbyDriverRes, err error)
+	OrderEstimate(ctx context.Context, req *v1.OrderEstimateReq) (res *v1.OrderEstimateRes, err error)
 }
