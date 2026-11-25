@@ -27,7 +27,7 @@ import (
 // 返回:
 //   - out.RegionID: 区域编号
 //   - out.RegionName: 区域名称
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - err: 错误
 func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error) {
 	if in.RegionID != "" {
@@ -46,7 +46,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		out = &dto.RegionLocationOut{
 			RegionID:   in.RegionID,
 			RegionName: regionInfoOut.RegionName,
-			RuleID:     regionInfoOut.RuleID,
+			ModeID:     regionInfoOut.ModeID,
 		}
 		return
 	}
@@ -54,7 +54,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	point := fmt.Sprintf("POINT(%.6f %.6f)", in.Longitude, in.Latitude)
 
 	entities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
-		dao.Region.RegionId, dao.Region.RegionName, dao.Region.RuleId,
+		dao.Region.RegionId, dao.Region.RegionName, dao.Region.ModeId,
 	), model.WithCondition(gdb.Map{
 		model.WherePointInPolygon(dao.Region.RegionFence): []string{point, point},
 		dao.Region.Status: true,
@@ -70,7 +70,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		out = &dto.RegionLocationOut{
 			RegionID:   entities[0].RegionId,
 			RegionName: entities[0].RegionName,
-			RuleID:     entities[0].RuleId,
+			ModeID:     entities[0].ModeId,
 		}
 		return
 	}
@@ -107,6 +107,6 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 	return &dto.RegionLocationOut{
 		RegionID:   regionInfoOut.RegionID,
 		RegionName: regionInfoOut.RegionName,
-		RuleID:     regionInfoOut.RuleID,
+		ModeID:     regionInfoOut.ModeID,
 	}, nil
 }

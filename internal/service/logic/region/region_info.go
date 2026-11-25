@@ -25,7 +25,7 @@ import (
 //   - out.RegionCode: 区域编码
 //   - out.RegionName: 区域名称
 //   - out.RegionFence: 区域围栏
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
 //   - out.Version: 乐观锁版本号
@@ -52,7 +52,7 @@ func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.Regio
 //   - out.RegionCode: 区域编码
 //   - out.RegionName: 区域名称
 //   - out.RegionFence: 区域围栏
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
 //   - out.Version: 乐观锁版本号
@@ -69,7 +69,7 @@ func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.
 		RegionCode:  entity.RegionCode,
 		RegionName:  entity.RegionName,
 		RegionFence: entity.RegionFence,
-		RuleID:      entity.RuleId,
+		ModeID:      entity.ModeId,
 		Status:      gconv.Bool(entity.Status),
 		Sort:        entity.Sort,
 		Version:     entity.Version,

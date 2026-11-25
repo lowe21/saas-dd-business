@@ -58,7 +58,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	}
 
 	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
-		RuleID: regionLocationOut.RuleID,
+		RuleID: regionLocationOut.ModeID,
 		Time:   now.Format("H:i"),
 	})
 	if err != nil {
@@ -161,7 +161,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		DestinationAddress:   in.DestinationAddress,
 		DestinationLongitude: in.DestinationLongitude,
 		DestinationLatitude:  in.DestinationLatitude,
-		RuleId:               regionLocationOut.RuleID,
+		RuleId:               regionLocationOut.ModeID,
 		RuleDetails:          billingRuleDetailsOut.RuleDetails,
 		DirectionPolicy:      billingRuleDetailsOut.DirectionPolicy,
 		EstimateMileage:      estimateMileage,

@@ -15,7 +15,7 @@ type Region struct {
 	RegionCode  string      `json:"region_code"  orm:"region_code"  ` // 区域编码
 	RegionName  string      `json:"region_name"  orm:"region_name"  ` // 区域名称
 	RegionFence string      `json:"region_fence" orm:"region_fence" ` // 区域围栏
-	RuleId      string      `json:"rule_id"      orm:"rule_id"      ` // 规则编号
+	ModeId      string      `json:"mode_id"      orm:"mode_id"      ` // 模式编号
 	Status      int         `json:"status"       orm:"status"       ` // 状态；0=禁用，1=启用
 	Sort        int         `json:"sort"         orm:"sort"         ` // 排序
 	CreatedAt   *gtime.Time `json:"created_at"   orm:"created_at"   ` // 创建时间

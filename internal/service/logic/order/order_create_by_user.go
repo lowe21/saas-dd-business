@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -49,7 +50,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	}
 
 	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
-		RuleID: regionLocationOut.RuleID,
+		RuleID: regionLocationOut.ModeID,
 		Time:   now.Format("H:i"),
 	})
 	if err != nil {
@@ -139,7 +140,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			DestinationLongitude: in.DestinationLongitude,
 			DestinationLatitude:  in.DestinationLatitude,
 			EstimateId:           in.EstimateID,
-			RuleId:               regionLocationOut.RuleID,
+			ModeId:               regionLocationOut.ModeID,
 			PaymentType:          orderPrepareCreateOut.PaymentType,
 			Status:               constant.OrderStatusCreated,
 			CreatedAt:            now,
@@ -149,18 +150,49 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			return
 		}
 
-		_, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+		if _, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			OrderId:         orderID,
-			RuleId:          regionLocationOut.RuleID,
+			ModeId:          regionLocationOut.ModeID,
 			RuleDetails:     billingRuleDetailsOut.RuleDetails,
 			DirectionPolicy: billingRuleDetailsOut.DirectionPolicy,
 			CreatedAt:       now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderBilling.OrderId: orderID,
-		}))
+		})); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderDispatch](ctx, dao.OrderDispatch, &do.OrderDispatch{
+			OrderId:    orderID,
+			NextAt:     now,
+			DeadlineAt: now.Add(constant.OrderDispatchTimeout),
+			CreatedAt:  now,
+		}); err != nil {
+			return
+		}
+
+		content := orderPrepareCreateOut.OrdererName + "下单"
+		if in.OrderType == constant.OrderTypeFriend {
+			content = orderPrepareCreateOut.OrdererName + "帮朋友叫"
+		}
+
+		_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      orderID,
+			OperatorId:   orderPrepareCreateOut.OrdererID,
+			OperatorType: constant.IdentityTypeUser,
+			OperatorName: orderPrepareCreateOut.OrdererName,
+			Content:      content,
+			CreatedAt:    now,
+		})
 		return
 	}); err != nil {
 		return
+	}
+
+	if _, svcErr := service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
+		OrderID: orderID,
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
 	}
 
 	return &dto.OrderCreateByUserOut{

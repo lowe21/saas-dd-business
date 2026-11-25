@@ -19,16 +19,16 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		//   - out.DrivingMileage: 行驶里程；单位：米
-		//   - out.DrivingDuration: 行驶时长；单位：秒
-		//   - out.WaitingDuration: 等候时长；单位：秒
-		//   - out.RuleID: 规则编号
-		//   - out.RuleDetails: 规则明细
-		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - out.FeeDetails: 费用明细
-		//   - out.TotalAmount: 总金额；单位：元
-		//   - out.Version: 乐观锁版本号
-		//   - err: 错误
+		// - out.ModeID: 模式编号
+		// - out.RuleDetails: 规则明细
+		// - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		// - out.DrivingMileage: 行驶里程；单位：米
+		// - out.DrivingDuration: 行驶时长；单位：秒
+		// - out.WaitingDuration: 等候时长；单位：秒
+		// - out.FeeDetails: 费用明细
+		// - out.TotalAmount: 总金额；单位：元
+		// - out.Version: 乐观锁版本号
+		// - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
 		// BillingInfoByDriver 司机订单计费信息
 		//
@@ -151,6 +151,17 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error)
+		// Dispatch 派单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.Version: 乐观锁版本号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		Dispatch(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
 		// Info 订单信息
 		//
 		// 参数:
@@ -175,7 +186,7 @@ type (
 		//   - out.EndLongitude: 结束地经度
 		//   - out.EndLatitude: 结束地纬度
 		//   - out.EstimateID: 预估编号
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - out.DriverID: 司机编号
 		//   - out.DriverPhoneNumber: 司机手机号码
 		//   - out.DriverName: 司机名称
@@ -223,7 +234,7 @@ type (
 		//   - out.EndLongitude: 结束地经度
 		//   - out.EndLatitude: 结束地纬度
 		//   - out.EstimateID: 预估编号
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - out.DriverID: 司机编号
 		//   - out.DriverPhoneNumber: 司机手机号码
 		//   - out.DriverName: 司机名称
@@ -361,8 +372,10 @@ type (
 		//
 		// 返回:
 		//   - out.UserID: 用户编号
+		//   - out.OrdererID: 下单人编号
 		//   - out.OrdererPhoneNumber: 下单人手机号码
 		//   - out.OrdererName: 下单人名称
+		//   - out.PassengerID: 乘车人编号
 		//   - out.PassengerPhoneNumber: 乘车人手机号码
 		//   - out.PassengerName: 乘车人名称
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
@@ -406,6 +419,16 @@ type (
 		//   - out.DriverLocation: 司机定位
 		//   - err: 错误
 		RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInfoByUserIn) (out *dto.OrderRealtimeInfoByUserOut, err error)
+		// Schedule 订单调度
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in: 无
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.OrderScheduleOut, err error)
 	}
 )
 

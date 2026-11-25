@@ -31,7 +31,8 @@ type Order struct {
 	EndLongitude         any         // 结束地经度
 	EndLatitude          any         // 结束地纬度
 	EstimateId           any         // 预估编号
-	RuleId               any         // 规则编号
+	ModeId               any         // 模式编号
+	DispatchPolicy       any         // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 	DriverId             any         // 司机编号
 	DriverPhoneNumber    any         // 司机手机号码
 	DriverName           any         // 司机名称

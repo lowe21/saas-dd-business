@@ -32,8 +32,10 @@ import (
 //
 // 返回:
 //   - out.UserID: 用户编号
+//   - out.OrdererID: 下单人编号
 //   - out.OrdererPhoneNumber: 下单人手机号码
 //   - out.OrdererName: 下单人名称
+//   - out.PassengerID: 乘车人编号
 //   - out.PassengerPhoneNumber: 乘车人手机号码
 //   - out.PassengerName: 乘车人名称
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
@@ -70,8 +72,10 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 
 	date := in.Now.Format("Y-m-d")
 	userID := in.UserID
+	ordererID := userID
 	ordererPhoneNumber := userInfoOut.PhoneNumber
 	ordererName := userInfoOut.Name
+	passengerID := ordererID
 	passengerPhoneNumber := ordererPhoneNumber
 	passengerName := ordererName
 	paymentType := constant.PaymentTypeOrderer
@@ -132,6 +136,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		if in.PaymentType == constant.PaymentTypePassenger {
 			userID = userAddOut.UserID
 		}
+		passengerID = userAddOut.UserID
 		passengerPhoneNumber = userInfoOut.PhoneNumber
 		passengerName = userInfoOut.Name
 		paymentType = in.PaymentType
@@ -170,8 +175,10 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 
 	return &dto.OrderPrepareCreateOut{
 		UserID:               userID,
+		OrdererID:            ordererID,
 		OrdererPhoneNumber:   ordererPhoneNumber,
 		OrdererName:          ordererName,
+		PassengerID:          passengerID,
 		PassengerPhoneNumber: passengerPhoneNumber,
 		PassengerName:        passengerName,
 		PaymentType:          paymentType,

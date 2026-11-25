@@ -26,7 +26,7 @@ type RegionColumns struct {
 	RegionCode  string // 区域编码
 	RegionName  string // 区域名称
 	RegionFence string // 区域围栏
-	RuleId      string // 规则编号
+	ModeId      string // 模式编号
 	Status      string // 状态；0=禁用，1=启用
 	Sort        string // 排序
 	CreatedAt   string // 创建时间
@@ -41,7 +41,7 @@ var regionColumns = RegionColumns{
 	RegionCode:  "region_code",
 	RegionName:  "region_name",
 	RegionFence: "region_fence",
-	RuleId:      "rule_id",
+	ModeId:      "mode_id",
 	Status:      "status",
 	Sort:        "sort",
 	CreatedAt:   "created_at",

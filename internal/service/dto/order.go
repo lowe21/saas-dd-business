@@ -9,12 +9,12 @@ type (
 		OrderID string // 订单编号
 	}
 	OrderBillingInfoOut struct {
+		ModeID          string                  // 模式编号
+		RuleDetails     []*OrderBillingRuleItem // 规则明细
+		DirectionPolicy string                  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		DrivingMileage  int                     // 行驶里程；单位：米
 		DrivingDuration int                     // 行驶时长；单位：秒
 		WaitingDuration int                     // 等候时长；单位：秒
-		RuleID          string                  // 规则编号
-		RuleDetails     []*OrderBillingRuleItem // 规则明细
-		DirectionPolicy string                  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		FeeDetails      []*OrderBillingFeeItem  // 费用明细
 		TotalAmount     float64                 // 总金额；单位：元
 		Version         int                     // 乐观锁版本号
@@ -156,6 +156,14 @@ type (
 )
 
 type (
+	OrderDispatchIn struct {
+		OrderID string // 订单编号
+		Version int    // 乐观锁版本号
+	}
+	OrderDispatchOut struct{}
+)
+
+type (
 	OrderInfoIn struct {
 		OrderID string // 订单编号
 	}
@@ -177,7 +185,7 @@ type (
 		EndLongitude         float64     // 结束地经度
 		EndLatitude          float64     // 结束地纬度
 		EstimateID           string      // 预估编号
-		RuleID               string      // 规则编号
+		ModeID               string      // 模式编号
 		DriverID             string      // 司机编号
 		DriverPhoneNumber    string      // 司机手机号码
 		DriverName           string      // 司机名称
@@ -326,8 +334,10 @@ type (
 	}
 	OrderPrepareCreateOut struct {
 		UserID               string // 用户编号
+		OrdererID            string // 下单人编号
 		OrdererPhoneNumber   string // 下单人手机号码
 		OrdererName          string // 下单人名称
+		PassengerID          string // 乘车人编号
 		PassengerPhoneNumber string // 乘车人手机号码
 		PassengerName        string // 乘车人名称
 		PaymentType          string // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
@@ -379,4 +389,9 @@ type (
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
 	}
+)
+
+type (
+	OrderScheduleIn  struct{}
+	OrderScheduleOut struct{}
 )

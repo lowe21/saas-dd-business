@@ -32,7 +32,7 @@ type (
 		//   - out.RegionCode: 区域编码
 		//   - out.RegionName: 区域名称
 		//   - out.RegionFence: 区域围栏
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
 		//   - out.Version: 乐观锁版本号
@@ -48,7 +48,7 @@ type (
 		//   - out.RegionCode: 区域编码
 		//   - out.RegionName: 区域名称
 		//   - out.RegionFence: 区域围栏
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
 		//   - out.Version: 乐观锁版本号
@@ -64,7 +64,7 @@ type (
 		//   - out.RegionID: 区域编号
 		//   - out.RegionName: 区域名称
 		//   - out.RegionFence: 区域围栏
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
 		//   - out.Version: 乐观锁版本号
@@ -80,7 +80,7 @@ type (
 		//   - out.RegionID: 区域编号
 		//   - out.RegionName: 区域名称
 		//   - out.RegionFence: 区域围栏
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
 		//   - out.Version: 乐观锁版本号
@@ -97,7 +97,7 @@ type (
 		// 返回:
 		//   - out.RegionID: 区域编号
 		//   - out.RegionName: 区域名称
-		//   - out.RuleID: 规则编号
+		//   - out.ModeID: 模式编号
 		//   - err: 错误
 		Location(ctx context.Context, in *dto.RegionLocationIn) (out *dto.RegionLocationOut, err error)
 		// OptionByDriver 司机区域选项

@@ -25,7 +25,7 @@ type (
 		RegionCode  string // 区域编码
 		RegionName  string // 区域名称
 		RegionFence string // 区域围栏
-		RuleID      string // 规则编号
+		ModeID      string // 模式编号
 		Status      bool   // 状态；true=启用，false=禁用
 		Sort        int    // 排序
 		Version     int    // 乐观锁版本号
@@ -40,7 +40,7 @@ type (
 		RegionID    string // 区域编号
 		RegionName  string // 区域名称
 		RegionFence string // 区域围栏
-		RuleID      string // 规则编号
+		ModeID      string // 模式编号
 		Status      bool   // 状态；true=启用，false=禁用
 		Sort        int    // 排序
 		Version     int    // 乐观锁版本号
@@ -56,7 +56,7 @@ type (
 	RegionLocationOut struct {
 		RegionID   string // 区域编号
 		RegionName string // 区域名称
-		RuleID     string // 规则编号
+		ModeID     string // 模式编号
 	}
 )
 

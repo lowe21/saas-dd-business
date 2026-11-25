@@ -39,7 +39,7 @@ import (
 //   - out.EndLongitude: 结束地经度
 //   - out.EndLatitude: 结束地纬度
 //   - out.EstimateID: 预估编号
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - out.DriverID: 司机编号
 //   - out.DriverPhoneNumber: 司机手机号码
 //   - out.DriverName: 司机名称
@@ -98,7 +98,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //   - out.EndLongitude: 结束地经度
 //   - out.EndLatitude: 结束地纬度
 //   - out.EstimateID: 预估编号
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - out.DriverID: 司机编号
 //   - out.DriverPhoneNumber: 司机手机号码
 //   - out.DriverName: 司机名称
@@ -147,7 +147,7 @@ func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.Or
 		EndLongitude:         entity.EndLongitude,
 		EndLatitude:          entity.EndLatitude,
 		EstimateID:           entity.EstimateId,
-		RuleID:               entity.RuleId,
+		ModeID:               entity.ModeId,
 		DriverID:             entity.DriverId,
 		DriverPhoneNumber:    entity.DriverPhoneNumber,
 		DriverName:           entity.DriverName,

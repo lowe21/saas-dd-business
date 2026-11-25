@@ -29,7 +29,8 @@ type Order struct {
 	EndLongitude         float64     `json:"end_longitude"          orm:"end_longitude"          ` // 结束地经度
 	EndLatitude          float64     `json:"end_latitude"           orm:"end_latitude"           ` // 结束地纬度
 	EstimateId           string      `json:"estimate_id"            orm:"estimate_id"            ` // 预估编号
-	RuleId               string      `json:"rule_id"                orm:"rule_id"                ` // 规则编号
+	ModeId               string      `json:"mode_id"                orm:"mode_id"                ` // 模式编号
+	DispatchPolicy       string      `json:"dispatch_policy"        orm:"dispatch_policy"        ` // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 	DriverId             string      `json:"driver_id"              orm:"driver_id"              ` // 司机编号
 	DriverPhoneNumber    string      `json:"driver_phone_number"    orm:"driver_phone_number"    ` // 司机手机号码
 	DriverName           string      `json:"driver_name"            orm:"driver_name"            ` // 司机名称

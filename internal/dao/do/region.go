@@ -17,7 +17,7 @@ type Region struct {
 	RegionCode  any         // 区域编码
 	RegionName  any         // 区域名称
 	RegionFence any         // 区域围栏
-	RuleId      any         // 规则编号
+	ModeId      any         // 模式编号
 	Status      any         // 状态；0=禁用，1=启用
 	Sort        any         // 排序
 	CreatedAt   *gtime.Time // 创建时间

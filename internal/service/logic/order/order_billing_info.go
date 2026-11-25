@@ -22,16 +22,16 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
-//   - out.DrivingMileage: 行驶里程；单位：米
-//   - out.DrivingDuration: 行驶时长；单位：秒
-//   - out.WaitingDuration: 等候时长；单位：秒
-//   - out.RuleID: 规则编号
-//   - out.RuleDetails: 规则明细
-//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-//   - out.FeeDetails: 费用明细
-//   - out.TotalAmount: 总金额；单位：元
-//   - out.Version: 乐观锁版本号
-//   - err: 错误
+// - out.ModeID: 模式编号
+// - out.RuleDetails: 规则明细
+// - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+// - out.DrivingMileage: 行驶里程；单位：米
+// - out.DrivingDuration: 行驶时长；单位：秒
+// - out.WaitingDuration: 等候时长；单位：秒
+// - out.FeeDetails: 费用明细
+// - out.TotalAmount: 总金额；单位：元
+// - out.Version: 乐观锁版本号
+// - err: 错误
 func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error) {
 	key := constant.OrderBillingKey + ":" + in.OrderID
 
@@ -70,12 +70,12 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 	}
 
 	return &dto.OrderBillingInfoOut{
+		ModeID:          entity.ModeId,
+		RuleDetails:     ruleDetails,
+		DirectionPolicy: entity.DirectionPolicy,
 		DrivingMileage:  entity.DrivingMileage,
 		DrivingDuration: entity.DrivingDuration,
 		WaitingDuration: entity.WaitingDuration,
-		RuleID:          entity.RuleId,
-		RuleDetails:     ruleDetails,
-		DirectionPolicy: entity.DirectionPolicy,
 		FeeDetails:      feeDetails,
 		TotalAmount:     entity.TotalAmount,
 		Version:         entity.Version,
