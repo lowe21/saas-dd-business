@@ -164,6 +164,54 @@ type (
 )
 
 type (
+	OrderEstimateIn struct {
+		OriginAddress        string  // 出发地
+		OriginLongitude      float64 // 出发地经度
+		OriginLatitude       float64 // 出发地纬度
+		DestinationAddress   string  // 目的地
+		DestinationLongitude float64 // 目的地经度
+		DestinationLatitude  float64 // 目的地纬度
+	}
+	OrderEstimateOut struct {
+		EstimateID       string               // 预估编号
+		EstimateMileage  float64              // 预估里程；单位：公里
+		EstimateDuration int                  // 预估时长；单位：分钟
+		EstimateDetails  []*OrderEstimateItem // 预估明细
+		EstimateAmount   float64              // 预估金额；单位：元
+	}
+	OrderEstimateItem struct {
+		FeeCode     string  // 费用编码
+		FeeName     string  // 费用名称
+		FeeDescribe string  // 费用描述
+		FeeAmount   float64 // 费用金额；单位：元
+	}
+)
+
+type (
+	OrderEstimateInfoIn struct {
+		EstimateID string // 预估编号
+	}
+	OrderEstimateInfoOut struct {
+		RegionID             string               // 区域编号
+		OriginAddress        string               // 出发地
+		OriginLongitude      float64              // 出发地经度
+		OriginLatitude       float64              // 出发地纬度
+		DestinationAddress   string               // 目的地
+		DestinationLongitude float64              // 目的地经度
+		DestinationLatitude  float64              // 目的地纬度
+		ModeID               string               // 模式编号
+		RuleDetails          []*BillingRuleItem   // 规则明细
+		DirectionPolicy      string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		EstimateMileage      float64              // 预估里程；单位：公里
+		EstimateDuration     int                  // 预估时长：单位：分钟
+		EstimateDetails      []*OrderEstimateItem // 预估明细
+		EstimateAmount       float64              // 预估金额；单位：元
+		CreatedAt            *gtime.Time          // 创建时间
+		Version              int                  // 乐观锁版本号
+	}
+)
+
+type (
 	OrderInfoIn struct {
 		OrderID string // 订单编号
 	}

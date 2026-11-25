@@ -1,4 +1,4 @@
-package billing
+package order
 
 import (
 	"context"
@@ -21,7 +21,7 @@ import (
 	"saas-dd-business/util"
 )
 
-// Estimate 计费预估
+// Estimate 订单预估
 //
 // 参数:
 //   - ctx: 上下文
@@ -39,7 +39,7 @@ import (
 //   - out.EstimateDetails: 预估明细
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - err: 错误
-func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out *dto.BillingEstimateOut, err error) {
+func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto.OrderEstimateOut, err error) {
 	now := gtime.Now()
 
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
@@ -98,11 +98,11 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 	estimateID := util.Unique(now)
 	estimateMileage := lbsDirectionDrivingOut.Distance
 	estimateDuration := lbsDirectionDrivingOut.Duration
-	estimateDetails := make([]*dto.BillingEstimateItem, 0)
+	estimateDetails := make([]*dto.OrderEstimateItem, 0)
 	estimateAmount := startingPrice
 
 	if startingPrice > 0 {
-		startingFee := &dto.BillingEstimateItem{
+		startingFee := &dto.OrderEstimateItem{
 			FeeCode:     constant.FeeCodeStartingFee,
 			FeeName:     "起步价",
 			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", ruleItem.StartTime, ruleItem.EndTime, startingPrice),
@@ -130,7 +130,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 
 	if mileage := util.DecimalSub(estimateMileage, startingPriceMileage); mileage > 0 {
 		if mileageAmount := util.DecimalMul(mileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
-			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
+			estimateDetails = append(estimateDetails, &dto.OrderEstimateItem{
 				FeeCode:     constant.FeeCodeMileageFee,
 				FeeName:     "里程费",
 				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/公里，超出%.1f公里", ruleItem.StartTime, ruleItem.EndTime, mileagePrice, mileage),
@@ -142,7 +142,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 
 	if duration := estimateDuration - startingPriceDuration; duration > 0 {
 		if durationAmount := util.DecimalMul(durationPrice, float64(duration)); durationAmount > 0 {
-			estimateDetails = append(estimateDetails, &dto.BillingEstimateItem{
+			estimateDetails = append(estimateDetails, &dto.OrderEstimateItem{
 				FeeCode:     constant.FeeCodeDurationFee,
 				FeeName:     "时长费",
 				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/分钟，超出%d分钟", ruleItem.StartTime, ruleItem.EndTime, durationPrice, duration),
@@ -152,7 +152,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		}
 	}
 
-	if _, err = model.Insert[po.BillingEstimate](ctx, dao.BillingEstimate, &do.BillingEstimate{
+	if _, err = model.Insert[po.OrderEstimate](ctx, dao.OrderEstimate, &do.OrderEstimate{
 		EstimateId:           estimateID,
 		RegionId:             regionLocationOut.RegionID,
 		OriginAddress:        in.OriginAddress,
@@ -161,7 +161,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		DestinationAddress:   in.DestinationAddress,
 		DestinationLongitude: in.DestinationLongitude,
 		DestinationLatitude:  in.DestinationLatitude,
-		RuleId:               regionLocationOut.ModeID,
+		ModeId:               regionLocationOut.ModeID,
 		RuleDetails:          billingRuleDetailsOut.RuleDetails,
 		DirectionPolicy:      billingRuleDetailsOut.DirectionPolicy,
 		EstimateMileage:      estimateMileage,
@@ -172,7 +172,7 @@ func (b *Billing) Estimate(ctx context.Context, in *dto.BillingEstimateIn) (out 
 		return
 	}
 
-	return &dto.BillingEstimateOut{
+	return &dto.OrderEstimateOut{
 		EstimateID:       estimateID,
 		EstimateMileage:  estimateMileage,
 		EstimateDuration: estimateDuration,

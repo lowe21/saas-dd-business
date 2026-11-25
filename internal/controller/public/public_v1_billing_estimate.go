@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) BillingEstimate(ctx context.Context, req *v1.BillingEstimateReq) (res *v1.BillingEstimateRes, err error) {
-	out, err := service.Billing().Estimate(ctx, &dto.BillingEstimateIn{
+	out, err := service.Order().Estimate(ctx, &dto.OrderEstimateIn{
 		OriginAddress:        req.OriginAddress,
 		OriginLongitude:      req.OriginLongitude,
 		OriginLatitude:       req.OriginLatitude,

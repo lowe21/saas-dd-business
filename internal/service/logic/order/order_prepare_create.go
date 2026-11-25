@@ -49,22 +49,22 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	}
 
 	if in.EstimateID != "" {
-		billingEstimateInfoOut, svcErr := service.Billing().EstimateInfoOrNil(ctx, &dto.BillingEstimateInfoIn{
+		orderEstimateInfoOut, svcErr := service.Order().EstimateInfoOrNil(ctx, &dto.OrderEstimateInfoIn{
 			EstimateID: in.EstimateID,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
-		if billingEstimateInfoOut == nil || in.Now.Sub(billingEstimateInfoOut.CreatedAt) >= constant.BillingEstimateTTL {
+		if orderEstimateInfoOut == nil || in.Now.Sub(orderEstimateInfoOut.CreatedAt) >= constant.BillingEstimateTTL {
 			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期，请刷新后重试")
 			return
 		}
-		if fmt.Sprintf("%.6f,%.6f", billingEstimateInfoOut.OriginLongitude, billingEstimateInfoOut.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {
+		if fmt.Sprintf("%.6f,%.6f", orderEstimateInfoOut.OriginLongitude, orderEstimateInfoOut.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {
 			err = errcode.New(errcode.ErrValidationFailed, "预估出发地与下单出发地不一致")
 			return
 		}
-		if fmt.Sprintf("%.6f,%.6f", billingEstimateInfoOut.DestinationLongitude, billingEstimateInfoOut.DestinationLatitude) != fmt.Sprintf("%.6f,%.6f", in.DestinationLongitude, in.DestinationLatitude) {
+		if fmt.Sprintf("%.6f,%.6f", orderEstimateInfoOut.DestinationLongitude, orderEstimateInfoOut.DestinationLatitude) != fmt.Sprintf("%.6f,%.6f", in.DestinationLongitude, in.DestinationLatitude) {
 			err = errcode.New(errcode.ErrValidationFailed, "预估目的地与下单目的地不一致")
 			return
 		}

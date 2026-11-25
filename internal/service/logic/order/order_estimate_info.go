@@ -1,4 +1,4 @@
-package billing
+package order
 
 import (
 	"context"
@@ -15,7 +15,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// EstimateInfo 计费预估信息
+// EstimateInfo 订单预估信息
 //
 // 参数:
 //   - ctx: 上下文
@@ -29,7 +29,7 @@ import (
 //   - out.DestinationAddress: 目的地
 //   - out.DestinationLongitude: 目的地经度
 //   - out.DestinationLatitude: 目的地纬度
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.EstimateMileage: 预估里程；单位：公里
@@ -39,19 +39,19 @@ import (
 //   - out.CreatedAt: 创建时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
-func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error) {
-	out, err = service.Billing().EstimateInfoOrNil(ctx, in)
+func (o *Order) EstimateInfo(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error) {
+	out, err = service.Order().EstimateInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "计费预估不存在")
+		err = errcode.New(errcode.ErrValidationFailed, "订单预估不存在")
 	}
 
 	return
 }
 
-// EstimateInfoOrNil 计费预估信息，不存在则返回nil
+// EstimateInfoOrNil 订单预估信息，不存在则返回nil
 //
 // 参数:
 //   - ctx: 上下文
@@ -65,7 +65,7 @@ func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoI
 //   - out.DestinationAddress: 目的地
 //   - out.DestinationLongitude: 目的地经度
 //   - out.DestinationLatitude: 目的地纬度
-//   - out.RuleID: 规则编号
+//   - out.ModeID: 模式编号
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.EstimateMileage: 预估里程；单位：公里
@@ -75,9 +75,9 @@ func (b *Billing) EstimateInfo(ctx context.Context, in *dto.BillingEstimateInfoI
 //   - out.CreatedAt: 创建时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
-func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimateInfoIn) (out *dto.BillingEstimateInfoOut, err error) {
-	entity, err := model.FindOne[po.BillingEstimate](ctx, dao.BillingEstimate, model.WithUK(gdb.Map{
-		dao.BillingEstimate.EstimateId: in.EstimateID,
+func (o *Order) EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error) {
+	entity, err := model.FindOne[po.OrderEstimate](ctx, dao.OrderEstimate, model.WithUK(gdb.Map{
+		dao.OrderEstimate.EstimateId: in.EstimateID,
 	}))
 	if err != nil || entity == nil {
 		return
@@ -90,14 +90,14 @@ func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimate
 		}
 	}
 
-	estimateDetails := make([]*dto.BillingEstimateItem, 0)
+	estimateDetails := make([]*dto.OrderEstimateItem, 0)
 	if entity.EstimateDetails != "" {
 		if err = gjson.Unmarshal([]byte(entity.EstimateDetails), &estimateDetails); err != nil {
 			return
 		}
 	}
 
-	return &dto.BillingEstimateInfoOut{
+	return &dto.OrderEstimateInfoOut{
 		RegionID:             entity.RegionId,
 		OriginAddress:        entity.OriginAddress,
 		OriginLongitude:      entity.OriginLongitude,
@@ -105,7 +105,7 @@ func (b *Billing) EstimateInfoOrNil(ctx context.Context, in *dto.BillingEstimate
 		DestinationAddress:   entity.DestinationAddress,
 		DestinationLongitude: entity.DestinationLongitude,
 		DestinationLatitude:  entity.DestinationLatitude,
-		RuleID:               entity.RuleId,
+		ModeID:               entity.ModeId,
 		RuleDetails:          ruleDetails,
 		DirectionPolicy:      entity.DirectionPolicy,
 		EstimateMileage:      entity.EstimateMileage,

@@ -162,6 +162,75 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		Dispatch(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		// Estimate 订单预估
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OriginAddress: 出发地
+		//   - in.OriginLongitude: 出发地经度
+		//   - in.OriginLatitude: 出发地纬度
+		//   - in.DestinationAddress: 目的地
+		//   - in.DestinationLongitude: 目的地经度
+		//   - in.DestinationLatitude: 目的地纬度
+		//
+		// 返回:
+		//   - out.EstimateID: 预估编号
+		//   - out.EstimateMileage: 预估里程；单位：公里
+		//   - out.EstimateDuration: 预估时长；单位：分钟
+		//   - out.EstimateDetails: 预估明细
+		//   - out.EstimateAmount: 预估金额；单位：元
+		//   - err: 错误
+		Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto.OrderEstimateOut, err error)
+		// EstimateInfo 订单预估信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.EstimateID: 预估编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.OriginAddress: 出发地
+		//   - out.OriginLongitude: 出发地经度
+		//   - out.OriginLatitude: 出发地纬度
+		//   - out.DestinationAddress: 目的地
+		//   - out.DestinationLongitude: 目的地经度
+		//   - out.DestinationLatitude: 目的地纬度
+		//   - out.ModeID: 模式编号
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.EstimateMileage: 预估里程；单位：公里
+		//   - out.EstimateDuration: 预估时长；单位：分钟
+		//   - out.EstimateDetails: 预估明细
+		//   - out.EstimateAmount: 预估金额；单位：元
+		//   - out.CreatedAt: 创建时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		EstimateInfo(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
+		// EstimateInfoOrNil 订单预估信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.EstimateID: 预估编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.OriginAddress: 出发地
+		//   - out.OriginLongitude: 出发地经度
+		//   - out.OriginLatitude: 出发地纬度
+		//   - out.DestinationAddress: 目的地
+		//   - out.DestinationLongitude: 目的地经度
+		//   - out.DestinationLatitude: 目的地纬度
+		//   - out.ModeID: 模式编号
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.EstimateMileage: 预估里程；单位：公里
+		//   - out.EstimateDuration: 预估时长；单位：分钟
+		//   - out.EstimateDetails: 预估明细
+		//   - out.EstimateAmount: 预估金额；单位：元
+		//   - out.CreatedAt: 创建时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
 		// Info 订单信息
 		//
 		// 参数:
