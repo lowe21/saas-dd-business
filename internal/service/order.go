@@ -256,6 +256,7 @@ type (
 		//   - out.EndLatitude: 结束地纬度
 		//   - out.EstimateID: 预估编号
 		//   - out.ModeID: 模式编号
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
 		//   - out.DriverID: 司机编号
 		//   - out.DriverPhoneNumber: 司机手机号码
 		//   - out.DriverName: 司机名称
@@ -304,6 +305,7 @@ type (
 		//   - out.EndLatitude: 结束地纬度
 		//   - out.EstimateID: 预估编号
 		//   - out.ModeID: 模式编号
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
 		//   - out.DriverID: 司机编号
 		//   - out.DriverPhoneNumber: 司机手机号码
 		//   - out.DriverName: 司机名称

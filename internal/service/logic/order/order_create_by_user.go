@@ -141,6 +141,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			DestinationLatitude:  in.DestinationLatitude,
 			EstimateId:           in.EstimateID,
 			ModeId:               regionLocationOut.ModeID,
+			DispatchPolicy:       orderModeDetailsOut.DispatchPolicy,
 			PaymentType:          orderPrepareCreateOut.PaymentType,
 			Status:               constant.OrderStatusCreated,
 			CreatedAt:            now,

@@ -234,6 +234,7 @@ type (
 		EndLatitude          float64     // 结束地纬度
 		EstimateID           string      // 预估编号
 		ModeID               string      // 模式编号
+		DispatchPolicy       string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
 		DriverID             string      // 司机编号
 		DriverPhoneNumber    string      // 司机手机号码
 		DriverName           string      // 司机名称

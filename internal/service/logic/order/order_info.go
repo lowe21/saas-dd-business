@@ -40,6 +40,7 @@ import (
 //   - out.EndLatitude: 结束地纬度
 //   - out.EstimateID: 预估编号
 //   - out.ModeID: 模式编号
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
 //   - out.DriverID: 司机编号
 //   - out.DriverPhoneNumber: 司机手机号码
 //   - out.DriverName: 司机名称
@@ -99,6 +100,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //   - out.EndLatitude: 结束地纬度
 //   - out.EstimateID: 预估编号
 //   - out.ModeID: 模式编号
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
 //   - out.DriverID: 司机编号
 //   - out.DriverPhoneNumber: 司机手机号码
 //   - out.DriverName: 司机名称
@@ -148,6 +150,7 @@ func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.Or
 		EndLatitude:          entity.EndLatitude,
 		EstimateID:           entity.EstimateId,
 		ModeID:               entity.ModeId,
+		DispatchPolicy:       entity.DispatchPolicy,
 		DriverID:             entity.DriverId,
 		DriverPhoneNumber:    entity.DriverPhoneNumber,
 		DriverName:           entity.DriverName,
