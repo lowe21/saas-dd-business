@@ -47,7 +47,8 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	fields := []any{dao.Order.Id, dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt}
 
 	condition := gdb.Map{
-		dao.Order.DriverId: in.DriverID,
+		dao.Order.DriverId:                      in.DriverID,
+		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
 	}
 	switch in.Status {
 	case constant.OrderStatusOngoing:
@@ -60,9 +61,7 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 		condition[dao.Order.Status] = constant.OrderStatusCancelled
 	}
 
-	orderModel, err := model.FindModel[po.Order](ctx, dao.Order, model.WithFields(fields...), model.WithCondition(condition), model.WithCondition(gdb.Map{
-		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
-	}))
+	orderModel, err := model.FindModel[po.Order](ctx, dao.Order, model.WithFields(fields...), model.WithCondition(condition))
 	if err != nil {
 		return
 	}

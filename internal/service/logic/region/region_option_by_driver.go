@@ -22,7 +22,9 @@ import (
 //   - out.Option: 选项
 //   - err: 错误
 func (r *Region) OptionByDriver(ctx context.Context, _ *dto.RegionOptionByDriverIn) (out *dto.RegionOptionByDriverOut, err error) {
-	entities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(dao.Region.RegionId, dao.Region.RegionName), model.WithCondition(gdb.Map{
+	entities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
+		dao.Region.RegionId, dao.Region.RegionName,
+	), model.WithCondition(gdb.Map{
 		dao.Region.Status: true,
 	}), model.WithOrder(
 		dao.Region.Sort, model.Asc,
