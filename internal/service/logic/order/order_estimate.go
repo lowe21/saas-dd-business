@@ -57,8 +57,8 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		return
 	}
 
-	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
-		RuleID: regionLocationOut.ModeID,
+	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
+		ModeID: regionLocationOut.ModeID,
 		Time:   now.Format("H:i"),
 	})
 	if err != nil {
@@ -70,13 +70,13 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		OriginLatitude:       in.OriginLatitude,
 		DestinationLongitude: in.DestinationLongitude,
 		DestinationLatitude:  in.DestinationLatitude,
-		Policy:               billingRuleDetailsOut.DirectionPolicy,
+		Policy:               orderModeDetailsOut.DirectionPolicy,
 	})
 	if err != nil {
 		return
 	}
 
-	ruleItem := billingRuleDetailsOut.RuleItem
+	ruleItem := orderModeDetailsOut.RuleItem
 	startingPrice := 0.00
 	startingPriceMileage := 0.0
 	startingPriceDuration := 0
@@ -162,8 +162,8 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		DestinationLongitude: in.DestinationLongitude,
 		DestinationLatitude:  in.DestinationLatitude,
 		ModeId:               regionLocationOut.ModeID,
-		RuleDetails:          billingRuleDetailsOut.RuleDetails,
-		DirectionPolicy:      billingRuleDetailsOut.DirectionPolicy,
+		RuleDetails:          orderModeDetailsOut.RuleDetails,
+		DirectionPolicy:      orderModeDetailsOut.DirectionPolicy,
 		EstimateMileage:      estimateMileage,
 		EstimateDuration:     estimateDuration,
 		EstimateDetails:      estimateDetails,

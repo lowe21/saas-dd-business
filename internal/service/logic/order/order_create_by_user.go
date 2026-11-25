@@ -49,8 +49,8 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		return
 	}
 
-	billingRuleDetailsOut, err := service.Billing().RuleDetails(ctx, &dto.BillingRuleDetailsIn{
-		RuleID: regionLocationOut.ModeID,
+	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
+		ModeID: regionLocationOut.ModeID,
 		Time:   now.Format("H:i"),
 	})
 	if err != nil {
@@ -153,8 +153,8 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		if _, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			OrderId:         orderID,
 			ModeId:          regionLocationOut.ModeID,
-			RuleDetails:     billingRuleDetailsOut.RuleDetails,
-			DirectionPolicy: billingRuleDetailsOut.DirectionPolicy,
+			RuleDetails:     orderModeDetailsOut.RuleDetails,
+			DirectionPolicy: orderModeDetailsOut.DirectionPolicy,
 			CreatedAt:       now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderBilling.OrderId: orderID,

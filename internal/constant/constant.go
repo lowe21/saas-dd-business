@@ -19,6 +19,9 @@ const (
 	DriverLocationTTL               = time.Minute
 	DriverDailyOrderCancelLimit     = 3
 	OrderBillingKey                 = "order:billing"
+	OrderDispatchLimit              = 50
+	OrderDispatchLease              = 30 * time.Second
+	OrderDispatchTimeout            = 15 * time.Minute
 )
 
 // 身份类型
@@ -26,6 +29,7 @@ const (
 	IdentityTypeUser   = "USER"   // 用户
 	IdentityTypeDriver = "DRIVER" // 司机
 	IdentityTypeAdmin  = "ADMIN"  // 管理员
+	IdentityTypeSystem = "SYSTEM" // 系统
 )
 
 // 路线规划策略

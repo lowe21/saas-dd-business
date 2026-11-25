@@ -83,7 +83,7 @@ func (o *Order) EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfo
 		return
 	}
 
-	ruleDetails := make([]*dto.BillingRuleItem, 0)
+	ruleDetails := make([]*dto.OrderModeRuleItem, 0)
 	if entity.RuleDetails != "" {
 		if err = gjson.Unmarshal([]byte(entity.RuleDetails), &ruleDetails); err != nil {
 			return

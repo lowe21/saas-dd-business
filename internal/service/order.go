@@ -422,6 +422,65 @@ type (
 		//   - out.TotalCount: 总数
 		//   - err: 错误
 		ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out *dto.OrderListByUserOut, err error)
+		// ModeDetails 订单模式详情
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.ModeID: 模式编号
+		//   - in.Time: 时间
+		//
+		// 返回:
+		//   - out.RuleItem: 规则项
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - err: 错误
+		ModeDetails(ctx context.Context, in *dto.OrderModeDetailsIn) (out *dto.OrderModeDetailsOut, err error)
+		// ModeInfo 订单模式信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.ModeID: 模式编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.ModeName: 模型名称
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.IsDefault: 是否默认
+		//   - out.Status: 状态；true=启用，false=禁用
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error)
+		// ModeInfoOrNil 订单模式信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.ModeID: 模式编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.ModeName: 模型名称
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.IsDefault: 是否默认
+		//   - out.Status: 状态；true=启用，false=禁用
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error)
+		// ModeRuleItem 订单模式规则项
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RuleDetails: 规则明细
+		//   - in.Time: 时间
+		//
+		// 返回:
+		//   - out.RuleItem: 规则项
+		//   - err: 错误
+		ModeRuleItem(_ context.Context, in *dto.OrderModeRuleItemIn) (out *dto.OrderModeRuleItemOut, err error)
 		// PrepareCreate 准备下单
 		//
 		// 参数:

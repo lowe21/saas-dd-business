@@ -200,7 +200,7 @@ type (
 		DestinationLongitude float64              // 目的地经度
 		DestinationLatitude  float64              // 目的地纬度
 		ModeID               string               // 模式编号
-		RuleDetails          []*BillingRuleItem   // 规则明细
+		RuleDetails          []*OrderModeRuleItem // 规则明细
 		DirectionPolicy      string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		EstimateMileage      float64              // 预估里程；单位：公里
 		EstimateDuration     int                  // 预估时长：单位：分钟
@@ -362,6 +362,59 @@ type (
 		TotalAmount        float64     // 总金额；单位：元
 		Status             string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		CreatedAt          *gtime.Time // 创建时间
+	}
+)
+
+type (
+	OrderModeDetailsIn struct {
+		ModeID string // 模式编号
+		Time   string // 时间
+	}
+	OrderModeDetailsOut struct {
+		RuleItem        *OrderModeRuleItem   // 规则项
+		RuleDetails     []*OrderModeRuleItem // 规则明细
+		DirectionPolicy string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+	}
+)
+
+type (
+	OrderModeInfoIn struct {
+		ModeID string // 模式编号
+	}
+	OrderModeInfoOut struct {
+		RegionID        string               // 区域编号
+		ModeName        string               // 模型名称
+		RuleDetails     []*OrderModeRuleItem // 规则明细
+		DirectionPolicy string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		IsDefault       bool                 // 是否默认
+		Status          bool                 // 状态；true=启用，false=禁用
+		Version         int                  // 乐观锁版本号
+	}
+	OrderModeRuleItem struct {
+		StartTime                      string  // 开始时间
+		EndTime                        string  // 结束时间
+		StartingPriceInRegion          float64 // 区域内起步价；单位：元
+		StartingPriceInRegionMileage   float64 // 区域内起步价包含里程；单位：公里
+		StartingPriceInRegionDuration  int     // 区域内起步价包含时长；单位：分钟
+		StartingPriceOutRegion         float64 // 区域外起步价；单位：元
+		StartingPriceOutRegionMileage  float64 // 区域外起步价包含里程；单位：公里
+		StartingPriceOutRegionDuration int     // 区域外起步价包含时长；单位：分钟
+		MileagePrice                   float64 // 里程费；单位：元/公里
+		DurationPrice                  float64 // 时长费；单位：元/分钟
+		FreeWaitingDuration            int     // 免费等候时长；单位：分钟
+		WaitingPrice                   float64 // 等候费；单位：元/分钟
+	}
+)
+
+type (
+	OrderModeRuleItemIn struct {
+		RuleDetails any    // 规则明细
+		Time        string // 时间
+	}
+	OrderModeRuleItemOut struct {
+		RuleItem *OrderModeRuleItem // 规则项
 	}
 )
 

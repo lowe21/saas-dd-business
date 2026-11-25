@@ -1,4 +1,4 @@
-package billing
+package order
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// RuleItem 计费规则项
+// ModeRuleItem 订单模式规则项
 //
 // 参数:
 //   - ctx: 上下文
@@ -20,8 +20,8 @@ import (
 // 返回:
 //   - out.RuleItem: 规则项
 //   - err: 错误
-func (b *Billing) RuleItem(_ context.Context, in *dto.BillingRuleItemIn) (out *dto.BillingRuleItemOut, err error) {
-	ruleDetails, ok := in.RuleDetails.([]*dto.BillingRuleItem)
+func (o *Order) ModeRuleItem(_ context.Context, in *dto.OrderModeRuleItemIn) (out *dto.OrderModeRuleItemOut, err error) {
+	ruleDetails, ok := in.RuleDetails.([]*dto.OrderModeRuleItem)
 	if !ok {
 		if err = gconv.Scan(in.RuleDetails, &ruleDetails); err != nil {
 			return
@@ -30,7 +30,7 @@ func (b *Billing) RuleItem(_ context.Context, in *dto.BillingRuleItemIn) (out *d
 
 	for _, ruleItem := range ruleDetails {
 		if (ruleItem.StartTime < ruleItem.EndTime && in.Time >= ruleItem.StartTime && in.Time <= ruleItem.EndTime) || (ruleItem.StartTime > ruleItem.EndTime && (in.Time >= ruleItem.StartTime || in.Time <= ruleItem.EndTime)) {
-			out = &dto.BillingRuleItemOut{
+			out = &dto.OrderModeRuleItemOut{
 				RuleItem: ruleItem,
 			}
 			return
