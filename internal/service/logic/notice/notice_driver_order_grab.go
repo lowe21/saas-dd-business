@@ -16,6 +16,8 @@ import (
 //   - ctx: 上下文
 //   - in.DriverID: 司机编号
 //   - in.OrderID: 订单编号
+//   - in.OriginAddress: 出发地
+//   - in.DestinationAddress: 目的地
 //
 // 返回:
 //   - out: 无
