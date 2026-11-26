@@ -6,4 +6,5 @@ import (
 	_ "saas-dd-business/internal/controller"
 	_ "saas-dd-business/internal/sdk"
 	_ "saas-dd-business/internal/service/logic"
+	_ "saas-dd-business/internal/worker/task"
 )
