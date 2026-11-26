@@ -24,8 +24,8 @@ type OrderDispatchColumns struct {
 	Id         string // 自增编号
 	OrderId    string // 订单编号
 	Round      string // 轮次
-	NextAt     string // 下次执行时间
-	DeadlineAt string // 派单截止时间
+	NextAt     string // 下次时间
+	DeadlineAt string // 截止时间
 	CreatedAt  string // 创建时间
 	UpdatedAt  string // 更新时间
 	Version    string // 乐观锁版本号

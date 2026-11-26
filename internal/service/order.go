@@ -169,10 +169,9 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		//   - out.DriverIDs: 已发送派单通知的司机编号
 		//   - out.Round: 轮次
-		//   - out.NextAt: 下次执行时间
-		//   - out.DeadlineAt: 派单截止时间
+		//   - out.NextAt: 下次时间
+		//   - out.DeadlineAt: 截止时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error)
@@ -183,10 +182,9 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		//   - out.DriverIDs: 已发送派单通知的司机编号
 		//   - out.Round: 轮次
-		//   - out.NextAt: 下次执行时间
-		//   - out.DeadlineAt: 派单截止时间
+		//   - out.NextAt: 下次时间
+		//   - out.DeadlineAt: 截止时间
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error)

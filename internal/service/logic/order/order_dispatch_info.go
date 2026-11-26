@@ -1,0 +1,67 @@
+package order
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+)
+
+// DispatchInfo 派单信息
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.OrderID: 订单编号
+//
+// 返回:
+//   - out.Round: 轮次
+//   - out.NextAt: 下次时间
+//   - out.DeadlineAt: 截止时间
+//   - out.Version: 乐观锁版本号
+//   - err: 错误
+func (o *Order) DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error) {
+	out, err = service.Order().DispatchInfoOrNil(ctx, in)
+	if err != nil {
+		return
+	}
+	if out == nil {
+		err = errcode.New(errcode.ErrValidationFailed, "派单不存在")
+	}
+
+	return
+}
+
+// DispatchInfoOrNil 派单信息，不存在则返回nil
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.OrderID: 订单编号
+//
+// 返回:
+//   - out.Round: 轮次
+//   - out.NextAt: 下次时间
+//   - out.DeadlineAt: 截止时间
+//   - out.Version: 乐观锁版本号
+//   - err: 错误
+func (o *Order) DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error) {
+	entity, err := model.FindOne[po.OrderDispatch](ctx, dao.OrderDispatch, model.WithUK(gdb.Map{
+		dao.OrderDispatch.OrderId: in.OrderID,
+	}))
+	if err != nil || entity == nil {
+		return
+	}
+
+	return &dto.OrderDispatchInfoOut{
+		Round:      entity.Round,
+		NextAt:     entity.NextAt,
+		DeadlineAt: entity.DeadlineAt,
+		Version:    entity.Version,
+	}, nil
+}

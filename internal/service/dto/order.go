@@ -164,6 +164,18 @@ type (
 )
 
 type (
+	OrderDispatchInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderDispatchInfoOut struct {
+		Round      int         // 轮次
+		NextAt     *gtime.Time // 下次执行时间
+		DeadlineAt *gtime.Time // 派单截止时间
+		Version    int         // 乐观锁版本号
+	}
+)
+
+type (
 	OrderEstimateIn struct {
 		OriginAddress        string  // 出发地
 		OriginLongitude      float64 // 出发地经度
@@ -234,7 +246,7 @@ type (
 		EndLatitude          float64     // 结束地纬度
 		EstimateID           string      // 预估编号
 		ModeID               string      // 模式编号
-		DispatchPolicy       string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		DispatchPolicy       string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		DriverID             string      // 司机编号
 		DriverPhoneNumber    string      // 司机手机号码
 		DriverName           string      // 司机名称
@@ -375,7 +387,7 @@ type (
 		RuleItem        *OrderModeRuleItem   // 规则项
 		RuleDetails     []*OrderModeRuleItem // 规则明细
 		DirectionPolicy string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 	}
 )
 
@@ -388,7 +400,7 @@ type (
 		ModeName        string               // 模型名称
 		RuleDetails     []*OrderModeRuleItem // 规则明细
 		DirectionPolicy string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		IsDefault       bool                 // 是否默认
 		Status          bool                 // 状态；true=启用，false=禁用
 		Version         int                  // 乐观锁版本号

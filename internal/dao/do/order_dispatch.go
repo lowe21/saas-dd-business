@@ -15,8 +15,8 @@ type OrderDispatch struct {
 	Id         any         // 自增编号
 	OrderId    any         // 订单编号
 	Round      any         // 轮次
-	NextAt     *gtime.Time // 下次执行时间
-	DeadlineAt *gtime.Time // 派单截止时间
+	NextAt     *gtime.Time // 下次时间
+	DeadlineAt *gtime.Time // 截止时间
 	CreatedAt  *gtime.Time // 创建时间
 	UpdatedAt  *gtime.Time // 更新时间
 	Version    any         // 乐观锁版本号
