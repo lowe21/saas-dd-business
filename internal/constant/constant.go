@@ -68,8 +68,8 @@ const (
 
 // 司机工作状态
 const (
-	DriverWorkStatusNotListening  = "NOT_LISTENING"  // 未听单
-	DriverWorkStatusListening     = "LISTENING"      // 听单中
+	DriverWorkStatusIdle          = "IDLE"           // 空闲
+	DriverWorkStatusWaitingAccept = "WAITING_ACCEPT" // 等待接单
 	DriverWorkStatusAccepted      = "ACCEPTED"       // 已接单
 	DriverWorkStatusReadied       = "READIED"        // 已就位
 	DriverWorkStatusWaiting       = "WAITING"        // 等候中
@@ -99,6 +99,13 @@ const (
 	OrderStatusCancelled     = "CANCELLED"      // 已取消
 	OrderStatusOngoing       = "ONGOING"        // 进行中
 	OrderStatusCompleted     = "COMPLETED"      // 已完成
+)
+
+// 派单策略
+const (
+	OrderDispatchPolicySYSTEM = "SYSTEM" // 系统派单
+	OrderDispatchPolicyMIXED  = "MIXED"  // 混合派单
+	OrderDispatchPolicyGRAB   = "GRAB"   // 抢单
 )
 
 // 支付类型

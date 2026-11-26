@@ -24,7 +24,8 @@ import (
 //   - out.OrderID: 订单编号
 //   - out.RegionID: 区域编号
 //   - out.IsOnline: 是否在线
-//   - out.Status: 状态；NOT_LISTENING=未听单，LISTENING=听单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达
+//   - out.IsListening: 是否听单
+//   - out.Status: 状态；IDLE=空闲，WAITING_ACCEPT=等待接单，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *dto.DriverWorkInfoOut, err error) {
@@ -36,16 +37,17 @@ func (d *Driver) WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *d
 	}
 	if entity == nil {
 		out = &dto.DriverWorkInfoOut{
-			Status: constant.DriverWorkStatusNotListening,
+			Status: constant.DriverWorkStatusIdle,
 		}
 		return
 	}
 
 	return &dto.DriverWorkInfoOut{
-		OrderID:  entity.OrderId,
-		RegionID: entity.RegionId,
-		IsOnline: gconv.Bool(entity.IsOnline),
-		Status:   entity.Status,
-		Version:  entity.Version,
+		OrderID:     entity.OrderId,
+		RegionID:    entity.RegionId,
+		IsOnline:    gconv.Bool(entity.IsOnline),
+		IsListening: gconv.Bool(entity.IsListening),
+		Status:      entity.Status,
+		Version:     entity.Version,
 	}, nil
 }
