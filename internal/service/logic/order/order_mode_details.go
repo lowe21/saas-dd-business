@@ -20,7 +20,7 @@ import (
 //   - out.RuleItem: 规则项
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - err: 错误
 func (o *Order) ModeDetails(ctx context.Context, in *dto.OrderModeDetailsIn) (out *dto.OrderModeDetailsOut, err error) {
 	orderModeInfoOut, err := service.Order().ModeInfoOrNil(ctx, &dto.OrderModeInfoIn{

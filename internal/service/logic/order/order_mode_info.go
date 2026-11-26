@@ -27,7 +27,7 @@ import (
 //   - out.ModeName: 模型名称
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 乐观锁版本号
@@ -55,7 +55,7 @@ func (o *Order) ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto
 //   - out.ModeName: 模型名称
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 乐观锁版本号

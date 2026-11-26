@@ -162,6 +162,34 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		Dispatch(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		// DispatchInfo 派单信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.DriverIDs: 已发送派单通知的司机编号
+		//   - out.Round: 轮次
+		//   - out.NextAt: 下次执行时间
+		//   - out.DeadlineAt: 派单截止时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error)
+		// DispatchInfoOrNil 派单信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.DriverIDs: 已发送派单通知的司机编号
+		//   - out.Round: 轮次
+		//   - out.NextAt: 下次执行时间
+		//   - out.DeadlineAt: 派单截止时间
+		//   - out.Version: 乐观锁版本号
+		//   - err: 错误
+		DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error)
 		// Estimate 订单预估
 		//
 		// 参数:
@@ -256,7 +284,7 @@ type (
 		//   - out.EndLatitude: 结束地纬度
 		//   - out.EstimateID: 预估编号
 		//   - out.ModeID: 模式编号
-		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.DriverID: 司机编号
 		//   - out.DriverPhoneNumber: 司机手机号码
 		//   - out.DriverName: 司机名称
@@ -305,7 +333,7 @@ type (
 		//   - out.EndLatitude: 结束地纬度
 		//   - out.EstimateID: 预估编号
 		//   - out.ModeID: 模式编号
-		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.DriverID: 司机编号
 		//   - out.DriverPhoneNumber: 司机手机号码
 		//   - out.DriverName: 司机名称
@@ -435,7 +463,7 @@ type (
 		//   - out.RuleItem: 规则项
 		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - err: 错误
 		ModeDetails(ctx context.Context, in *dto.OrderModeDetailsIn) (out *dto.OrderModeDetailsOut, err error)
 		// ModeInfo 订单模式信息
@@ -449,7 +477,7 @@ type (
 		//   - out.ModeName: 模型名称
 		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Version: 乐观锁版本号
@@ -466,7 +494,7 @@ type (
 		//   - out.ModeName: 模型名称
 		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=司机抢单
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Version: 乐观锁版本号
