@@ -23,6 +23,7 @@ type OrderDispatchDao struct {
 type OrderDispatchColumns struct {
 	Id         string // 自增编号
 	OrderId    string // 订单编号
+	DriverIds  string // 司机编号
 	Round      string // 轮次
 	NextAt     string // 下次执行时间
 	DeadlineAt string // 派单截止时间
@@ -35,6 +36,7 @@ type OrderDispatchColumns struct {
 var orderDispatchColumns = OrderDispatchColumns{
 	Id:         "id",
 	OrderId:    "order_id",
+	DriverIds:  "driver_ids",
 	Round:      "round",
 	NextAt:     "next_at",
 	DeadlineAt: "deadline_at",

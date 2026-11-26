@@ -14,6 +14,7 @@ type OrderDispatch struct {
 	g.Meta     `orm:"table:dd_order_dispatch, do:true"`
 	Id         any         // 自增编号
 	OrderId    any         // 订单编号
+	DriverIds  any         // 司机编号
 	Round      any         // 轮次
 	NextAt     *gtime.Time // 下次执行时间
 	DeadlineAt *gtime.Time // 派单截止时间
