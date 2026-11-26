@@ -57,18 +57,20 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	if err != nil {
 		return
 	}
-
-	switch driverWorkInfoOut.Status {
-	case constant.DriverWorkStatusNotListening:
-		if !in.Status {
-			err = errcode.New(errcode.ErrValidationFailed, "听单状态已关闭")
-			return
-		}
-	case constant.DriverWorkStatusListening:
+	if driverWorkInfoOut.IsListening == in.Status {
 		if in.Status {
 			err = errcode.New(errcode.ErrValidationFailed, "听单状态已开启")
-			return
+		} else {
+			err = errcode.New(errcode.ErrValidationFailed, "听单状态已关闭")
 		}
+		return
+	}
+
+	switch driverWorkInfoOut.Status {
+	case constant.DriverWorkStatusIdle:
+	case constant.DriverWorkStatusWaitingAccept:
+		err = errcode.New(errcode.ErrValidationFailed, "等待接单")
+		return
 	case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
 		err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
 		return
@@ -104,11 +106,6 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
-		status := constant.DriverWorkStatusNotListening
-		if in.Status {
-			status = constant.DriverWorkStatusListening
-		}
-
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
 			Version: gdb.Counter{
 				Field: dao.Driver.Version,
@@ -149,8 +146,9 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		}
 
 		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			RegionId: driverRegionInfoOut.RegionID,
-			Status:   status,
+			RegionId:    driverRegionInfoOut.RegionID,
+			IsListening: in.Status,
+			Status:      constant.DriverWorkStatusIdle,
 			Version: gdb.Counter{
 				Field: dao.DriverWork.Version,
 				Value: 1,

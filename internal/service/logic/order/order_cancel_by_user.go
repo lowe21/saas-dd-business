@@ -92,7 +92,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		if orderInfoOut.DriverID != "" {
 			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 				OrderId: "",
-				Status:  constant.DriverWorkStatusListening,
+				Status:  constant.DriverWorkStatusIdle,
 				Version: gdb.Counter{
 					Field: dao.DriverWork.Version,
 					Value: 1,
