@@ -12,7 +12,6 @@ import (
 type OrderDispatch struct {
 	Id         uint64      `json:"id"          orm:"id"          ` // 自增编号
 	OrderId    string      `json:"order_id"    orm:"order_id"    ` // 订单编号
-	DriverIds  string      `json:"driver_ids"  orm:"driver_ids"  ` // 司机编号
 	Round      int         `json:"round"       orm:"round"       ` // 轮次
 	NextAt     *gtime.Time `json:"next_at"     orm:"next_at"     ` // 下次执行时间
 	DeadlineAt *gtime.Time `json:"deadline_at" orm:"deadline_at" ` // 派单截止时间
