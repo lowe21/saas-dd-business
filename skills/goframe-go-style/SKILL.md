@@ -10,6 +10,7 @@ Use this skill when implementing or changing a GoFrame application, especially w
 ## Project Structure Boundary
 
 - Follow the repository's existing directory structure exactly. Do not create new project directories for convenience, new layers, alternate package layouts, or one-off helpers.
+- Under `internal/worker`, put scheduled jobs in `task` and RabbitMQ message listeners in `queue`.
 - The allowed directory expansions are:
   - adding a business-module subdirectory under `internal/service/logic` when the new business domain genuinely needs its own implementation package and the existing logic layout supports that pattern;
   - adding a provider or integration subdirectory under `internal/sdk` when introducing a genuinely new SDK type or provider and following the existing SDK layout.
@@ -124,7 +125,7 @@ Use this skill when implementing or changing a GoFrame application, especially w
 
 ### Listeners and Messaging
 
-- Keep message consumers and publishers under the existing `internal/listener` structure. Listener code is an adapter boundary: decode the message, apply the established request-level lock when needed, call Service with `internal/service/dto`, and return the error to the messaging framework.
+- Keep scheduled jobs in `internal/worker/task` and RabbitMQ consumers in `internal/worker/queue`. Queue listener code is an adapter boundary: decode the message, apply the established request-level lock when needed, call Service with `internal/service/dto`, and return the error to the messaging framework. Put publishers in the existing Service Logic MQ package.
 - Do not put business workflows, database queries, API types, or provider-specific SDK calls in listener adapters. Reuse the Service Logic implementation used by HTTP controllers.
 - Register listeners through the existing `github.com/lowe21/lxv/pkg/rabbitmq` registration pattern and blank-import wiring. Do not create a second consumer lifecycle or message registry.
 
@@ -145,10 +146,11 @@ Use this skill when implementing or changing a GoFrame application, especially w
 - Before adding a helper, abstraction, cache wrapper, error helper, conversion function, or other utility, search the GoFrame APIs and `github.com/lowe21/lxv` packages first. Prefer the existing framework/library implementation and the repository's established wrapper over new local code.
 - Do not reinvent functionality already provided by GoFrame or `github.com/lowe21/lxv`. Add a new `util` method only when the existing APIs do not cover the requirement and the helper has clear cross-layer value.
 - When an existing helper is almost suitable, adapt the call site or add a narrow project-specific wrapper with a documented reason; do not copy framework/library implementations into the project.
-- Keep each business operation locally coherent. Do not split a straightforward method into multiple private helpers or scatter one workflow across unrelated files merely to make functions shorter.
-- Extract a submethod only when it provides concrete value: meaningful reuse, isolation of genuinely complex logic, a clear ownership boundary, or independent testability. Keep one-off linear orchestration in the calling method when extraction would make readers jump between files without reducing complexity.
-- Place an extracted helper next to its primary caller whenever practical. Avoid distributing tightly coupled steps across distant files or packages, and prefer names that explain the helper's business purpose rather than implementation mechanics.
-- Follow `gofmt` and idiomatic Go naming. Prefer short, precise names and avoid redundant `Get` prefixes when the method name is already an accessor.
+- Keep each business operation in one Service Logic method by default. Do not extract private methods for one-off steps or split a workflow merely to shorten the method; extract a helper only when its behavior is genuinely reused.
+- When a workflow must be composed from multiple independently meaningful business operations, expose each operation through the typed `internal/service` interface and implement it in `internal/service/logic`; invoke it through `service.<Domain>()`. Do not split a workflow into private fragments to bypass the Service contract.
+- Keep related Service Logic methods and files near their owning business operation, and use names that describe the business behavior.
+- All Go source files must satisfy `gofmt` formatting. After editing Go files, run `gofmt -w` on every changed Go file and review the resulting diff; do not rely on manual formatting.
+- Use idiomatic Go naming. Prefer short, precise names and avoid redundant `Get` prefixes when the method name is already an accessor.
 - Use the project's error-code and wrapping conventions. Preserve the original error for logs and diagnostics; add user-facing messages only at the application boundary.
 - Avoid package-level mutable state unless it is initialized safely with `sync.OnceValue`, an immutable value, or an explicitly synchronized cache.
 - Do not share mutable option maps or configuration pointers between calls. Clone defaults before applying request-specific overrides.
