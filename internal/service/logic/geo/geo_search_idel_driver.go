@@ -41,8 +41,8 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 	}
 
 	data := value.Vars()
-
 	list := make([]*dto.GeoSearchIdleDriverItem, len(data))
+
 	for i, item := range data {
 		fields := item.Vars()
 		coordinates := fields[2].Vars()
