@@ -22,8 +22,6 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error) {
-	now := gtime.Now()
-
 	orderInfoOut, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
 		UserID:  in.UserID,
 		OrderID: in.OrderID,
@@ -57,7 +55,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 
 	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
 		UserID: in.UserID,
-		Date:   now.Format("Y-m-d"),
+		Date:   gtime.Now().Format("Y-m-d"),
 	})
 	if err != nil {
 		return

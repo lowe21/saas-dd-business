@@ -20,8 +20,6 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelInfoByDriver(ctx context.Context, in *dto.OrderCancelInfoByDriverIn) (out *dto.OrderCancelInfoByDriverOut, err error) {
-	now := gtime.Now()
-
 	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
 		DriverID: in.DriverID,
 		OrderID:  in.OrderID,
@@ -38,7 +36,7 @@ func (o *Order) CancelInfoByDriver(ctx context.Context, in *dto.OrderCancelInfoB
 
 	driverOrderCancelOut, err := service.Driver().OrderCancel(ctx, &dto.DriverOrderCancelIn{
 		DriverID: in.DriverID,
-		Date:     now.Format("Y-m-d"),
+		Date:     gtime.Now().Format("Y-m-d"),
 	})
 	if err != nil {
 		return

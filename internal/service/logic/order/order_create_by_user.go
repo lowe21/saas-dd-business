@@ -39,8 +39,6 @@ import (
 //   - out.OrderID: 订单编号
 //   - err: 错误
 func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error) {
-	now := gtime.Now()
-
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
 		Latitude:  in.OriginLatitude,
@@ -48,6 +46,8 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	if err != nil {
 		return
 	}
+
+	now := gtime.Now()
 
 	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
 		ModeID: regionLocationOut.ModeID,
