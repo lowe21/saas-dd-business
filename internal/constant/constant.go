@@ -22,6 +22,8 @@ const (
 	OrderDispatchLimit              = 50
 	OrderDispatchLease              = 30 * time.Second
 	OrderDispatchTimeout            = 15 * time.Minute
+	OrderDispatchRetryDelay         = 3 * time.Second
+	OrderDispatchFallbackDelay      = 30 * time.Second
 )
 
 // 身份类型
@@ -106,6 +108,12 @@ const (
 	OrderDispatchPolicySYSTEM = "SYSTEM" // 系统派单
 	OrderDispatchPolicyMIXED  = "MIXED"  // 混合派单
 	OrderDispatchPolicyGRAB   = "GRAB"   // 抢单
+)
+
+// 派单司机状态
+const (
+	OrderDispatchDriverStatusNotified = "NOTIFIED" // 已通知
+	OrderDispatchDriverStatusExpired  = "EXPIRED"  // 已过期
 )
 
 // 支付类型
