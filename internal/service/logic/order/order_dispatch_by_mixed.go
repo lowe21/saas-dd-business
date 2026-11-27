@@ -29,10 +29,10 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error) {
+func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixedIn) (out *dto.OrderDispatchByMixedOut, err error) {
 	defer func() {
 		if err == nil && out == nil {
-			out = &dto.OrderDispatchOut{}
+			out = &dto.OrderDispatchByMixedOut{}
 		}
 	}()
 
@@ -338,5 +338,5 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchIn) (o
 		return
 	}
 
-	return &dto.OrderDispatchOut{}, nil
+	return &dto.OrderDispatchByMixedOut{}, nil
 }

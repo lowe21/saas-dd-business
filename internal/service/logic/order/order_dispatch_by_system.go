@@ -29,10 +29,10 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error) {
+func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySystemIn) (out *dto.OrderDispatchBySystemOut, err error) {
 	defer func() {
 		if err == nil && out == nil {
-			out = &dto.OrderDispatchOut{}
+			out = &dto.OrderDispatchBySystemOut{}
 		}
 	}()
 
@@ -325,5 +325,5 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchIn) (
 		return
 	}
 
-	return &dto.OrderDispatchOut{}, nil
+	return &dto.OrderDispatchBySystemOut{}, nil
 }

@@ -29,10 +29,10 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error) {
+func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabIn) (out *dto.OrderDispatchByGrabOut, err error) {
 	defer func() {
 		if err == nil && out == nil {
-			out = &dto.OrderDispatchOut{}
+			out = &dto.OrderDispatchByGrabOut{}
 		}
 	}()
 
@@ -323,5 +323,5 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchIn) (ou
 		return
 	}
 
-	return &dto.OrderDispatchOut{}, nil
+	return &dto.OrderDispatchByGrabOut{}, nil
 }

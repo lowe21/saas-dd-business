@@ -161,7 +161,7 @@ type (
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		DispatchByGrab(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabIn) (out *dto.OrderDispatchByGrabOut, err error)
 		// DispatchByMixed 混合派单
 		//
 		// 参数:
@@ -172,7 +172,7 @@ type (
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		DispatchByMixed(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixedIn) (out *dto.OrderDispatchByMixedOut, err error)
 		// DispatchBySystem 系统派单
 		//
 		// 参数:
@@ -183,7 +183,7 @@ type (
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		DispatchBySystem(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySystemIn) (out *dto.OrderDispatchBySystemOut, err error)
 		// DispatchFail 派单失败
 		//
 		// 参数:

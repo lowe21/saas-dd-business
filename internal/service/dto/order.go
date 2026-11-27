@@ -156,11 +156,27 @@ type (
 )
 
 type (
-	OrderDispatchIn struct {
+	OrderDispatchByGrabIn struct {
 		OrderID string // 订单编号
 		Version int    // 乐观锁版本号
 	}
-	OrderDispatchOut struct{}
+	OrderDispatchByGrabOut struct{}
+)
+
+type (
+	OrderDispatchByMixedIn struct {
+		OrderID string // 订单编号
+		Version int    // 乐观锁版本号
+	}
+	OrderDispatchByMixedOut struct{}
+)
+
+type (
+	OrderDispatchBySystemIn struct {
+		OrderID string // 订单编号
+		Version int    // 乐观锁版本号
+	}
+	OrderDispatchBySystemOut struct{}
 )
 
 type (

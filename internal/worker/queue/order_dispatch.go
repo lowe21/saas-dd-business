@@ -35,17 +35,17 @@ func (c *OrderDispatch) Consume(ctx context.Context, message *rabbitmq.Message) 
 
 	switch in.DispatchPolicy {
 	case constant.OrderDispatchPolicySYSTEM:
-		_, err = service.Order().DispatchBySystem(ctx, &dto.OrderDispatchIn{
+		_, err = service.Order().DispatchBySystem(ctx, &dto.OrderDispatchBySystemIn{
 			OrderID: in.OrderID,
 			Version: in.Version,
 		})
 	case constant.OrderDispatchPolicyMIXED:
-		_, err = service.Order().DispatchByMixed(ctx, &dto.OrderDispatchIn{
+		_, err = service.Order().DispatchByMixed(ctx, &dto.OrderDispatchByMixedIn{
 			OrderID: in.OrderID,
 			Version: in.Version,
 		})
 	case constant.OrderDispatchPolicyGRAB:
-		_, err = service.Order().DispatchByGrab(ctx, &dto.OrderDispatchIn{
+		_, err = service.Order().DispatchByGrab(ctx, &dto.OrderDispatchByGrabIn{
 			OrderID: in.OrderID,
 			Version: in.Version,
 		})
