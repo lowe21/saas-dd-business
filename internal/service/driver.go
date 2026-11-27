@@ -167,6 +167,18 @@ type (
 		//   - out.ApplicationID: 申请编号
 		//   - err: 错误
 		ApplicationSubmit(ctx context.Context, in *dto.DriverApplicationSubmitIn) (out *dto.DriverApplicationSubmitOut, err error)
+		// AvailableList 可接单司机列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - err: 错误
+		AvailableList(ctx context.Context, in *dto.DriverAvailableListIn) (out *dto.DriverAvailableListOut, err error)
 		// GetLocation 获取司机定位
 		//
 		// 参数:

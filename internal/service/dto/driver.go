@@ -137,6 +137,24 @@ type (
 )
 
 type (
+	DriverAvailableListIn struct {
+		RegionID  string  // 区域编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+	DriverAvailableListOut struct {
+		List []*DriverAvailableItem // 列表
+	}
+	DriverAvailableItem struct {
+		DriverID string  // 司机编号
+		Name     string  // 名称
+		Rate     float64 // 评分
+		Distance float64 // 距离；单位：公里
+		Version  int     // 乐观锁版本号
+	}
+)
+
+type (
 	DriverGetLocationIn struct {
 		DriverID string // 司机编号
 	}
