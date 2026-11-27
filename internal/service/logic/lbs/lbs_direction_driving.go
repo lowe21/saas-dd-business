@@ -64,8 +64,8 @@ func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingI
 	if err = value.Scan(route); err != nil {
 		return
 	}
-
 	steps := make([]*dto.LBSDirectionDrivingStep, len(route.Steps))
+
 	for i, step := range route.Steps {
 		polyline := make([]*dto.LBSDirectionDrivingPoint, len(step.Polyline))
 		for j, point := range step.Polyline {
