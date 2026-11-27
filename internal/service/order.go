@@ -73,6 +73,17 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error)
+		// CancelBySystem 系统取消订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.CancelReason: 取消原因
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemIn) (out *dto.OrderCancelBySystemOut, err error)
 		// CancelByUser 用户取消订单
 		//
 		// 参数:

@@ -82,6 +82,15 @@ type (
 )
 
 type (
+	OrderCancelBySystemIn struct {
+		OrderID      string // 订单编号
+		CancelReason string // 取消原因
+		Version      int    // 乐观锁版本号
+	}
+	OrderCancelBySystemOut struct{}
+)
+
+type (
 	OrderCancelByUserIn struct {
 		UserID       string // 用户编号
 		OrderID      string // 订单编号

@@ -123,6 +123,49 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 
 	if err = model.Transaction[po.OrderDispatch](ctx, dao.OrderDispatch, func(ctx context.Context, _ gdb.TX) (err error) {
 		now = gtime.Now()
+
+		if orderInfoOut.Status == constant.OrderStatusCreated {
+			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+				Status:       constant.OrderStatusDispatching,
+				DispatchedAt: now,
+				Version: gdb.Counter{
+					Field: dao.Order.Version,
+					Value: 1,
+				},
+			}, model.WithUK(gdb.Map{
+				dao.Order.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.Order.Status:  orderInfoOut.Status,
+				dao.Order.Version: orderInfoOut.Version,
+			})); err != nil {
+				return
+			}
+
+			if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+				OrderId:      in.OrderID,
+				OperatorType: constant.IdentityTypeSystem,
+				OperatorName: "系统",
+				Content:      "开始派单",
+				CreatedAt:    now,
+			}); err != nil {
+				return
+			}
+		} else {
+			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+				Version: gdb.Counter{
+					Field: dao.Order.Version,
+					Value: 1,
+				},
+			}, model.WithUK(gdb.Map{
+				dao.Order.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.Order.Status:  orderInfoOut.Status,
+				dao.Order.Version: orderInfoOut.Version,
+			})); err != nil {
+				return
+			}
+		}
+
 		nextAt = gtime.New()
 
 		for _, entity := range entities {
@@ -195,48 +238,6 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 				return
 			}
 			offeredList = append(offeredList, availableItem)
-		}
-
-		if orderInfoOut.Status == constant.OrderStatusCreated {
-			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-				Status:       constant.OrderStatusDispatching,
-				DispatchedAt: now,
-				Version: gdb.Counter{
-					Field: dao.Order.Version,
-					Value: 1,
-				},
-			}, model.WithUK(gdb.Map{
-				dao.Order.OrderId: in.OrderID,
-			}), model.WithCondition(gdb.Map{
-				dao.Order.Status:  orderInfoOut.Status,
-				dao.Order.Version: orderInfoOut.Version,
-			})); err != nil {
-				return
-			}
-
-			if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
-				OrderId:      in.OrderID,
-				OperatorType: constant.IdentityTypeSystem,
-				OperatorName: "系统",
-				Content:      "开始派单",
-				CreatedAt:    now,
-			}); err != nil {
-				return
-			}
-		} else {
-			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-				Version: gdb.Counter{
-					Field: dao.Order.Version,
-					Value: 1,
-				},
-			}, model.WithUK(gdb.Map{
-				dao.Order.OrderId: in.OrderID,
-			}), model.WithCondition(gdb.Map{
-				dao.Order.Status:  orderInfoOut.Status,
-				dao.Order.Version: orderInfoOut.Version,
-			})); err != nil {
-				return
-			}
 		}
 
 		now = gtime.Now()
