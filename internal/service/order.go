@@ -151,7 +151,7 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error)
-		// Dispatch 派单
+		// DispatchByGrab 抢单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -161,7 +161,50 @@ type (
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		Dispatch(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		DispatchByGrab(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		// DispatchByMixed 混合派单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.Version: 乐观锁版本号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DispatchByMixed(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		// DispatchBySystem 系统派单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.Version: 乐观锁版本号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DispatchBySystem(ctx context.Context, in *dto.OrderDispatchIn) (out *dto.OrderDispatchOut, err error)
+		// DispatchFail 派单失败
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.Version: 乐观锁版本号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (out *dto.OrderDispatchFailOut, err error)
+		// DispatchFinish 派单结束
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishIn) (out *dto.OrderDispatchFinishOut, err error)
 		// DispatchInfo 派单信息
 		//
 		// 参数:

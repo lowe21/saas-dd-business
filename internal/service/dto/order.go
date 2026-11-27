@@ -164,13 +164,28 @@ type (
 )
 
 type (
+	OrderDispatchFailIn struct {
+		OrderID string // 订单编号
+		Version int    // 乐观锁版本号
+	}
+	OrderDispatchFailOut struct{}
+)
+
+type (
+	OrderDispatchFinishIn struct {
+		OrderID string // 订单编号
+	}
+	OrderDispatchFinishOut struct{}
+)
+
+type (
 	OrderDispatchInfoIn struct {
 		OrderID string // 订单编号
 	}
 	OrderDispatchInfoOut struct {
 		Round      int         // 轮次
-		NextAt     *gtime.Time // 下次执行时间
-		DeadlineAt *gtime.Time // 派单截止时间
+		NextAt     *gtime.Time // 下次时间
+		DeadlineAt *gtime.Time // 截止时间
 		Version    int         // 乐观锁版本号
 	}
 )
