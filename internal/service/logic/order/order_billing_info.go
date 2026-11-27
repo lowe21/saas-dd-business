@@ -33,6 +33,12 @@ import (
 // - out.Version: 乐观锁版本号
 // - err: 错误
 func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error) {
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.OrderBillingInfoOut{}
+		}
+	}()
+
 	key := constant.OrderBillingKey + ":" + in.OrderID
 
 	value, err := g.Redis().Get(ctx, key)
@@ -47,11 +53,7 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 	entity, err := model.FindOne[po.OrderBilling](ctx, dao.OrderBilling, model.WithUK(gdb.Map{
 		dao.OrderBilling.OrderId: in.OrderID,
 	}))
-	if err != nil {
-		return
-	}
-	if entity == nil {
-		out = &dto.OrderBillingInfoOut{}
+	if err != nil || entity == nil {
 		return
 	}
 
