@@ -40,8 +40,6 @@ import (
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - err: 错误
 func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto.OrderEstimateOut, err error) {
-	now := gtime.Now()
-
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
 		Latitude:  in.OriginLatitude,
@@ -56,6 +54,8 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 	if err != nil {
 		return
 	}
+
+	now := gtime.Now()
 
 	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
 		ModeID: regionLocationOut.ModeID,

@@ -80,18 +80,18 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 			return
 		}
 
-		otherOrderIDs := make([]string, 0)
 		monthOrderIDs := make(map[string][]string)
+		otherOrderIDs := make([]string, 0)
 
 		for _, entity := range entities {
 			orderCreatedAt := util.ParseUnique(entity.OrderId)
-			if orderCreatedAt.IsZero() {
+			if !orderCreatedAt.IsZero() {
+				if orderCreatedAt.Before(startAt) || orderCreatedAt.After(endAt) {
+					month := orderCreatedAt.Format("Y-m")
+					monthOrderIDs[month] = append(monthOrderIDs[month], entity.OrderId)
+				}
+			} else {
 				otherOrderIDs = append(otherOrderIDs, entity.OrderId)
-				continue
-			}
-			if orderCreatedAt.Before(startAt) || orderCreatedAt.After(endAt) {
-				month := orderCreatedAt.Format("Y-m")
-				monthOrderIDs[month] = append(monthOrderIDs[month], entity.OrderId)
 			}
 		}
 
@@ -135,6 +135,7 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	}
 
 	list := make([]*dto.OrderItemByDriver, len(entities))
+
 	for i, entity := range entities {
 		list[i] = &dto.OrderItemByDriver{
 			OrderID:            entity.OrderId,

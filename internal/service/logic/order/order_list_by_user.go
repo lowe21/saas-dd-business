@@ -89,6 +89,7 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 	}
 
 	list := make([]*dto.OrderItemByUser, len(entities))
+
 	for i, entity := range entities {
 		list[i] = &dto.OrderItemByUser{
 			OrderID:            entity.OrderId,
