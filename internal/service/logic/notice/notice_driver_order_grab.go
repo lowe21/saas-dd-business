@@ -25,7 +25,7 @@ import (
 func (n *Notice) DriverOrderGrab(ctx context.Context, in *dto.NoticeDriverOrderGrabIn) (out *dto.NoticeDriverOrderGrabOut, err error) {
 	if err = socket.Notice(ctx, socket.Message(
 		uuid.NewV7().String(),
-		"driverOrderGrab",
+		"orderGrab",
 		in,
 	), []string{in.DriverID}, constant.IdentityTypeDriver); err != nil {
 		return

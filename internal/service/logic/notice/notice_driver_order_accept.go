@@ -25,7 +25,7 @@ import (
 func (n *Notice) DriverOrderAccept(ctx context.Context, in *dto.NoticeDriverOrderAcceptIn) (out *dto.NoticeDriverOrderAcceptOut, err error) {
 	if err = socket.Notice(ctx, socket.Message(
 		uuid.NewV7().String(),
-		"driverOrderAccept",
+		"orderAccept",
 		in,
 	), []string{in.DriverID}, constant.IdentityTypeDriver); err != nil {
 		return
