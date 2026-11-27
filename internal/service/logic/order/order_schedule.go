@@ -27,7 +27,7 @@ import (
 //   - err: 错误
 func (o *Order) Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.OrderScheduleOut, err error) {
 	entities, err := model.FindAll[po.OrderDispatch](ctx, dao.OrderDispatch, model.WithFields(
-		dao.OrderDispatch.OrderId, dao.OrderDispatch.Version,
+		dao.OrderDispatch.OrderId, dao.OrderDispatch.DispatchPolicy, dao.OrderDispatch.Version,
 	), model.WithCondition(gdb.Map{
 		model.WhereLTE(dao.OrderDispatch.NextAt): gtime.Now().Add(-constant.OrderDispatchFallbackDelay),
 	}), model.WithOrder(
@@ -39,8 +39,9 @@ func (o *Order) Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.
 
 	for _, entity := range entities {
 		if _, svcErr := service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
-			OrderID: entity.OrderId,
-			Version: entity.Version,
+			OrderID:        entity.OrderId,
+			DispatchPolicy: entity.DispatchPolicy,
+			Version:        entity.Version,
 		}); svcErr != nil {
 			g.Log().Error(ctx, svcErr)
 		}

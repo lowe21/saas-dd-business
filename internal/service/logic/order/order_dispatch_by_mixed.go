@@ -71,9 +71,10 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchIn) (o
 	}
 	if orderDispatchInfoOut.NextAt.After(now) {
 		_, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
-			OrderID: in.OrderID,
-			Version: in.Version,
-			Delay:   orderDispatchInfoOut.NextAt.Sub(now).Milliseconds(),
+			OrderID:        in.OrderID,
+			DispatchPolicy: orderDispatchInfoOut.DispatchPolicy,
+			Version:        in.Version,
+			Delay:          orderDispatchInfoOut.NextAt.Sub(now).Milliseconds(),
 		})
 		return
 	}
@@ -329,9 +330,10 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchIn) (o
 	}
 
 	if _, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
-		OrderID: in.OrderID,
-		Version: in.Version + 1,
-		Delay:   nextAt.Sub(gtime.Now()).Milliseconds(),
+		OrderID:        in.OrderID,
+		DispatchPolicy: orderDispatchInfoOut.DispatchPolicy,
+		Version:        in.Version + 1,
+		Delay:          nextAt.Sub(gtime.Now()).Milliseconds(),
 	}); err != nil {
 		return
 	}

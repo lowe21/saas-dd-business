@@ -21,26 +21,28 @@ type OrderDispatchDao struct {
 
 // OrderDispatchColumns defines and stores column names for the table dd_order_dispatch.
 type OrderDispatchColumns struct {
-	Id         string // 自增编号
-	OrderId    string // 订单编号
-	Round      string // 轮次
-	NextAt     string // 下次时间
-	DeadlineAt string // 截止时间
-	CreatedAt  string // 创建时间
-	UpdatedAt  string // 更新时间
-	Version    string // 乐观锁版本号
+	Id             string // 自增编号
+	OrderId        string // 订单编号
+	DispatchPolicy string // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+	Round          string // 轮次
+	NextAt         string // 下次时间
+	DeadlineAt     string // 截止时间
+	CreatedAt      string // 创建时间
+	UpdatedAt      string // 更新时间
+	Version        string // 乐观锁版本号
 }
 
 // orderDispatchColumns holds the columns for the table dd_order_dispatch.
 var orderDispatchColumns = OrderDispatchColumns{
-	Id:         "id",
-	OrderId:    "order_id",
-	Round:      "round",
-	NextAt:     "next_at",
-	DeadlineAt: "deadline_at",
-	CreatedAt:  "created_at",
-	UpdatedAt:  "updated_at",
-	Version:    "version",
+	Id:             "id",
+	OrderId:        "order_id",
+	DispatchPolicy: "dispatch_policy",
+	Round:          "round",
+	NextAt:         "next_at",
+	DeadlineAt:     "deadline_at",
+	CreatedAt:      "created_at",
+	UpdatedAt:      "updated_at",
+	Version:        "version",
 }
 
 // NewOrderDispatchDao creates and returns a new DAO object for table data access.

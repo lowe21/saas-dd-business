@@ -183,10 +183,11 @@ type (
 		OrderID string // 订单编号
 	}
 	OrderDispatchInfoOut struct {
-		Round      int         // 轮次
-		NextAt     *gtime.Time // 下次时间
-		DeadlineAt *gtime.Time // 截止时间
-		Version    int         // 乐观锁版本号
+		DispatchPolicy string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+		Round          int         // 轮次
+		NextAt         *gtime.Time // 下次时间
+		DeadlineAt     *gtime.Time // 截止时间
+		Version        int         // 乐观锁版本号
 	}
 )
 

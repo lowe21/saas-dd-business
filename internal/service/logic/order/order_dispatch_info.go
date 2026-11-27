@@ -21,6 +21,7 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.Round: 轮次
 //   - out.NextAt: 下次时间
 //   - out.DeadlineAt: 截止时间
@@ -45,6 +46,7 @@ func (o *Order) DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (
 //   - in.OrderID: 订单编号
 //
 // 返回:
+//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.Round: 轮次
 //   - out.NextAt: 下次时间
 //   - out.DeadlineAt: 截止时间
@@ -59,9 +61,10 @@ func (o *Order) DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfo
 	}
 
 	return &dto.OrderDispatchInfoOut{
-		Round:      entity.Round,
-		NextAt:     entity.NextAt,
-		DeadlineAt: entity.DeadlineAt,
-		Version:    entity.Version,
+		DispatchPolicy: entity.DispatchPolicy,
+		Round:          entity.Round,
+		NextAt:         entity.NextAt,
+		DeadlineAt:     entity.DeadlineAt,
+		Version:        entity.Version,
 	}, nil
 }

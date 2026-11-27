@@ -20,7 +20,7 @@ const (
 	DriverDailyOrderCancelLimit     = 3
 	OrderBillingKey                 = "order:billing"
 	OrderDispatchLimit              = 50
-	OrderDispatchLease              = 30 * time.Second
+	OrderDispatchLease              = 10 * time.Second
 	OrderDispatchTimeout            = 15 * time.Minute
 	OrderDispatchRetryDelay         = 3 * time.Second
 	OrderDispatchFallbackDelay      = 30 * time.Second

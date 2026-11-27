@@ -212,6 +212,7 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.Round: 轮次
 		//   - out.NextAt: 下次时间
 		//   - out.DeadlineAt: 截止时间
@@ -225,6 +226,7 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
+		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.Round: 轮次
 		//   - out.NextAt: 下次时间
 		//   - out.DeadlineAt: 截止时间

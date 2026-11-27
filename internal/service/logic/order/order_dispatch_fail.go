@@ -57,9 +57,10 @@ func (o *Order) DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (
 	}
 
 	if _, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
-		OrderID: in.OrderID,
-		Version: in.Version,
-		Delay:   constant.OrderDispatchRetryDelay.Milliseconds(),
+		OrderID:        in.OrderID,
+		DispatchPolicy: orderDispatchInfoOut.DispatchPolicy,
+		Version:        in.Version,
+		Delay:          constant.OrderDispatchRetryDelay.Milliseconds(),
 	}); err != nil {
 		return
 	}

@@ -164,10 +164,11 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		}
 
 		if _, err = model.Insert[po.OrderDispatch](ctx, dao.OrderDispatch, &do.OrderDispatch{
-			OrderId:    orderID,
-			NextAt:     now,
-			DeadlineAt: now.Add(constant.OrderDispatchTimeout),
-			CreatedAt:  now,
+			OrderId:        orderID,
+			DispatchPolicy: orderModeDetailsOut.DispatchPolicy,
+			NextAt:         now,
+			DeadlineAt:     now.Add(constant.OrderDispatchTimeout),
+			CreatedAt:      now,
 		}); err != nil {
 			return
 		}
@@ -191,7 +192,8 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	}
 
 	if _, svcErr := service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
-		OrderID: orderID,
+		OrderID:        orderID,
+		DispatchPolicy: orderModeDetailsOut.DispatchPolicy,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
 	}
