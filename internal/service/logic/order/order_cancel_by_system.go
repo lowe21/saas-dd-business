@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -101,6 +102,15 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		return
 	}); err != nil {
 		return
+	}
+
+	if _, svcErr := service.Notice().UserOrderCancelled(ctx, &dto.NoticeUserOrderCancelledIn{
+		UserID:       orderInfoOut.UserID,
+		OrderID:      in.OrderID,
+		CancelType:   constant.CancelTypeSystem,
+		CancelReason: in.CancelReason,
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
 	}
 
 	return &dto.OrderCancelBySystemOut{}, nil

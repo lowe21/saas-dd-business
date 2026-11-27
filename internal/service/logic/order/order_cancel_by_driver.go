@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/text/gstr"
 
@@ -159,6 +160,15 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 	if cancelCountLeft < 0 {
 		// TODO 扣减司机评分
 		cancelCountLeft = 0
+	}
+
+	if _, svcErr := service.Notice().UserOrderCancelled(ctx, &dto.NoticeUserOrderCancelledIn{
+		UserID:       orderInfoOut.UserID,
+		OrderID:      in.OrderID,
+		CancelType:   constant.CancelTypeDriver,
+		CancelReason: in.CancelReason,
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
 	}
 
 	return &dto.OrderCancelByDriverOut{

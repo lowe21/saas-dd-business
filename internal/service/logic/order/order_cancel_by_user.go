@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -204,6 +205,17 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		return
 	}); err != nil {
 		return
+	}
+
+	if orderInfoOut.DriverID != "" {
+		if _, svcErr := service.Notice().DriverOrderCancelled(ctx, &dto.NoticeDriverOrderCancelledIn{
+			DriverID:     orderInfoOut.DriverID,
+			OrderID:      in.OrderID,
+			CancelType:   constant.CancelTypeUser,
+			CancelReason: in.CancelReason,
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
+		}
 	}
 
 	return &dto.OrderCancelByUserOut{

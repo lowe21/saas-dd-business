@@ -55,7 +55,7 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.UserID: 司机编号
+		//   - in.UserID: 用户编号
 		//   - in.OrderID: 订单编号
 		//   - in.CancelType: 取消类型；DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 		//   - in.CancelReason: 取消原因

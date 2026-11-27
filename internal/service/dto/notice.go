@@ -32,10 +32,10 @@ type (
 
 type (
 	NoticeUserOrderCancelledIn struct {
-		UserID       string `json:"userID"`        // 司机编号
-		OrderID      string `json:"orderID"`       // 订单编号
-		CancelType   string `json:"cancelType"`    // 取消类型；DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
-		CancelReason string `json:"originAddress"` // 取消原因
+		UserID       string `json:"userID"`       // 用户编号
+		OrderID      string `json:"orderID"`      // 订单编号
+		CancelType   string `json:"cancelType"`   // 取消类型；DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
+		CancelReason string `json:"cancelReason"` // 取消原因
 	}
 	NoticeUserOrderCancelledOut struct{}
 )
