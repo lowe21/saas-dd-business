@@ -31,8 +31,6 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error) {
-	now := gtime.Now()
-
 	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
 		DriverID: in.DriverID,
 		OrderID:  in.OrderID,
@@ -49,6 +47,13 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 
 	if gstr.SubStr(in.OrderID, -4) != in.OrderIDSuffix {
 		err = errcode.New(errcode.ErrValidationFailed, "订单编号后四位错误")
+		return
+	}
+
+	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
 		return
 	}
 
@@ -79,12 +84,15 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
 			dao.DriverWork.OrderId: in.OrderID,
+			dao.DriverWork.Version: driverWorkInfoOut.Version,
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
 				err = errcode.New(err, "取消订单失败")
 			}
 			return
 		}
+
+		now := gtime.Now()
 
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			TotalAmount:  0,
