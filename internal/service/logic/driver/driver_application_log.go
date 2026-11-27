@@ -32,6 +32,7 @@ func (d *Driver) ApplicationLog(ctx context.Context, in *dto.DriverApplicationLo
 	}
 
 	list := make([]*dto.DriverApplicationLogItem, len(entities))
+
 	for i, entity := range entities {
 		list[i] = &dto.DriverApplicationLogItem{
 			OperatorID:   entity.OperatorId,

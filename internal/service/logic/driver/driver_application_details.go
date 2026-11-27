@@ -18,25 +18,23 @@ import (
 //   - out.LogList: 日志列表
 //   - err: 错误
 func (d *Driver) ApplicationDetails(ctx context.Context, in *dto.DriverApplicationDetailsIn) (out *dto.DriverApplicationDetailsOut, err error) {
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.DriverApplicationDetailsOut{}
+		}
+	}()
+
 	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
 		DriverID: in.DriverID,
 	})
-	if err != nil {
-		return
-	}
-	if driverInfoOut.ApplicationID == "" {
-		out = &dto.DriverApplicationDetailsOut{}
+	if err != nil || driverInfoOut.ApplicationID == "" {
 		return
 	}
 
 	driverApplicationInfoOut, err := service.Driver().ApplicationInfoOrNil(ctx, &dto.DriverApplicationInfoIn{
 		ApplicationID: driverInfoOut.ApplicationID,
 	})
-	if err != nil {
-		return
-	}
-	if driverApplicationInfoOut == nil {
-		out = &dto.DriverApplicationDetailsOut{}
+	if err != nil || driverApplicationInfoOut == nil {
 		return
 	}
 

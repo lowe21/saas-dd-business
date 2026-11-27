@@ -29,16 +29,18 @@ import (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (d *Driver) WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *dto.DriverWorkInfoOut, err error) {
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.DriverWorkInfoOut{
+				Status: constant.DriverWorkStatusIdle,
+			}
+		}
+	}()
+
 	entity, err := model.FindOne[po.DriverWork](ctx, dao.DriverWork, model.WithUK(gdb.Map{
 		dao.DriverWork.DriverId: in.DriverID,
 	}))
-	if err != nil {
-		return
-	}
-	if entity == nil {
-		out = &dto.DriverWorkInfoOut{
-			Status: constant.DriverWorkStatusIdle,
-		}
+	if err != nil || entity == nil {
 		return
 	}
 

@@ -34,17 +34,19 @@ func (d *Driver) StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisti
 		date = gtime.Now().Format("Y-m-d")
 	}
 
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.DriverStatisticsDailyInfoOut{
+				Date: date,
+			}
+		}
+	}()
+
 	entity, err := model.FindOne[po.DriverStatisticsDaily](ctx, dao.DriverStatisticsDaily, model.WithUK(gdb.Map{
 		dao.DriverStatisticsDaily.DriverId: in.DriverID,
 		dao.DriverStatisticsDaily.Date:     date,
 	}))
-	if err != nil {
-		return
-	}
-	if entity == nil {
-		out = &dto.DriverStatisticsDailyInfoOut{
-			Date: date,
-		}
+	if err != nil || entity == nil {
 		return
 	}
 
