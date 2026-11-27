@@ -24,7 +24,7 @@ type OrderDispatchDriverColumns struct {
 	Id        string // 自增编号
 	OrderId   string // 订单编号
 	DriverId  string // 司机编号
-	Status    string // 状态
+	Status    string // 状态；NOTIFIED=已通知，EXPIRED=已过期
 	ExpiredAt string // 过期时间
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间

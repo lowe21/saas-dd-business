@@ -15,7 +15,7 @@ type OrderDispatchDriver struct {
 	Id        any         // 自增编号
 	OrderId   any         // 订单编号
 	DriverId  any         // 司机编号
-	Status    any         // 状态
+	Status    any         // 状态；NOTIFIED=已通知，EXPIRED=已过期
 	ExpiredAt *gtime.Time // 过期时间
 	CreatedAt *gtime.Time // 创建时间
 	UpdatedAt *gtime.Time // 更新时间
