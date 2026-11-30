@@ -24,6 +24,8 @@ import (
 //   - ctx: 上下文
 //   - in.DriverID: 司机编号
 //   - in.OrderID: 订单编号
+//   - in.Longitude: 经度
+//   - in.Latitude: 纬度
 //
 // 返回:
 // - out: 无
@@ -133,6 +135,8 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			OperatorType: constant.IdentityTypeDriver,
 			OperatorName: driverInfoOut.Name,
 			Content:      "接单成功",
+			Longitude:    in.Longitude,
+			Latitude:     in.Latitude,
 			CreatedAt:    now,
 		}); err != nil {
 			return

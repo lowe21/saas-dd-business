@@ -18,6 +18,8 @@ type (
 		//   - ctx: 上下文
 		//   - in.DriverID: 司机编号
 		//   - in.OrderID: 订单编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
 		//
 		// 返回:
 		// - out: 无

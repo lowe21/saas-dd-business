@@ -10,7 +10,9 @@ type (
 	OrderAcceptReq struct {
 		g.Meta `method:"post" path:"/order/accept" auth:"true" security:"jwt" tags:"司机" summary:"接单"`
 		*jwt.Payload
-		OrderID string `json:"orderID" valid:"required" description:"订单编号"`
+		OrderID   string  `json:"orderID"   valid:"required"                description:"订单编号"`
+		Longitude float64 `json:"longitude" valid:"required|between:73,136" description:"经度"`
+		Latitude  float64 `json:"latitude"  valid:"required|between:3,54"   description:"纬度"`
 	}
 	OrderAcceptRes struct{}
 )
