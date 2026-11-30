@@ -166,9 +166,10 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		cancelCountLeft = 0
 	}
 
-	if _, svcErr := service.Notice().UserOrderCancelled(ctx, &dto.NoticeUserOrderCancelledIn{
+	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
 		UserID:       orderInfoOut.UserID,
 		OrderID:      in.OrderID,
+		Status:       constant.OrderStatusCancelled,
 		CancelType:   constant.CancelTypeDriver,
 		CancelReason: in.CancelReason,
 	}); svcErr != nil {

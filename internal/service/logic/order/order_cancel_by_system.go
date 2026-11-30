@@ -104,9 +104,10 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		return
 	}
 
-	if _, svcErr := service.Notice().UserOrderCancelled(ctx, &dto.NoticeUserOrderCancelledIn{
+	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
 		UserID:       orderInfoOut.UserID,
 		OrderID:      in.OrderID,
+		Status:       constant.OrderStatusCancelled,
 		CancelType:   constant.CancelTypeSystem,
 		CancelReason: in.CancelReason,
 	}); svcErr != nil {

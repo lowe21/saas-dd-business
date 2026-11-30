@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -180,6 +181,14 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			}
 		}
 		return
+	}
+
+	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
+		UserID:  orderInfoOut.UserID,
+		OrderID: in.OrderID,
+		Status:  constant.OrderStatusAccepted,
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
 	}
 
 	return &dto.OrderAcceptByDriverOut{}, nil
