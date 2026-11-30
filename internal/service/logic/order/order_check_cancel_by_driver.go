@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CheckCancelByDriver 司机检查取消订单
+// CheckCancelByDriver 司机取消订单检查
 //
 // 参数:
 //   - ctx: 上下文

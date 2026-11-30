@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CheckCancelByUser 用户检查取消订单
+// CheckCancelByUser 用户取消订单检查
 //
 // 参数:
 //   - ctx: 上下文
