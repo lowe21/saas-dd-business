@@ -295,7 +295,7 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 			model.WhereGT(dao.OrderDispatch.DeadlineAt): now,
 			dao.OrderDispatch.Version:                   in.Version,
 		}))
-	}, model.WithTXRetries(2)); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			_, err = service.Order().DispatchFail(ctx, &dto.OrderDispatchFailIn{
 				OrderID: in.OrderID,

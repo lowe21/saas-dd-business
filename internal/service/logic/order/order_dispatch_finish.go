@@ -71,7 +71,7 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 			dao.OrderDispatch.OrderId: in.OrderID,
 		}))
 		return
-	}, model.WithTXRetries(2)); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		return
 	}
 

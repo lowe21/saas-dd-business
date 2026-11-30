@@ -157,7 +157,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		}
 		cancelCountLeft = constant.DriverDailyOrderCancelLimit - entity.CancelCount
 		return
-	}, model.WithTXRetries(2)); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		return
 	}
 

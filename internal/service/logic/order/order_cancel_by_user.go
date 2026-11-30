@@ -203,7 +203,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		}
 		cancelCountLeft = max(constant.UserDailyOrderCancelLimit-entity.CancelCount, 0)
 		return
-	}, model.WithTXRetries(2)); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		return
 	}
 
