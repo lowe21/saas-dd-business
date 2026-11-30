@@ -4,9 +4,10 @@ go 1.27
 
 require (
 	github.com/gogf/gf/v2 v2.10.5
-	github.com/lowe21/lxv v0.0.0-20261124004727-556be5c6277e
+	github.com/lowe21/lxv v0.0.0-20261130030417-194d15c1b1e9
 	github.com/shopspring/decimal v1.6.0
 	github.com/tidwall/geojson v1.4.6
+	golang.org/x/sync v0.25.0
 )
 
 require (
@@ -116,7 +117,7 @@ require (
 	github.com/prometheus/procfs v0.12.0 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/quic-go/quic-go v0.61.0 // indirect
-	github.com/rabbitmq/amqp091-go v1.16.0 // indirect
+	github.com/rabbitmq/amqp091-go v1.17.0 // indirect
 	github.com/redis/go-redis/v9 v9.23.0 // indirect
 	github.com/shirou/gopsutil/v3 v3.24.5 // indirect
 	github.com/shoenig/go-m1cpu v0.2.2 // indirect
@@ -156,7 +157,6 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
