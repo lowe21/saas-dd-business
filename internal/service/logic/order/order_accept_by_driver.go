@@ -1,0 +1,186 @@
+package order
+
+import (
+	"context"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/os/gtime"
+
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+)
+
+// AcceptByDriver 司机接单
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.DriverID: 司机编号
+//   - in.OrderID: 订单编号
+//
+// 返回:
+// - out: 无
+// - err: 错误
+func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverIn) (out *dto.OrderAcceptByDriverOut, err error) {
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+		OrderID: in.OrderID,
+	})
+	if err != nil {
+		return
+	}
+	if orderInfoOut.Status != constant.OrderStatusDispatching {
+		switch {
+		case orderInfoOut.Status == constant.OrderStatusCancelled:
+			err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+		case orderInfoOut.DriverID == in.DriverID:
+			err = errcode.New(errcode.ErrValidationFailed, "已接单")
+		case orderInfoOut.DriverID != "":
+			err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
+		}
+		return
+	}
+
+	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+	if driverInfoOut.Status != constant.DriverStatusNormal {
+		err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
+		return
+	}
+
+	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+	if driverWorkInfoOut.RegionID != orderInfoOut.RegionID {
+		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
+		return
+	}
+	if !driverWorkInfoOut.IsListening {
+		err = errcode.New(errcode.ErrValidationFailed, "未开启听单")
+		return
+	}
+	if driverWorkInfoOut.OrderID != "" || driverWorkInfoOut.Status != constant.DriverWorkStatusWaitingAccept {
+		if driverWorkInfoOut.OrderID != "" {
+			err = errcode.New(errcode.ErrValidationFailed, "已接单")
+		} else {
+			err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
+		}
+		return
+	}
+
+	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		now := gtime.Now()
+
+		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+			DriverId:          in.DriverID,
+			DriverPhoneNumber: driverInfoOut.PhoneNumber,
+			DriverName:        driverInfoOut.Name,
+			Status:            constant.OrderStatusAccepted,
+			AcceptedAt:        now,
+			Version: gdb.Counter{
+				Field: dao.Order.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.Order.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.Order.Status:  orderInfoOut.Status,
+			dao.Order.Version: orderInfoOut.Version,
+		})); err != nil {
+			return
+		}
+
+		if err = model.DeleteOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
+			dao.OrderDispatchDriver.OrderId:  in.OrderID,
+			dao.OrderDispatchDriver.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
+			model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				err = errcode.New(errcode.ErrValidationFailed, "接单失败")
+			}
+			return
+		}
+
+		if _, err = model.Insert[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+			OrderId:   in.OrderID,
+			DriverId:  in.DriverID,
+			Status:    constant.OrderStatusAccepted,
+			CreatedAt: now,
+		}); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      in.OrderID,
+			OperatorId:   in.DriverID,
+			OperatorType: constant.IdentityTypeDriver,
+			OperatorName: driverInfoOut.Name,
+			Content:      "接单成功",
+			CreatedAt:    now,
+		}); err != nil {
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			OrderId: in.OrderID,
+			Status:  constant.DriverWorkStatusAccepted,
+			Version: gdb.Counter{
+				Field: dao.DriverWork.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId:     "",
+			dao.DriverWork.RegionId:    orderInfoOut.RegionID,
+			dao.DriverWork.IsListening: true,
+			dao.DriverWork.Status:      constant.DriverWorkStatusWaitingAccept,
+			dao.DriverWork.Version:     driverWorkInfoOut.Version,
+		})); err != nil {
+			return
+		}
+
+		_, err = service.Order().DispatchFinish(ctx, &dto.OrderDispatchFinishIn{
+			OrderID: in.OrderID,
+		})
+		return
+	}, model.WithTXRetries(1)); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
+			})
+			if err != nil {
+				return
+			}
+			switch {
+			case orderInfoOut.Status == constant.OrderStatusCancelled:
+				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+			case orderInfoOut.DriverID == in.DriverID:
+				err = errcode.New(errcode.ErrValidationFailed, "已接单")
+			case orderInfoOut.DriverID != "":
+				err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
+			default:
+				err = errcode.New(errcode.ErrValidationFailed, "接单失败")
+			}
+		}
+		return
+	}
+
+	return &dto.OrderAcceptByDriverOut{}, nil
+}

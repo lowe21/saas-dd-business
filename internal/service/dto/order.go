@@ -5,6 +5,14 @@ import (
 )
 
 type (
+	OrderAcceptByDriverIn struct {
+		DriverID string // 司机编号
+		OrderID  string // 订单编号
+	}
+	OrderAcceptByDriverOut struct{}
+)
+
+type (
 	OrderBillingInfoIn struct {
 		OrderID string // 订单编号
 	}
