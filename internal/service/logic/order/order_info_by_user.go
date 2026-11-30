@@ -33,7 +33,7 @@ import (
 //   - out.TotalAmount: 总金额；单位：元
 //   - out.IsEvaluate: 是否已评价
 //   - out.IsInvoice: 是否已开票
-//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 //   - out.PaidAt: 支付时间
 //   - out.CancelledAt: 取消时间
 //   - out.CreatedAt: 创建时间

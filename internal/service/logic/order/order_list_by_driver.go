@@ -52,7 +52,7 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	}
 	switch in.Status {
 	case constant.OrderStatusOngoing:
-		condition[dao.Order.Status] = []string{constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrived}
+		condition[dao.Order.Status] = []string{constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination}
 	case constant.OrderStatusUnpaid:
 		condition[dao.Order.Status] = constant.OrderStatusUnpaid
 	case constant.OrderStatusCompleted:

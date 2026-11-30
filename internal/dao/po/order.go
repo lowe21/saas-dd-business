@@ -40,7 +40,7 @@ type Order struct {
 	TotalAmount          float64     `json:"total_amount"           orm:"total_amount"           ` // 总金额；单位：元
 	IsEvaluate           int         `json:"is_evaluate"            orm:"is_evaluate"            ` // 是否已评价；0=否，1=是
 	IsInvoice            int         `json:"is_invoice"             orm:"is_invoice"             ` // 是否已开票；0=否，1=是
-	Status               string      `json:"status"                 orm:"status"                 ` // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+	Status               string      `json:"status"                 orm:"status"                 ` // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	CancelType           string      `json:"cancel_type"            orm:"cancel_type"            ` // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 	CancelReason         string      `json:"cancel_reason"          orm:"cancel_reason"          ` // 取消原因
 	DispatchedAt         *gtime.Time `json:"dispatched_at"          orm:"dispatched_at"          ` // 派单时间

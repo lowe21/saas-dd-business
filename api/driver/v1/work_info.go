@@ -12,9 +12,10 @@ type (
 		*jwt.Payload
 	}
 	WorkInfoRes struct {
-		OrderID  string `json:"orderID"  description:"订单编号"`
-		RegionID string `json:"regionID" description:"区域编号"`
-		IsOnline bool   `json:"isOnline" description:"是否在线"`
-		Status   string `json:"status"   description:"状态；NOT_LISTENING=未听单，LISTENING=听单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达"`
+		OrderID     string `json:"orderID"     description:"订单编号"`
+		RegionID    string `json:"regionID"    description:"区域编号"`
+		IsOnline    bool   `json:"isOnline"    description:"是否在线"`
+		IsListening bool   `json:"isListening" description:"是否听单"`
+		Status      string `json:"status"      description:"状态；IDLE=空闲，WAITING_ACCEPT=等待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地"`
 	}
 )

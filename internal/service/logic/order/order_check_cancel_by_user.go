@@ -13,15 +13,15 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
-//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 //
 // 返回:
 //   - out: 无
 //   - err: 错误
 func (o *Order) CheckCancelByUser(_ context.Context, in *dto.OrderCheckCancelByUserIn) (out *dto.OrderCheckCancelByUserOut, err error) {
 	switch in.Status {
-	case constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting:
-	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrived:
+	case constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting:
+	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination:
 		err = errcode.New(errcode.ErrValidationFailed, "订单进行中不能取消")
 		return
 	case constant.OrderStatusCancelled:

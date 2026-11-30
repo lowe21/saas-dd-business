@@ -20,6 +20,6 @@ type (
 		DestinationLongitude float64 `json:"destinationLongitude" description:"目的地经度"`
 		DestinationLatitude  float64 `json:"destinationLatitude"  description:"目的地纬度"`
 		TotalAmount          float64 `json:"totalAmount"          description:"总金额；单位：元"`
-		Status               string  `json:"status"               description:"状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
+		Status               string  `json:"status"               description:"状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
 	}
 )

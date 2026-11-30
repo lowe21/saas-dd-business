@@ -88,19 +88,20 @@ const (
 
 // 订单状态
 const (
-	OrderStatusCreated       = "CREATED"        // 已下单
-	OrderStatusDispatching   = "DISPATCHING"    // 派单中
-	OrderStatusAccepted      = "ACCEPTED"       // 已接单
-	OrderStatusReadied       = "READIED"        // 已就位
-	OrderStatusWaiting       = "WAITING"        // 等候中
-	OrderStatusDriving       = "DRIVING"        // 行驶中
-	OrderStatusWaitingMidway = "WAITING_MIDWAY" // 中途等候
-	OrderStatusArrived       = "ARRIVED"        // 已到达
-	OrderStatusUnpaid        = "UNPAID"         // 未支付
-	OrderStatusPaid          = "PAID"           // 已支付
-	OrderStatusCancelled     = "CANCELLED"      // 已取消
-	OrderStatusOngoing       = "ONGOING"        // 进行中
-	OrderStatusCompleted     = "COMPLETED"      // 已完成
+	OrderStatusCreated            = "CREATED"             // 已下单
+	OrderStatusDispatching        = "DISPATCHING"         // 派单中
+	OrderStatusAccepted           = "ACCEPTED"            // 已接单
+	OrderStatusGoingOrigin        = "GOING_ORIGIN"        // 前往出发地
+	OrderStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 已到达出发地
+	OrderStatusWaiting            = "WAITING"             // 等候中
+	OrderStatusDriving            = "DRIVING"             // 行驶中
+	OrderStatusWaitingMidway      = "WAITING_MIDWAY"      // 中途等候
+	OrderStatusArrivedDestination = "ARRIVED_DESTINATION" // 已到达目的地
+	OrderStatusUnpaid             = "UNPAID"              // 未支付
+	OrderStatusPaid               = "PAID"                // 已支付
+	OrderStatusCancelled          = "CANCELLED"           // 已取消
+	OrderStatusOngoing            = "ONGOING"             // 进行中
+	OrderStatusCompleted          = "COMPLETED"           // 已完成
 )
 
 // 派单策略

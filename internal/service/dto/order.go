@@ -133,14 +133,14 @@ type (
 
 type (
 	OrderCheckCancelByDriverIn struct {
-		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	}
 	OrderCheckCancelByDriverOut struct{}
 )
 
 type (
 	OrderCheckCancelByUserIn struct {
-		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	}
 	OrderCheckCancelByUserOut struct{}
 )
@@ -297,7 +297,7 @@ type (
 		TotalAmount          float64     // 总金额；单位：元
 		IsEvaluate           bool        // 是否已评价
 		IsInvoice            bool        // 是否已开票
-		Status               string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status               string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		CancelType           string      // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
 		CancelReason         string      // 取消原因
 		DispatchedAt         *gtime.Time // 派单时间
@@ -333,7 +333,7 @@ type (
 		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		PaymentAmount        float64     // 支付金额；单位：元
 		TotalAmount          float64     // 总金额；单位：元
-		Status               string      // 状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status               string      // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		CancelType           string      // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 		CancelReason         string      // 取消原因
 		PaidAt               *gtime.Time // 支付时间
@@ -365,7 +365,7 @@ type (
 		TotalAmount          float64     // 总金额；单位：元
 		IsEvaluate           bool        // 是否已评价
 		IsInvoice            bool        // 是否已开票
-		Status               string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status               string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		PaidAt               *gtime.Time // 支付时间
 		CancelledAt          *gtime.Time // 取消时间
 		CreatedAt            *gtime.Time // 创建时间
@@ -391,7 +391,7 @@ type (
 		OriginAddress      string      // 出发地
 		DestinationAddress string      // 目的地
 		TotalAmount        float64     // 总金额；单位：元
-		Status             string      // 状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status             string      // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		CreatedAt          *gtime.Time // 创建时间
 	}
 )
@@ -414,7 +414,7 @@ type (
 		OriginAddress      string      // 出发地
 		DestinationAddress string      // 目的地
 		TotalAmount        float64     // 总金额；单位：元
-		Status             string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status             string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		CreatedAt          *gtime.Time // 创建时间
 	}
 )
@@ -512,7 +512,7 @@ type (
 		DestinationLongitude float64 // 目的地经度
 		DestinationLatitude  float64 // 目的地纬度
 		TotalAmount          float64 // 总金额；单位：元
-		Status               string  // 状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status               string  // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	}
 )
 
@@ -529,7 +529,7 @@ type (
 		DestinationLongitude float64              // 目的地经度
 		DestinationLatitude  float64              // 目的地纬度
 		TotalAmount          float64              // 总金额；单位：元
-		Status               string               // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		Status               string               // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		DriverInfo           *OrderDriverInfo     // 司机信息
 		DriverLocation       *OrderDriverLocation // 司机定位
 	}

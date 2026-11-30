@@ -25,7 +25,7 @@ type (
 		OriginAddress      string  `json:"originAddress"      description:"出发地"`
 		DestinationAddress string  `json:"destinationAddress" description:"目的地"`
 		TotalAmount        float64 `json:"totalAmount"        description:"总金额；单位：元"`
-		Status             string  `json:"status"             description:"状态；ACCEPTED=已接单，READIED=已就位，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED=已到达，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
+		Status             string  `json:"status"             description:"状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
 		CreatedAt          string  `json:"createdAt"          description:"创建时间"`
 	}
 )

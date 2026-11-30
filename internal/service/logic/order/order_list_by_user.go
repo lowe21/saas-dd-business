@@ -50,7 +50,7 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 	}
 	switch in.Status {
 	case constant.OrderStatusOngoing:
-		condition[dao.Order.Status] = []string{constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusReadied, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrived, constant.OrderStatusUnpaid}
+		condition[dao.Order.Status] = []string{constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination, constant.OrderStatusUnpaid}
 	case constant.OrderStatusCompleted:
 		condition[dao.Order.Status] = constant.OrderStatusPaid
 	case constant.OrderStatusCancelled:
