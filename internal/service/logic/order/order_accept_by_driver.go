@@ -181,7 +181,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			case orderInfoOut.DriverID != "":
 				err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
 			default:
-				err = errcode.New(errcode.ErrValidationFailed, "接单失败")
+				err = errcode.New(errcode.ErrOperationFailed, "接单失败")
 			}
 		}
 		return
