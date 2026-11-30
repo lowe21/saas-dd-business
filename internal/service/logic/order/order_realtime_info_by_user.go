@@ -23,7 +23,7 @@ import (
 //   - out.DestinationLongitude: 目的地经度
 //   - out.DestinationLatitude: 目的地纬度
 //   - out.TotalAmount: 总金额；单位：元
-//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 //   - out.DriverInfo: 司机信息
 //   - out.DriverLocation: 司机定位
 //   - err: 错误

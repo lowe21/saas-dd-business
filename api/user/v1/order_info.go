@@ -29,7 +29,7 @@ type (
 		TotalAmount          float64 `json:"totalAmount"          description:"总金额；单位：元"`
 		IsEvaluate           bool    `json:"isEvaluate"           description:"是否已评价"`
 		IsInvoice            bool    `json:"isInvoice"            description:"是否已开票"`
-		Status               string  `json:"status"               description:"状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
+		Status               string  `json:"status"               description:"状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
 		PaidAt               string  `json:"paidAt"               description:"支付时间"`
 		CancelledAt          string  `json:"cancelledAt"          description:"取消时间"`
 		CreatedAt            string  `json:"createdAt"            description:"创建时间"`

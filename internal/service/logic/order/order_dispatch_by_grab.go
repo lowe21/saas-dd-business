@@ -126,8 +126,8 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 
 		if orderInfoOut.Status == constant.OrderStatusCreated {
 			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-				Status:       constant.OrderStatusDispatching,
-				DispatchedAt: now,
+				Status:        constant.OrderStatusDispatching,
+				DispatchingAt: now,
 				Version: gdb.Counter{
 					Field: dao.Order.Version,
 					Value: 1,

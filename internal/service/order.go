@@ -137,7 +137,7 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//
 		// 返回:
 		//   - out: 无
@@ -147,7 +147,7 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - in.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//
 		// 返回:
 		//   - out: 无
@@ -359,14 +359,15 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.IsEvaluate: 是否已评价
 		//   - out.IsInvoice: 是否已开票
-		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
 		//   - out.CancelReason: 取消原因
-		//   - out.DispatchedAt: 派单时间
+		//   - out.DispatchingAt: 派单时间
 		//   - out.AcceptedAt: 接单时间
-		//   - out.ReadiedAt: 就位时间
-		//   - out.DrivenAt: 行驶时间
-		//   - out.ArrivedAt: 到达时间
+		//   - out.GoingOriginAt: 前往出发地时间
+		//   - out.ArrivedOriginAt: 到达出发地时间
+		//   - out.DrivingAt: 行驶时间
+		//   - out.ArrivedDestinationAt: 到达目的地时间
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
@@ -408,14 +409,15 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.IsEvaluate: 是否已评价
 		//   - out.IsInvoice: 是否已开票
-		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=管理员取消，SYSTEM=系统取消
 		//   - out.CancelReason: 取消原因
-		//   - out.DispatchedAt: 派单时间
+		//   - out.DispatchingAt: 派单时间
 		//   - out.AcceptedAt: 接单时间
-		//   - out.ReadiedAt: 就位时间
-		//   - out.DrivenAt: 行驶时间
-		//   - out.ArrivedAt: 到达时间
+		//   - out.GoingOriginAt: 前往出发地时间
+		//   - out.ArrivedOriginAt: 到达出发地时间
+		//   - out.DrivingAt: 行驶时间
+		//   - out.ArrivedDestinationAt: 到达目的地时间
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
@@ -445,7 +447,7 @@ type (
 		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		//   - out.PaymentAmount: 支付金额；单位：元
 		//   - out.TotalAmount: 总金额；单位：元
-		//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 		//   - out.CancelReason: 取消原因
 		//   - out.PaidAt: 支付时间
@@ -478,7 +480,7 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.IsEvaluate: 是否已评价
 		//   - out.IsInvoice: 是否已开票
-		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
@@ -619,7 +621,7 @@ type (
 		//   - out.DestinationLongitude: 目的地经度
 		//   - out.DestinationLatitude: 目的地纬度
 		//   - out.TotalAmount: 总金额；单位：元
-		//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - err: 错误
 		RealTimeInfoByDriver(ctx context.Context, in *dto.OrderRealtimeInfoByDriverIn) (out *dto.OrderRealtimeInfoByDriverOut, err error)
 		// RealTimeInfoByUser 用户订单实时信息
@@ -637,7 +639,7 @@ type (
 		//   - out.DestinationLongitude: 目的地经度
 		//   - out.DestinationLatitude: 目的地纬度
 		//   - out.TotalAmount: 总金额；单位：元
-		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		//   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.DriverInfo: 司机信息
 		//   - out.DriverLocation: 司机定位
 		//   - err: 错误

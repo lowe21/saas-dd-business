@@ -70,14 +70,15 @@ const (
 
 // 司机工作状态
 const (
-	DriverWorkStatusIdle          = "IDLE"           // 空闲
-	DriverWorkStatusWaitingAccept = "WAITING_ACCEPT" // 等待接单
-	DriverWorkStatusAccepted      = "ACCEPTED"       // 已接单
-	DriverWorkStatusReadied       = "READIED"        // 已就位
-	DriverWorkStatusWaiting       = "WAITING"        // 等候中
-	DriverWorkStatusDriving       = "DRIVING"        // 行驶中
-	DriverWorkStatusWaitingMidway = "WAITING_MIDWAY" // 中途等候
-	DriverWorkStatusArrived       = "ARRIVED"        // 已到达
+	DriverWorkStatusIdle               = "IDLE"                // 空闲
+	DriverWorkStatusWaitingAccept      = "WAITING_ACCEPT"      // 等待接单
+	DriverWorkStatusAccepted           = "ACCEPTED"            // 已接单
+	DriverWorkStatusGoingOrigin        = "GOING_ORIGIN"        // 前往出发地
+	DriverWorkStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 到达出发地
+	DriverWorkStatusWaiting            = "WAITING"             // 等候中
+	DriverWorkStatusDriving            = "DRIVING"             // 行驶中
+	DriverWorkStatusWaitingMidway      = "WAITING_MIDWAY"      // 中途等候
+	DriverWorkStatusArrivedDestination = "ARRIVED_DESTINATION" // 到达目的地
 )
 
 // 订单类型
@@ -92,11 +93,11 @@ const (
 	OrderStatusDispatching        = "DISPATCHING"         // 派单中
 	OrderStatusAccepted           = "ACCEPTED"            // 已接单
 	OrderStatusGoingOrigin        = "GOING_ORIGIN"        // 前往出发地
-	OrderStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 已到达出发地
+	OrderStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 到达出发地
 	OrderStatusWaiting            = "WAITING"             // 等候中
 	OrderStatusDriving            = "DRIVING"             // 行驶中
 	OrderStatusWaitingMidway      = "WAITING_MIDWAY"      // 中途等候
-	OrderStatusArrivedDestination = "ARRIVED_DESTINATION" // 已到达目的地
+	OrderStatusArrivedDestination = "ARRIVED_DESTINATION" // 到达目的地
 	OrderStatusUnpaid             = "UNPAID"              // 未支付
 	OrderStatusPaid               = "PAID"                // 已支付
 	OrderStatusCancelled          = "CANCELLED"           // 已取消

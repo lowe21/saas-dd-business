@@ -13,7 +13,7 @@ type (
 		RegionID  string  // 区域编号
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
-		Radius    float64 // 半径：单位：公里
+		Radius    float64 // 半径；单位：公里
 	}
 	GeoSearchIdleDriverOut struct {
 		List []*GeoSearchIdleDriverItem // 列表

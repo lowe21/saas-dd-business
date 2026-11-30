@@ -65,18 +65,18 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 	if err != nil {
 		return
 	}
-
-	switch driverInfoOut.Status {
-	case constant.DriverStatusUnjoined:
-	case constant.DriverStatusNormal:
-		err = errcode.New(errcode.ErrValidationFailed, "入驻申请已完成")
-		return
-	case constant.DriverStatusDisabled:
-		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		return
-	default:
-		err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
-		return
+	if driverInfoOut.Status != constant.DriverStatusUnjoined {
+		switch driverInfoOut.Status {
+		case constant.DriverStatusNormal:
+			err = errcode.New(errcode.ErrValidationFailed, "入驻申请已完成")
+			return
+		case constant.DriverStatusDisabled:
+			err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
+			return
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
+			return
+		}
 	}
 
 	if driverInfoOut.PhoneNumber == in.UrgentContactPhoneNumber {
@@ -91,7 +91,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			err = svcErr
 			return
 		}
-		if driverApplicationInfoOut != nil {
+		if driverApplicationInfoOut != nil && driverApplicationInfoOut.Status != constant.DriverApplicationStatusRejected {
 			switch driverApplicationInfoOut.Status {
 			case constant.DriverApplicationStatusReviewing:
 				err = errcode.New(errcode.ErrValidationFailed, "入驻申请审核中，请耐心等待")
@@ -99,7 +99,6 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			case constant.DriverApplicationStatusApproved:
 				err = errcode.New(errcode.ErrValidationFailed, "入驻申请已通过，无需重复提交")
 				return
-			case constant.DriverApplicationStatusRejected:
 			default:
 				err = errcode.New(errcode.ErrValidationFailed, "司机入驻申请状态无效")
 				return

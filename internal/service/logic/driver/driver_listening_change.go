@@ -37,18 +37,18 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	if err != nil {
 		return
 	}
-
-	switch driverInfoOut.Status {
-	case constant.DriverStatusUnjoined:
-		err = errcode.New(errcode.ErrValidationFailed, "请先完成入驻申请")
-		return
-	case constant.DriverStatusNormal:
-	case constant.DriverStatusDisabled:
-		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		return
-	default:
-		err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
-		return
+	if driverInfoOut.Status != constant.DriverStatusNormal {
+		switch driverInfoOut.Status {
+		case constant.DriverStatusUnjoined:
+			err = errcode.New(errcode.ErrValidationFailed, "请先完成入驻申请")
+			return
+		case constant.DriverStatusDisabled:
+			err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
+			return
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
+			return
+		}
 	}
 
 	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
@@ -65,18 +65,18 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		}
 		return
 	}
-
-	switch driverWorkInfoOut.Status {
-	case constant.DriverWorkStatusIdle:
-	case constant.DriverWorkStatusWaitingAccept:
-		err = errcode.New(errcode.ErrValidationFailed, "等待接单")
-		return
-	case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusReadied, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrived:
-		err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
-		return
-	default:
-		err = errcode.New(errcode.ErrValidationFailed, "司机工作状态无效")
-		return
+	if driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
+		switch driverWorkInfoOut.Status {
+		case constant.DriverWorkStatusWaitingAccept:
+			err = errcode.New(errcode.ErrValidationFailed, "等待接单")
+			return
+		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusGoingOrigin, constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrivedDestination:
+			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
+			return
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "司机工作状态无效")
+			return
+		}
 	}
 
 	driverRegionInfoOut := &dto.DriverRegionInfoOut{}
