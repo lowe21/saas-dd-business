@@ -208,9 +208,10 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 	}
 
 	if orderInfoOut.DriverID != "" {
-		if _, svcErr := service.Notice().DriverOrderCancelled(ctx, &dto.NoticeDriverOrderCancelledIn{
+		if _, svcErr := service.Notice().DriverOrderStatusChanged(ctx, &dto.NoticeDriverOrderStatusChangedIn{
 			DriverID:     orderInfoOut.DriverID,
 			OrderID:      in.OrderID,
+			Status:       constant.OrderStatusCancelled,
 			CancelType:   constant.CancelTypeUser,
 			CancelReason: in.CancelReason,
 		}); svcErr != nil {

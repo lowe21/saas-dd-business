@@ -25,19 +25,6 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		DriverOrderAccept(ctx context.Context, in *dto.NoticeDriverOrderAcceptIn) (out *dto.NoticeDriverOrderAcceptOut, err error)
-		// DriverOrderCancelled 通知司机订单已取消
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.DriverID: 司机编号
-		//   - in.OrderID: 订单编号
-		//   - in.CancelType: 取消类型；USER=用户取消，ADMIN=后台取消
-		//   - in.CancelReason: 取消原因
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		DriverOrderCancelled(ctx context.Context, in *dto.NoticeDriverOrderCancelledIn) (out *dto.NoticeDriverOrderCancelledOut, err error)
 		// DriverOrderGrab 通知司机抢单
 		//
 		// 参数:
@@ -51,6 +38,20 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		DriverOrderGrab(ctx context.Context, in *dto.NoticeDriverOrderGrabIn) (out *dto.NoticeDriverOrderGrabOut, err error)
+		// DriverOrderStatusChanged 通知司机订单状态已变更
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=已到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=已到达目的地，UNPAID=未支付，CANCELLED=已取消
+		//   - in.CancelType: 取消类型；USER=用户取消，ADMIN=后台取消
+		//   - in.CancelReason: 取消原因
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DriverOrderStatusChanged(ctx context.Context, in *dto.NoticeDriverOrderStatusChangedIn) (out *dto.NoticeDriverOrderStatusChangedOut, err error)
 		// UserOrderStatusChanged 通知用户订单状态已变更
 		//
 		// 参数:
