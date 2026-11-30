@@ -63,6 +63,10 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: "",
+			Version: gdb.Counter{
+				Field: dao.UserOrderCurrent.Version,
+				Value: 1,
+			},
 		}, model.WithUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
 		}), model.WithCondition(gdb.Map{
@@ -151,9 +155,9 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		if err != nil {
 			return
 		}
-		cancelCountLeft -= entity.CancelCount
+		cancelCountLeft = constant.DriverDailyOrderCancelLimit - entity.CancelCount
 		return
-	}); err != nil {
+	}, model.WithTXRetries(2)); err != nil {
 		return
 	}
 

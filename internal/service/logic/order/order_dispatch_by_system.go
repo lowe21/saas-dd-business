@@ -213,6 +213,8 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 			}
 		}
 
+		offeredList = offeredList[:0]
+
 		for _, availableItem := range availableList {
 			if len(offeredList) > 0 {
 				break
@@ -296,7 +298,7 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 			model.WhereGT(dao.OrderDispatch.DeadlineAt): now,
 			dao.OrderDispatch.Version:                   in.Version,
 		}))
-	}); err != nil {
+	}, model.WithTXRetries(2)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			_, err = service.Order().DispatchFail(ctx, &dto.OrderDispatchFailIn{
 				OrderID: in.OrderID,

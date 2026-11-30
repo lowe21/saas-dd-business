@@ -100,7 +100,7 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 			OrderID: in.OrderID,
 		})
 		return
-	}); err != nil {
+	}, model.WithTXRetries(2)); err != nil {
 		return
 	}
 

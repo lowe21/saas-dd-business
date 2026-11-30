@@ -5,6 +5,7 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 
+	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
 	"saas-dd-business/internal/constant"
@@ -24,17 +25,30 @@ import (
 //   - out: 无
 //   - err: 错误
 func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishIn) (out *dto.OrderDispatchFinishOut, err error) {
-	entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
-		dao.OrderDispatchDriver.DriverId, dao.OrderDispatchDriver.Status,
-	), model.WithCondition(gdb.Map{
-		dao.OrderDispatchDriver.OrderId: in.OrderID,
-	}))
-	if err != nil {
-		return
-	}
-
 	if err = model.Transaction[po.OrderDispatch](ctx, dao.OrderDispatch, func(ctx context.Context, _ gdb.TX) (err error) {
+		entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
+			dao.OrderDispatchDriver.DriverId, dao.OrderDispatchDriver.Status, dao.OrderDispatchDriver.Version,
+		), model.WithCondition(gdb.Map{
+			dao.OrderDispatchDriver.OrderId: in.OrderID,
+		}), model.WithOrder(dao.OrderDispatchDriver.DriverId, model.Asc))
+		if err != nil {
+			return
+		}
+
 		for _, entity := range entities {
+			if err = model.DeleteOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
+				dao.OrderDispatchDriver.OrderId:  in.OrderID,
+				dao.OrderDispatchDriver.DriverId: entity.DriverId,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderDispatchDriver.Status:  entity.Status,
+				dao.OrderDispatchDriver.Version: entity.Version,
+			})); err != nil {
+				if errcode.Is(err, errcode.ErrOperationFailed) {
+					continue
+				}
+				return
+			}
+
 			if entity.Status == constant.OrderDispatchDriverStatusNotified {
 				if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 					Status: constant.DriverWorkStatusIdle,
@@ -51,20 +65,13 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 					return
 				}
 			}
-
-			if _, err = model.DeleteOne[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
-				dao.OrderDispatchDriver.OrderId:  in.OrderID,
-				dao.OrderDispatchDriver.DriverId: entity.DriverId,
-			})); err != nil {
-				return
-			}
 		}
 
 		_, err = model.DeleteOne[po.OrderDispatch](ctx, dao.OrderDispatch, model.WithUK(gdb.Map{
 			dao.OrderDispatch.OrderId: in.OrderID,
 		}))
 		return
-	}); err != nil {
+	}, model.WithTXRetries(2)); err != nil {
 		return
 	}
 
