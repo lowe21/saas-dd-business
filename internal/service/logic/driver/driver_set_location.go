@@ -32,7 +32,7 @@ return 1
 //   - out: 无
 //   - err: 错误
 func (d *Driver) SetLocation(ctx context.Context, in *dto.DriverSetLocationIn) (out *dto.DriverSetLocationOut, err error) {
-	key := constant.DriverLocationKey + ":" + in.DriverID
+	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
 
 	if _, err = g.Redis().Eval(ctx, setLocationScript, 1, []string{key}, []any{
 		in.Longitude,

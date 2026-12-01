@@ -78,11 +78,6 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			return
 		}
 	}
-
-	if driverInfoOut.PhoneNumber == in.UrgentContactPhoneNumber {
-		err = errcode.New(errcode.ErrValidationFailed, "不能把自己设置为紧急联系人")
-		return
-	}
 	if driverInfoOut.ApplicationID != "" {
 		driverApplicationInfoOut, svcErr := service.Driver().ApplicationInfoOrNil(ctx, &dto.DriverApplicationInfoIn{
 			ApplicationID: driverInfoOut.ApplicationID,
@@ -105,20 +100,15 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			}
 		}
 	}
+	if driverInfoOut.PhoneNumber == in.UrgentContactPhoneNumber {
+		err = errcode.New(errcode.ErrValidationFailed, "不能把自己设置为紧急联系人")
+		return
+	}
 
 	now := gtime.Now()
 	applicationID := util.Unique(now)
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
-		idCardEndDate := in.IDCardEndDate
-		if in.IDCardIsLongterm {
-			idCardEndDate = gtime.New()
-		}
-		driverLicenseExpiryDate := in.DriverLicenseExpiryDate
-		if in.DriverLicenseIsLongterm {
-			driverLicenseExpiryDate = gtime.New()
-		}
-
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
 			ApplicationId: applicationID,
 			Version: gdb.Counter{
@@ -131,13 +121,19 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			dao.Driver.PhoneNumber: driverInfoOut.PhoneNumber,
 		}), model.WithCondition(gdb.Map{
 			dao.Driver.ApplicationId: driverInfoOut.ApplicationID,
-			dao.Driver.Status:        constant.DriverStatusUnjoined,
+			dao.Driver.Status:        driverInfoOut.Status,
 			dao.Driver.Version:       driverInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "提交入驻申请失败")
-			}
 			return
+		}
+
+		idCardEndDate := in.IDCardEndDate
+		if in.IDCardIsLongterm {
+			idCardEndDate = gtime.New()
+		}
+		driverLicenseExpiryDate := in.DriverLicenseExpiryDate
+		if in.DriverLicenseIsLongterm {
+			driverLicenseExpiryDate = gtime.New()
 		}
 
 		if _, err = model.Insert[po.DriverApplication](ctx, dao.DriverApplication, &do.DriverApplication{
@@ -182,6 +178,9 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		})
 		return
 	}); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			err = errcode.New(err, "提交入驻申请失败")
+		}
 		return
 	}
 

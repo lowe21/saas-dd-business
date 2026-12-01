@@ -34,20 +34,17 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 		return
 	}
 
+	list := make([]*dto.DriverAvailableItem, 0, len(geoSearchIdleDriverOut.List))
+	mutex := sync.Mutex{}
+
 	eg, ctx := errgroup.WithContext(ctx)
 	eg.SetLimit(10)
-	mutex := sync.Mutex{}
-	list := make([]*dto.DriverAvailableItem, 0, len(geoSearchIdleDriverOut.List))
-
 	for _, item := range geoSearchIdleDriverOut.List {
 		eg.Go(func() (err error) {
 			driverInfoOut, err := service.Driver().InfoOrNil(ctx, &dto.DriverInfoIn{
 				DriverID: item.DriverID,
 			})
-			if err != nil {
-				return
-			}
-			if driverInfoOut == nil || driverInfoOut.Status != constant.DriverStatusNormal {
+			if err != nil || driverInfoOut == nil || driverInfoOut.Status != constant.DriverStatusNormal {
 				return
 			}
 
@@ -57,7 +54,7 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 			if err != nil {
 				return
 			}
-			if driverWorkInfoOut.RegionID == in.RegionID && driverWorkInfoOut.IsListening && driverWorkInfoOut.Status == constant.DriverWorkStatusIdle {
+			if driverWorkInfoOut.OrderID == "" && driverWorkInfoOut.RegionID == in.RegionID && driverWorkInfoOut.IsListening && driverWorkInfoOut.Status == constant.DriverWorkStatusIdle {
 				mutex.Lock()
 				defer mutex.Unlock()
 

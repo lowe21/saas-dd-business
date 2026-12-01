@@ -119,9 +119,6 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			dao.Driver.Status:  driverInfoOut.Status,
 			dao.Driver.Version: driverInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "听单状态变更失败")
-			}
 			return
 		}
 
@@ -138,9 +135,6 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 				dao.DriverRegion.Id:      driverRegionInfoOut.ID,
 				dao.DriverRegion.Version: driverRegionInfoOut.Version,
 			})); err != nil {
-				if errcode.Is(err, errcode.ErrOperationFailed) {
-					err = errcode.New(err, "听单状态变更失败")
-				}
 				return
 			}
 		}
@@ -160,9 +154,6 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			dao.DriverWork.Status:   driverWorkInfoOut.Status,
 			dao.DriverWork.Version:  driverWorkInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "听单状态变更失败")
-			}
 			return
 		}
 
@@ -174,6 +165,9 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		})
 		return
 	}); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			err = errcode.New(err, "听单状态变更失败")
+		}
 		return
 	}
 
