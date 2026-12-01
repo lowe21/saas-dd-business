@@ -20,7 +20,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (*Geo) RemoveIdleDriver(ctx context.Context, in *dto.GeoRemoveIdleDriverIn) (out *dto.GeoRemoveIdleDriverOut, err error) {
-	key := constant.GeoIdleDriverKey + ":" + in.RegionID
+	key := g.Server().GetName() + ":" + constant.GeoIdleDriverKey + ":" + in.RegionID
 
 	if _, err = g.Redis().ZRem(ctx, key, in.DriverID); err != nil {
 		return

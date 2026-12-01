@@ -33,7 +33,7 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 		return
 	}
 
-	key := constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
+	key := g.Server().GetName() + ":" + constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
 
 	value, err := g.Redis().Do(ctx, "GEOSEARCH", key, "FROMLONLAT", in.Longitude, in.Latitude, "BYRADIUS", in.Radius, "KM", "ASC", "WITHDIST", "WITHCOORD")
 	if err != nil {

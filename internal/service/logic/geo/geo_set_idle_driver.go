@@ -32,7 +32,7 @@ func (*Geo) SetIdleDriver(ctx context.Context, in *dto.GeoSetIdleDriverIn) (out 
 		return
 	}
 
-	key := constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
+	key := g.Server().GetName() + ":" + constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
 
 	if _, err = g.Redis().Do(ctx, "GEOADD", key, in.Longitude, in.Latitude, in.DriverID); err != nil {
 		return
