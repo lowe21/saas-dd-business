@@ -3,6 +3,8 @@ package order
 import (
 	"context"
 
+	"github.com/tidwall/geojson/geometry"
+
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -42,6 +44,13 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
 		Longitude: in.OriginLongitude,
 		Latitude:  in.OriginLatitude,
+	})
+	if err != nil {
+		return
+	}
+
+	regionFenceOut, err := service.Region().Fence(ctx, &dto.RegionFenceIn{
+		RegionID: regionLocationOut.RegionID,
 	})
 	if err != nil {
 		return
@@ -147,8 +156,12 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			ModeId:               regionLocationOut.ModeID,
 			DispatchPolicy:       orderModeDetailsOut.DispatchPolicy,
 			PaymentType:          orderPrepareCreateOut.PaymentType,
-			Status:               constant.OrderStatusCreated,
-			CreatedAt:            now,
+			IsInRegion: !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
+				X: in.OriginLongitude,
+				Y: in.OriginLatitude,
+			}),
+			Status:    constant.OrderStatusCreated,
+			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.Order.OrderId: orderID,
 		})); err != nil {
@@ -157,7 +170,6 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 
 		if _, err = model.Insert[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			OrderId:         orderID,
-			ModeId:          regionLocationOut.ModeID,
 			RuleDetails:     orderModeDetailsOut.RuleDetails,
 			DirectionPolicy: orderModeDetailsOut.DirectionPolicy,
 			CreatedAt:       now,

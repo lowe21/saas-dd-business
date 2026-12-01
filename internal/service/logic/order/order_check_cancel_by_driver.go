@@ -21,8 +21,11 @@ import (
 func (o *Order) CheckCancelByDriver(_ context.Context, in *dto.OrderCheckCancelByDriverIn) (out *dto.OrderCheckCancelByDriverOut, err error) {
 	switch in.Status {
 	case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting:
-	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination:
+	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination, constant.OrderStatusUnpaid:
 		err = errcode.New(errcode.ErrValidationFailed, "订单进行中不能取消")
+		return
+	case constant.OrderStatusPaid:
+		err = errcode.New(errcode.ErrValidationFailed, "订单已完成")
 		return
 	case constant.OrderStatusCancelled:
 		err = errcode.New(errcode.ErrValidationFailed, "订单已取消")

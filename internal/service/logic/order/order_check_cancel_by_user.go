@@ -21,8 +21,11 @@ import (
 func (o *Order) CheckCancelByUser(_ context.Context, in *dto.OrderCheckCancelByUserIn) (out *dto.OrderCheckCancelByUserOut, err error) {
 	switch in.Status {
 	case constant.OrderStatusCreated, constant.OrderStatusDispatching, constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting:
-	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination:
+	case constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination, constant.OrderStatusUnpaid:
 		err = errcode.New(errcode.ErrValidationFailed, "订单进行中不能取消")
+		return
+	case constant.OrderStatusPaid:
+		err = errcode.New(errcode.ErrValidationFailed, "订单已完成")
 		return
 	case constant.OrderStatusCancelled:
 		err = errcode.New(errcode.ErrValidationFailed, "订单已取消")

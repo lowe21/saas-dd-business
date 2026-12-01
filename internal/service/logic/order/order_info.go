@@ -48,6 +48,7 @@ import (
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 //   - out.PaymentAmount: 支付金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
+//   - out.IsInRegion: 是否区域内下单
 //   - out.IsEvaluate: 是否已评价
 //   - out.IsInvoice: 是否已开票
 //   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
@@ -109,6 +110,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 //   - out.PaymentAmount: 支付金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
+//   - out.IsInRegion: 是否区域内下单
 //   - out.IsEvaluate: 是否已评价
 //   - out.IsInvoice: 是否已开票
 //   - out.Status: 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
@@ -160,6 +162,7 @@ func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.Or
 		PaymentMethod:        entity.PaymentMethod,
 		PaymentAmount:        entity.PaymentAmount,
 		TotalAmount:          entity.TotalAmount,
+		IsInRegion:           gconv.Bool(entity.IsInRegion),
 		IsEvaluate:           gconv.Bool(entity.IsEvaluate),
 		IsInvoice:            gconv.Bool(entity.IsInvoice),
 		Status:               entity.Status,
