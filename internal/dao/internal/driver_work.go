@@ -27,7 +27,7 @@ type DriverWorkColumns struct {
 	RegionId    string // 区域编号
 	IsOnline    string // 是否在线；0=否，1=是
 	IsListening string // 是否听单；0=否，1=是
-	Status      string // 状态；IDLE=空闲，WAITING_ACCEPT=等待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地
+	Status      string // 状态；IDLE=空闲，WAITING_ACCEPT=等待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地
 	CreatedAt   string // 创建时间
 	UpdatedAt   string // 更新时间
 	Version     string // 乐观锁版本号

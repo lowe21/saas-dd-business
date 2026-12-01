@@ -70,7 +70,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		case constant.DriverWorkStatusWaitingAccept:
 			err = errcode.New(errcode.ErrValidationFailed, "等待接单")
 			return
-		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusGoingOrigin, constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusWaitingMidway, constant.DriverWorkStatusArrivedDestination:
+		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusGoingOrigin, constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusArrivedDestination:
 			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
 			return
 		default:

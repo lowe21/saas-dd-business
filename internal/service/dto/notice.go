@@ -24,7 +24,7 @@ type (
 	NoticeDriverOrderStatusChangedIn struct {
 		DriverID     string `json:"driverID"`               // 司机编号
 		OrderID      string `json:"orderID"`                // 订单编号
-		Status       string `json:"status"`                 // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，CANCELLED=已取消
+		Status       string `json:"status"`                 // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，CANCELLED=已取消
 		CancelType   string `json:"cancelType,omitempty"`   // 取消类型；DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 		CancelReason string `json:"cancelReason,omitempty"` // 取消原因
 	}
@@ -35,7 +35,7 @@ type (
 	NoticeUserOrderStatusChangedIn struct {
 		UserID       string `json:"userID"`                 // 用户编号
 		OrderID      string `json:"orderID"`                // 订单编号
-		Status       string `json:"status"`                 // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，CANCELLED=已取消
+		Status       string `json:"status"`                 // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，CANCELLED=已取消
 		CancelType   string `json:"cancelType,omitempty"`   // 取消类型；DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 		CancelReason string `json:"cancelReason,omitempty"` // 取消原因
 	}

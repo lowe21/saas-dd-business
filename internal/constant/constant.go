@@ -77,7 +77,6 @@ const (
 	DriverWorkStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 到达出发地
 	DriverWorkStatusWaiting            = "WAITING"             // 等候中
 	DriverWorkStatusDriving            = "DRIVING"             // 行驶中
-	DriverWorkStatusWaitingMidway      = "WAITING_MIDWAY"      // 中途等候
 	DriverWorkStatusArrivedDestination = "ARRIVED_DESTINATION" // 到达目的地
 )
 
@@ -96,7 +95,6 @@ const (
 	OrderStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 到达出发地
 	OrderStatusWaiting            = "WAITING"             // 等候中
 	OrderStatusDriving            = "DRIVING"             // 行驶中
-	OrderStatusWaitingMidway      = "WAITING_MIDWAY"      // 中途等候
 	OrderStatusArrivedDestination = "ARRIVED_DESTINATION" // 到达目的地
 	OrderStatusUnpaid             = "UNPAID"              // 未支付
 	OrderStatusPaid               = "PAID"                // 已支付

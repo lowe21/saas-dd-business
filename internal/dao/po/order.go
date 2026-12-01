@@ -41,13 +41,14 @@ type Order struct {
 	IsInRegion           int         `json:"is_in_region"           orm:"is_in_region"           ` // 是否区域内下单；0=否，1=是
 	IsEvaluate           int         `json:"is_evaluate"            orm:"is_evaluate"            ` // 是否已评价；0=否，1=是
 	IsInvoice            int         `json:"is_invoice"             orm:"is_invoice"             ` // 是否已开票；0=否，1=是
-	Status               string      `json:"status"                 orm:"status"                 ` // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+	Status               string      `json:"status"                 orm:"status"                 ` // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	CancelType           string      `json:"cancel_type"            orm:"cancel_type"            ` // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 	CancelReason         string      `json:"cancel_reason"          orm:"cancel_reason"          ` // 取消原因
 	DispatchingAt        *gtime.Time `json:"dispatching_at"         orm:"dispatching_at"         ` // 派单时间
 	AcceptedAt           *gtime.Time `json:"accepted_at"            orm:"accepted_at"            ` // 接单时间
 	GoingOriginAt        *gtime.Time `json:"going_origin_at"        orm:"going_origin_at"        ` // 前往出发地时间
 	ArrivedOriginAt      *gtime.Time `json:"arrived_origin_at"      orm:"arrived_origin_at"      ` // 到达出发地时间
+	WaitingAt            *gtime.Time `json:"waiting_at"             orm:"waiting_at"             ` // 等候时间
 	DrivingAt            *gtime.Time `json:"driving_at"             orm:"driving_at"             ` // 行驶时间
 	ArrivedDestinationAt *gtime.Time `json:"arrived_destination_at" orm:"arrived_destination_at" ` // 到达目的地时间
 	PaidAt               *gtime.Time `json:"paid_at"                orm:"paid_at"                ` // 支付时间

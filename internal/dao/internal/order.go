@@ -52,13 +52,14 @@ type OrderColumns struct {
 	IsInRegion           string // 是否区域内下单；0=否，1=是
 	IsEvaluate           string // 是否已评价；0=否，1=是
 	IsInvoice            string // 是否已开票；0=否，1=是
-	Status               string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+	Status               string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	CancelType           string // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 	CancelReason         string // 取消原因
 	DispatchingAt        string // 派单时间
 	AcceptedAt           string // 接单时间
 	GoingOriginAt        string // 前往出发地时间
 	ArrivedOriginAt      string // 到达出发地时间
+	WaitingAt            string // 等候时间
 	DrivingAt            string // 行驶时间
 	ArrivedDestinationAt string // 到达目的地时间
 	PaidAt               string // 支付时间
@@ -108,6 +109,7 @@ var orderColumns = OrderColumns{
 	AcceptedAt:           "accepted_at",
 	GoingOriginAt:        "going_origin_at",
 	ArrivedOriginAt:      "arrived_origin_at",
+	WaitingAt:            "waiting_at",
 	DrivingAt:            "driving_at",
 	ArrivedDestinationAt: "arrived_destination_at",
 	PaidAt:               "paid_at",

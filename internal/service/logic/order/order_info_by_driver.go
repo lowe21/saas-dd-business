@@ -33,7 +33,7 @@ import (
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 //   - out.PaymentAmount: 支付金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
-//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 //   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
 //   - out.CancelReason: 取消原因
 //   - out.PaidAt: 支付时间
