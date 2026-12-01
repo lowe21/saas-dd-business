@@ -8,6 +8,7 @@ import (
 	"github.com/tidwall/geojson/geometry"
 
 	"github.com/gogf/gf/v2/encoding/gjson"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcache"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -34,7 +35,7 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 		return
 	}
 
-	key := fmt.Sprintf("%s:%s#%d", constant.RegionFenceKey, in.RegionID, regionInfoOut.Version)
+	key := fmt.Sprintf("%s:%s:%s#%d", g.Server().GetName(), constant.RegionFenceKey, in.RegionID, regionInfoOut.Version)
 
 	value, err := gcache.GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		if regionInfoOut.RegionFence == "" {
