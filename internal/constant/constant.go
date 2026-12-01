@@ -149,4 +149,5 @@ const (
 	FeeCodeStartingFee = "STARTING_FEE" // 起步价
 	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
 	FeeCodeDurationFee = "DURATION_FEE" // 时长费
+	FeeCodeWaitingFee  = "WAITING_FEE"  // 等候费
 )
