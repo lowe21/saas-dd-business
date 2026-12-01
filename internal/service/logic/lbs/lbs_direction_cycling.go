@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/gogf/gf/v2/frame/g"
+
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -30,7 +32,7 @@ import (
 //   - out.Steps: 路段
 //   - err: 错误
 func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingIn) (out *dto.LBSDirectionCyclingOut, err error) {
-	key := fmt.Sprintf("%s:%.5f,%.5f;%.5f,%.5f", constant.LbsDirectionCyclingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude)
+	key := fmt.Sprintf("%s:%s:%.5f,%.5f;%.5f,%.5f", g.Server().GetName(), constant.LbsDirectionCyclingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude)
 
 	value, err := model.Cache[po.Cache](ctx, dao.Cache).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
@@ -44,7 +46,6 @@ func (l *LBS) DirectionCycling(ctx context.Context, in *dto.LBSDirectionCyclingI
 			DestinationLongitude: in.DestinationLongitude,
 			DestinationLatitude:  in.DestinationLatitude,
 		})
-
 		if err != nil || len(result.Routes) == 0 {
 			return
 		}

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/gogf/gf/v2/frame/g"
+
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -27,7 +29,7 @@ import (
 //   - out.Address: 地址
 //   - err: 错误
 func (l *LBS) ParseCoordinates(ctx context.Context, in *dto.LBSParseCoordinatesIn) (out *dto.LBSParseCoordinatesOut, err error) {
-	key := fmt.Sprintf("%s:%.5f,%.5f", constant.LbsParseCoordinatesKey, in.Longitude, in.Latitude)
+	key := fmt.Sprintf("%s:%s:%.5f,%.5f", g.Server().GetName(), constant.LbsParseCoordinatesKey, in.Longitude, in.Latitude)
 
 	value, err := model.Cache[po.Cache](ctx, dao.Cache).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
