@@ -10,8 +10,10 @@ import (
 
 func (c *ControllerV1) OrderAccept(ctx context.Context, req *v1.OrderAcceptReq) (res *v1.OrderAcceptRes, err error) {
 	if _, err = service.Order().AcceptByDriver(ctx, &dto.OrderAcceptByDriverIn{
-		DriverID: req.IdentityID,
-		OrderID:  req.OrderID,
+		DriverID:  req.IdentityID,
+		OrderID:   req.OrderID,
+		Longitude: req.Longitude,
+		Latitude:  req.Latitude,
 	}); err != nil {
 		return
 	}
