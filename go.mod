@@ -3,8 +3,8 @@ module saas-dd-business
 go 1.27
 
 require (
-	github.com/gogf/gf/v2 v2.10.5
-	github.com/lowe21/lxv v0.0.0-20261130030417-194d15c1b1e9
+	github.com/gogf/gf/v2 v2.10.6
+	github.com/lowe21/lxv v0.0.0-20261201004209-8d30dea470fa
 	github.com/shopspring/decimal v1.6.0
 	github.com/tidwall/geojson v1.4.6
 	golang.org/x/sync v0.25.0
@@ -12,6 +12,7 @@ require (
 
 require (
 	dubbo.apache.org/dubbo-go/v3 v3.3.2 // indirect
+	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/BurntSushi/toml v1.5.0 // indirect
 	github.com/RoaringBitmap/roaring v1.9.4 // indirect
 	github.com/Workiva/go-datastructures v1.1.7 // indirect
@@ -59,13 +60,13 @@ require (
 	github.com/go-redsync/redsync/v4 v4.18.1 // indirect
 	github.com/go-resty/resty/v2 v2.7.0 // indirect
 	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
-	github.com/go-sql-driver/mysql v1.7.1 // indirect
+	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/goccy/go-json v0.10.6 // indirect
-	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.5 // indirect
-	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.5 // indirect
-	github.com/gogf/gf/contrib/trace/otlpgrpc/v2 v2.10.5 // indirect
+	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.6 // indirect
+	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.6 // indirect
+	github.com/gogf/gf/contrib/trace/otlpgrpc/v2 v2.10.6 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/golang/mock v1.6.0 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/golang/snappy v1.0.0 // indirect
@@ -118,7 +119,7 @@ require (
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/quic-go/quic-go v0.61.0 // indirect
 	github.com/rabbitmq/amqp091-go v1.17.0 // indirect
-	github.com/redis/go-redis/v9 v9.23.0 // indirect
+	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/shirou/gopsutil/v3 v3.24.5 // indirect
 	github.com/shoenig/go-m1cpu v0.2.2 // indirect
 	github.com/sirupsen/logrus v1.9.4 // indirect
@@ -157,7 +158,7 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20260817212433-ac3dfec99bb1 // indirect
