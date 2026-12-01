@@ -581,3 +581,13 @@ type (
 	OrderScheduleIn  struct{}
 	OrderScheduleOut struct{}
 )
+
+type (
+	OrderWaitingByDriverIn struct {
+		DriverID  string  // 司机编号
+		OrderID   string  // 订单编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+	OrderWaitingByDriverOut struct{}
+)

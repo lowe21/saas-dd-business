@@ -682,6 +682,19 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.OrderScheduleOut, err error)
+		// WaitingByDriver 司机等候
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//
+		// 返回:
+		// - out: 无
+		// - err: 错误
+		WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDriverIn) (out *dto.OrderWaitingByDriverOut, err error)
 	}
 )
 

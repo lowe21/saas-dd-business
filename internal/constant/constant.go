@@ -118,6 +118,12 @@ const (
 	OrderDispatchDriverStatusExpired  = "EXPIRED"  // 已过期
 )
 
+// 订单等待类型
+const (
+	OrderWaitingTypeStarted = "STARTED" // 开始等候
+	OrderWaitingTypeEnded   = "ENDED"   // 结束等候
+)
+
 // 支付类型
 const (
 	PaymentTypeOrderer   = "ORDERER"   // 下单人支付
