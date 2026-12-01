@@ -1,0 +1,18 @@
+package v1
+
+import (
+	"github.com/gogf/gf/v2/frame/g"
+
+	"github.com/lowe21/lxv/pkg/jwt"
+)
+
+type (
+	OrderGoingOriginReq struct {
+		g.Meta `method:"post" path:"/order/going/origin" auth:"true" security:"jwt" tags:"司机" summary:"前往出发地"`
+		*jwt.Payload
+		OrderID   string  `json:"orderID"   valid:"required"                description:"订单编号"`
+		Longitude float64 `json:"longitude" valid:"required|between:73,136" description:"经度"`
+		Latitude  float64 `json:"latitude"  valid:"required|between:3,54"   description:"纬度"`
+	}
+	OrderGoingOriginRes struct{}
+)
