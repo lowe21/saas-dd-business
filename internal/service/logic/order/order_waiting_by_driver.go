@@ -5,6 +5,7 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
@@ -57,8 +58,11 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 	}
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		now := gtime.Now()
+
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-			Status: constant.OrderStatusWaiting,
+			Status:    constant.OrderStatusWaiting,
+			WaitingAt: now,
 			Version: gdb.Counter{
 				Field: dao.Order.Version,
 				Value: 1,
@@ -89,14 +93,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			Content:      "等候",
 			Longitude:    in.Longitude,
 			Latitude:     in.Latitude,
-		}); err != nil {
-			return
-		}
-
-		if _, err = model.Insert[po.OrderWaiting](ctx, dao.OrderWaiting, &do.OrderWaiting{
-			OrderId: in.OrderID,
-			Type:    constant.OrderWaitingTypeStarted,
-			Status:  constant.OrderStatusWaiting,
+			CreatedAt:    now,
 		}); err != nil {
 			return
 		}
