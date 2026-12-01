@@ -39,7 +39,9 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 		}
 	}()
 
-	value, err := g.Redis().Get(ctx, constant.OrderBillingKey+":"+in.OrderID)
+	key := g.Server().GetName() + ":" + constant.OrderBillingKey + ":" + in.OrderID
+
+	value, err := g.Redis().Get(ctx, key)
 	if err != nil {
 		return
 	}
