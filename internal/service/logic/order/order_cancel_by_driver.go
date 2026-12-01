@@ -51,13 +51,6 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		return
 	}
 
-	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
-		DriverID: in.DriverID,
-	})
-	if err != nil {
-		return
-	}
-
 	cancelCountLeft := constant.DriverDailyOrderCancelLimit
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
@@ -72,9 +65,6 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		}), model.WithCondition(gdb.Map{
 			dao.UserOrderCurrent.OrderId: in.OrderID,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
@@ -89,11 +79,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
 			dao.DriverWork.OrderId: in.OrderID,
-			dao.DriverWork.Version: driverWorkInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
@@ -117,9 +103,6 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
@@ -158,6 +141,9 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		cancelCountLeft = constant.DriverDailyOrderCancelLimit - entity.CancelCount
 		return
 	}, model.WithTXRetries(1)); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			err = errcode.New(err, "取消订单失败")
+		}
 		return
 	}
 

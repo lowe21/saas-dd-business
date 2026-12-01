@@ -52,10 +52,7 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 	orderDispatchInfoOut, err := service.Order().DispatchInfoOrNil(ctx, &dto.OrderDispatchInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil {
-		return
-	}
-	if orderDispatchInfoOut == nil || orderDispatchInfoOut.Version != in.Version {
+	if err != nil || orderDispatchInfoOut == nil || orderDispatchInfoOut.Version != in.Version {
 		return
 	}
 
@@ -183,7 +180,7 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 					dao.OrderDispatchDriver.OrderId:  in.OrderID,
 					dao.OrderDispatchDriver.DriverId: entity.DriverId,
 				}), model.WithCondition(gdb.Map{
-					dao.OrderDispatchDriver.Status:  constant.OrderDispatchDriverStatusNotified,
+					dao.OrderDispatchDriver.Status:  entity.Status,
 					dao.OrderDispatchDriver.Version: entity.Version,
 				})); err != nil {
 					if errcode.Is(err, errcode.ErrOperationFailed) {

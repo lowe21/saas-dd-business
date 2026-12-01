@@ -27,13 +27,6 @@ func (o *Order) DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (
 		}
 	}()
 
-	orderDispatchInfoOut, err := service.Order().DispatchInfoOrNil(ctx, &dto.OrderDispatchInfoIn{
-		OrderID: in.OrderID,
-	})
-	if err != nil || orderDispatchInfoOut == nil || orderDispatchInfoOut.Version != in.Version {
-		return
-	}
-
 	orderInfoOut, err := service.Order().InfoOrNil(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
@@ -47,6 +40,12 @@ func (o *Order) DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (
 		return
 	}
 
+	orderDispatchInfoOut, err := service.Order().DispatchInfoOrNil(ctx, &dto.OrderDispatchInfoIn{
+		OrderID: in.OrderID,
+	})
+	if err != nil || orderDispatchInfoOut == nil || orderDispatchInfoOut.Version != in.Version {
+		return
+	}
 	if !orderDispatchInfoOut.DeadlineAt.After(gtime.Now()) {
 		_, err = service.MQ().OrderCancel(ctx, &dto.MQOrderCancelIn{
 			OrderID:      in.OrderID,

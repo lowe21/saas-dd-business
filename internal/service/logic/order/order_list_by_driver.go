@@ -44,8 +44,6 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 		endAt = in.EndAt.EndOfDay()
 	}
 
-	fields := []any{dao.Order.Id, dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt}
-
 	condition := gdb.Map{
 		dao.Order.DriverId:                      in.DriverID,
 		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
@@ -53,13 +51,13 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	switch in.Status {
 	case constant.OrderStatusOngoing:
 		condition[dao.Order.Status] = []string{constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusWaitingMidway, constant.OrderStatusArrivedDestination}
-	case constant.OrderStatusUnpaid:
-		condition[dao.Order.Status] = constant.OrderStatusUnpaid
 	case constant.OrderStatusCompleted:
 		condition[dao.Order.Status] = constant.OrderStatusPaid
-	case constant.OrderStatusCancelled:
-		condition[dao.Order.Status] = constant.OrderStatusCancelled
+	case constant.OrderStatusUnpaid, constant.OrderStatusCancelled:
+		condition[dao.Order.Status] = in.Status
 	}
+
+	fields := []any{dao.Order.Id, dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt}
 
 	orderModel, err := model.FindModel[po.Order](ctx, dao.Order, model.WithFields(fields...), model.WithCondition(condition))
 	if err != nil {
@@ -84,10 +82,10 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 		otherOrderIDs := make([]string, 0)
 
 		for _, entity := range entities {
-			orderCreatedAt := util.ParseUnique(entity.OrderId)
-			if !orderCreatedAt.IsZero() {
-				if orderCreatedAt.Before(startAt) || orderCreatedAt.After(endAt) {
-					month := orderCreatedAt.Format("Y-m")
+			createdAt := util.ParseUnique(entity.OrderId)
+			if !createdAt.IsZero() {
+				if createdAt.Before(startAt) || createdAt.After(endAt) {
+					month := createdAt.Format("Y-m")
 					monthOrderIDs[month] = append(monthOrderIDs[month], entity.OrderId)
 				}
 			} else {

@@ -31,6 +31,12 @@ import (
 // - out: 无
 // - err: 错误
 func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverIn) (out *dto.OrderAcceptByDriverOut, err error) {
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.OrderAcceptByDriverOut{}
+		}
+	}()
+
 	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
@@ -38,13 +44,15 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 	if orderInfoOut.Status != constant.OrderStatusDispatching {
-		switch {
-		case orderInfoOut.Status == constant.OrderStatusCancelled:
+		switch orderInfoOut.Status {
+		case constant.OrderStatusAccepted:
+			if orderInfoOut.DriverID == in.DriverID {
+				err = errcode.New(errcode.ErrValidationFailed, "已接单")
+			} else {
+				err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
+			}
+		case constant.OrderStatusCancelled:
 			err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
-		case orderInfoOut.DriverID == in.DriverID:
-			err = errcode.New(errcode.ErrValidationFailed, "已接单")
-		case orderInfoOut.DriverID != "":
-			err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
 		default:
 			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
 		}
@@ -68,6 +76,10 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 	if err != nil {
 		return
 	}
+	if driverWorkInfoOut.OrderID != "" {
+		err = errcode.New(errcode.ErrValidationFailed, "已接单")
+		return
+	}
 	if driverWorkInfoOut.RegionID != orderInfoOut.RegionID {
 		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
 		return
@@ -76,12 +88,8 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		err = errcode.New(errcode.ErrValidationFailed, "未开启听单")
 		return
 	}
-	if driverWorkInfoOut.OrderID != "" || driverWorkInfoOut.Status != constant.DriverWorkStatusWaitingAccept {
-		if driverWorkInfoOut.OrderID != "" {
-			err = errcode.New(errcode.ErrValidationFailed, "已接单")
-		} else {
-			err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
-		}
+	if driverWorkInfoOut.Status != constant.DriverWorkStatusWaitingAccept {
+		err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
 		return
 	}
 
@@ -114,9 +122,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
 			model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(errcode.ErrValidationFailed, "接单失败")
-			}
 			return
 		}
 
@@ -152,10 +157,10 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.OrderId:     "",
-			dao.DriverWork.RegionId:    orderInfoOut.RegionID,
-			dao.DriverWork.IsListening: true,
-			dao.DriverWork.Status:      constant.DriverWorkStatusWaitingAccept,
+			dao.DriverWork.OrderId:     driverWorkInfoOut.OrderID,
+			dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
+			dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
+			dao.DriverWork.Status:      driverWorkInfoOut.Status,
 			dao.DriverWork.Version:     driverWorkInfoOut.Version,
 		})); err != nil {
 			return
@@ -173,13 +178,15 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			if err != nil {
 				return
 			}
-			switch {
-			case orderInfoOut.Status == constant.OrderStatusCancelled:
+			switch orderInfoOut.Status {
+			case constant.OrderStatusAccepted:
+				if orderInfoOut.DriverID == in.DriverID {
+					err = errcode.New(errcode.ErrValidationFailed, "已接单")
+				} else {
+					err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
+				}
+			case constant.OrderStatusCancelled:
 				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
-			case orderInfoOut.DriverID == in.DriverID:
-				err = errcode.New(errcode.ErrValidationFailed, "已接单")
-			case orderInfoOut.DriverID != "":
-				err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
 			default:
 				err = errcode.New(errcode.ErrOperationFailed, "接单失败")
 			}

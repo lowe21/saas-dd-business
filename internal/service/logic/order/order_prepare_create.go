@@ -57,7 +57,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 		if orderEstimateInfoOut == nil || in.Now.Sub(orderEstimateInfoOut.CreatedAt) >= constant.BillingEstimateTTL {
-			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期，请刷新后重试")
+			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期")
 			return
 		}
 		if fmt.Sprintf("%.6f,%.6f", orderEstimateInfoOut.OriginLongitude, orderEstimateInfoOut.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {
@@ -70,7 +70,6 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		}
 	}
 
-	date := in.Now.Format("Y-m-d")
 	userID := in.UserID
 	ordererID := userID
 	ordererPhoneNumber := userInfoOut.PhoneNumber
@@ -79,6 +78,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	passengerPhoneNumber := ordererPhoneNumber
 	passengerName := ordererName
 	paymentType := constant.PaymentTypeOrderer
+	date := in.Now.Format("Y-m-d")
 
 	if in.OrderType == constant.OrderTypeFriend {
 		if userInfoOut.PhoneNumber == in.PassengerPhoneNumber {

@@ -80,6 +80,10 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: orderID,
+			Version: gdb.Counter{
+				Field: dao.UserOrderCurrent.Version,
+				Value: 1,
+			},
 		}, model.WithUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: orderPrepareCreateOut.UserID,
 		}), model.WithCondition(gdb.Map{
@@ -187,7 +191,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			CreatedAt:    now,
 		})
 		return
-	}); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		return
 	}
 

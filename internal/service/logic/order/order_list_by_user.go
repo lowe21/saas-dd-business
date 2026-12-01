@@ -54,7 +54,7 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 	case constant.OrderStatusCompleted:
 		condition[dao.Order.Status] = constant.OrderStatusPaid
 	case constant.OrderStatusCancelled:
-		condition[dao.Order.Status] = constant.OrderStatusCancelled
+		condition[dao.Order.Status] = in.Status
 	}
 
 	conditionOr := gdb.Map{
@@ -69,9 +69,9 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 			return
 		}
 		if userOrderCurrentOut.OrderID != "" {
-			if orderCreatedAt := util.ParseUnique(userOrderCurrentOut.OrderID); !orderCreatedAt.IsZero() {
-				if orderCreatedAt.Before(startAt) || orderCreatedAt.After(endAt) {
-					conditionOr[model.WhereEqual(dao.Order.OrderId)+" AND "+model.WhereBetween(dao.Order.CreatedAt)] = []any{userOrderCurrentOut.OrderID, orderCreatedAt.StartOfMinute(), orderCreatedAt.EndOfMinute()}
+			if createdAt := util.ParseUnique(userOrderCurrentOut.OrderID); !createdAt.IsZero() {
+				if createdAt.Before(startAt) || createdAt.After(endAt) {
+					conditionOr[model.WhereEqual(dao.Order.OrderId)+" AND "+model.WhereBetween(dao.Order.CreatedAt)] = []any{userOrderCurrentOut.OrderID, createdAt.StartOfMinute(), createdAt.EndOfMinute()}
 				}
 			} else {
 				conditionOr[dao.Order.OrderId] = userOrderCurrentOut.OrderID

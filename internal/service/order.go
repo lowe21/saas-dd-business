@@ -326,6 +326,19 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
+		// GoingOriginByDriver 司机前往出发地
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		GoingOriginByDriver(ctx context.Context, in *dto.OrderGoingOriginByDriverIn) (out *dto.OrderGoingOriginByDriverOut, err error)
 		// Info 订单信息
 		//
 		// 参数:

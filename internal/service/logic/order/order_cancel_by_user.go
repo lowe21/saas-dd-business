@@ -82,39 +82,23 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		}), model.WithCondition(gdb.Map{
 			dao.UserOrderCurrent.OrderId: in.OrderID,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
 		if orderInfoOut.DriverID != "" {
-			entity, modErr := model.FindOne[po.DriverWork](ctx, dao.DriverWork, model.WithUK(gdb.Map{
+			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+				OrderId: "",
+				Status:  constant.DriverWorkStatusIdle,
+				Version: gdb.Counter{
+					Field: dao.DriverWork.Version,
+					Value: 1,
+				},
+			}, model.WithUK(gdb.Map{
 				dao.DriverWork.DriverId: orderInfoOut.DriverID,
-			}))
-			if modErr != nil {
-				err = modErr
+			}), model.WithCondition(gdb.Map{
+				dao.DriverWork.OrderId: in.OrderID,
+			})); err != nil {
 				return
-			}
-			if entity != nil {
-				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-					OrderId: "",
-					Status:  constant.DriverWorkStatusIdle,
-					Version: gdb.Counter{
-						Field: dao.DriverWork.Version,
-						Value: 1,
-					},
-				}, model.WithUK(gdb.Map{
-					dao.DriverWork.DriverId: orderInfoOut.DriverID,
-				}), model.WithCondition(gdb.Map{
-					dao.DriverWork.OrderId: in.OrderID,
-					dao.DriverWork.Version: entity.Version,
-				})); err != nil {
-					if errcode.Is(err, errcode.ErrOperationFailed) {
-						err = errcode.New(err, "取消订单失败")
-					}
-					return
-				}
 			}
 		}
 
@@ -145,9 +129,6 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
@@ -204,6 +185,9 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		cancelCountLeft = max(constant.UserDailyOrderCancelLimit-entity.CancelCount, 0)
 		return
 	}, model.WithTXRetries(1)); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			err = errcode.New(err, "取消订单失败")
+		}
 		return
 	}
 

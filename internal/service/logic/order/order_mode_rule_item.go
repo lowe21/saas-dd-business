@@ -33,9 +33,13 @@ func (o *Order) ModeRuleItem(_ context.Context, in *dto.OrderModeRuleItemIn) (ou
 			out = &dto.OrderModeRuleItemOut{
 				RuleItem: ruleItem,
 			}
-			return
+			break
 		}
 	}
 
-	return nil, errcode.New(errcode.ErrValidationFailed, "当前时段未设置计费规则")
+	if out == nil {
+		err = errcode.New(errcode.ErrValidationFailed, "当前时段未设置计费规则")
+	}
+
+	return
 }

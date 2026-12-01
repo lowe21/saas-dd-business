@@ -63,9 +63,6 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		}), model.WithCondition(gdb.Map{
 			dao.UserOrderCurrent.OrderId: in.OrderID,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
@@ -84,9 +81,6 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 			dao.Order.Status:  orderInfoOut.Status,
 			dao.Order.Version: orderInfoOut.Version,
 		})); err != nil {
-			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "取消订单失败")
-			}
 			return
 		}
 
@@ -101,6 +95,9 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		})
 		return
 	}, model.WithTXRetries(1)); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			err = errcode.New(err, "取消订单失败")
+		}
 		return
 	}
 
