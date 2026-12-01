@@ -49,6 +49,7 @@ type OrderColumns struct {
 	PaymentMethod        string // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 	PaymentAmount        string // 支付金额；单位：元
 	TotalAmount          string // 总金额；单位：元
+	IsInRegion           string // 是否区域内下单；0=否，1=是
 	IsEvaluate           string // 是否已评价；0=否，1=是
 	IsInvoice            string // 是否已开票；0=否，1=是
 	Status               string // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，WAITING_MIDWAY=中途等候，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
@@ -97,6 +98,7 @@ var orderColumns = OrderColumns{
 	PaymentMethod:        "payment_method",
 	PaymentAmount:        "payment_amount",
 	TotalAmount:          "total_amount",
+	IsInRegion:           "is_in_region",
 	IsEvaluate:           "is_evaluate",
 	IsInvoice:            "is_invoice",
 	Status:               "status",

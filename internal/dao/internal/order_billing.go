@@ -23,7 +23,6 @@ type OrderBillingDao struct {
 type OrderBillingColumns struct {
 	Id              string // 自增编号
 	OrderId         string // 订单编号
-	ModeId          string // 模式编号
 	RuleDetails     string // 规则明细
 	DirectionPolicy string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	DrivingMileage  string // 行驶里程；单位：米
@@ -40,7 +39,6 @@ type OrderBillingColumns struct {
 var orderBillingColumns = OrderBillingColumns{
 	Id:              "id",
 	OrderId:         "order_id",
-	ModeId:          "mode_id",
 	RuleDetails:     "rule_details",
 	DirectionPolicy: "direction_policy",
 	DrivingMileage:  "driving_mileage",

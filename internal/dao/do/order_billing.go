@@ -14,7 +14,6 @@ type OrderBilling struct {
 	g.Meta          `orm:"table:dd_order_billing, do:true"`
 	Id              any         // 自增编号
 	OrderId         any         // 订单编号
-	ModeId          any         // 模式编号
 	RuleDetails     any         // 规则明细
 	DirectionPolicy any         // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	DrivingMileage  any         // 行驶里程；单位：米

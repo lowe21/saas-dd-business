@@ -12,7 +12,6 @@ import (
 type OrderBilling struct {
 	Id              uint64      `json:"id"               orm:"id"               ` // 自增编号
 	OrderId         string      `json:"order_id"         orm:"order_id"         ` // 订单编号
-	ModeId          string      `json:"mode_id"          orm:"mode_id"          ` // 模式编号
 	RuleDetails     string      `json:"rule_details"     orm:"rule_details"     ` // 规则明细
 	DirectionPolicy string      `json:"direction_policy" orm:"direction_policy" ` // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	DrivingMileage  int         `json:"driving_mileage"  orm:"driving_mileage"  ` // 行驶里程；单位：米
