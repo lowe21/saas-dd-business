@@ -28,7 +28,7 @@ type OrderDispatchDriverColumns struct {
 	ExpiredAt string // 过期时间
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
-	Version   string // 乐观锁版本号
+	Version   string // 版本
 }
 
 // orderDispatchDriverColumns holds the columns for the table dd_order_dispatch_driver.

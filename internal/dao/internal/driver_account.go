@@ -30,7 +30,7 @@ type DriverAccountColumns struct {
 	TotalIncomeAmount string // 总收入金额；单位：元
 	CreatedAt         string // 创建时间
 	UpdatedAt         string // 更新时间
-	Version           string // 乐观锁版本号
+	Version           string // 版本
 }
 
 // driverAccountColumns holds the columns for the table dd_driver_account.

@@ -17,5 +17,5 @@ type UserSetting struct {
 	TravelSharing   int         `json:"travel_sharing"   orm:"travel_sharing"   ` // 行程共享；0=关闭，1=开启
 	CreatedAt       *gtime.Time `json:"created_at"       orm:"created_at"       ` // 创建时间
 	UpdatedAt       *gtime.Time `json:"updated_at"       orm:"updated_at"       ` // 更新时间
-	Version         int         `json:"version"          orm:"version"          ` // 乐观锁版本号
+	Version         int         `json:"version"          orm:"version"          ` // 版本
 }

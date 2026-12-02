@@ -21,5 +21,5 @@ type OrderMode struct {
 	Status          int         `json:"status"           orm:"status"           ` // 状态；0=禁用，1=启用
 	CreatedAt       *gtime.Time `json:"created_at"       orm:"created_at"       ` // 创建时间
 	UpdatedAt       *gtime.Time `json:"updated_at"       orm:"updated_at"       ` // 更新时间
-	Version         int         `json:"version"          orm:"version"          ` // 乐观锁版本号
+	Version         int         `json:"version"          orm:"version"          ` // 版本
 }

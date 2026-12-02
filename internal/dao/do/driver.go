@@ -27,5 +27,5 @@ type Driver struct {
 	DisableReason any         // 禁用原因
 	CreatedAt     *gtime.Time // 创建时间
 	UpdatedAt     *gtime.Time // 更新时间
-	Version       any         // 乐观锁版本号
+	Version       any         // 版本
 }

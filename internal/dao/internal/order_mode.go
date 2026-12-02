@@ -32,7 +32,7 @@ type OrderModeColumns struct {
 	Status          string // 状态；0=禁用，1=启用
 	CreatedAt       string // 创建时间
 	UpdatedAt       string // 更新时间
-	Version         string // 乐观锁版本号
+	Version         string // 版本
 }
 
 // orderModeColumns holds the columns for the table dd_order_mode.

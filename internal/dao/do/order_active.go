@@ -18,5 +18,5 @@ type OrderActive struct {
 	Status    any         // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付
 	CreatedAt *gtime.Time // 创建时间
 	UpdatedAt *gtime.Time // 更新时间
-	Version   any         // 乐观锁版本号
+	Version   any         // 版本
 }

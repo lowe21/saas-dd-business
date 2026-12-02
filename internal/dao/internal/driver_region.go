@@ -26,7 +26,7 @@ type DriverRegionColumns struct {
 	RegionId  string // 区域编号
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
-	Version   string // 乐观锁版本号
+	Version   string // 版本
 }
 
 // driverRegionColumns holds the columns for the table dd_driver_region.

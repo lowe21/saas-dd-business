@@ -28,7 +28,7 @@ type UserSettingColumns struct {
 	TravelSharing   string // 行程共享；0=关闭，1=开启
 	CreatedAt       string // 创建时间
 	UpdatedAt       string // 更新时间
-	Version         string // 乐观锁版本号
+	Version         string // 版本
 }
 
 // userSettingColumns holds the columns for the table dd_user_setting.

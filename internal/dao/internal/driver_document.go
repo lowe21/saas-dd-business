@@ -39,7 +39,7 @@ type DriverDocumentColumns struct {
 	NoCriminalLetter        string // 无犯罪记录证明照片
 	CreatedAt               string // 创建时间
 	UpdatedAt               string // 更新时间
-	Version                 string // 乐观锁版本号
+	Version                 string // 版本
 }
 
 // driverDocumentColumns holds the columns for the table dd_driver_document.

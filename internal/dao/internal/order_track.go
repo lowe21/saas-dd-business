@@ -29,7 +29,7 @@ type OrderTrackColumns struct {
 	Timestamp string // 时间戳；单位：毫秒
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
-	Version   string // 乐观锁版本号
+	Version   string // 版本
 }
 
 // orderTrackColumns holds the columns for the table dd_order_track.

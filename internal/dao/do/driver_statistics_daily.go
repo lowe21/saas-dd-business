@@ -20,5 +20,5 @@ type DriverStatisticsDaily struct {
 	OnlineDuration any         // 在线时长；单位：秒
 	CreatedAt      *gtime.Time // 创建时间
 	UpdatedAt      *gtime.Time // 更新时间
-	Version        any         // 乐观锁版本号
+	Version        any         // 版本
 }

@@ -27,7 +27,7 @@ type DriverUrgentContactColumns struct {
 	Name        string // 紧急联系人名称
 	CreatedAt   string // 创建时间
 	UpdatedAt   string // 更新时间
-	Version     string // 乐观锁版本号
+	Version     string // 版本
 }
 
 // driverUrgentContactColumns holds the columns for the table dd_driver_urgent_contact.

@@ -26,7 +26,7 @@ type CacheColumns struct {
 	Value     string // 值
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
-	Version   string // 乐观锁版本号
+	Version   string // 版本
 }
 
 // cacheColumns holds the columns for the table dd_cache.

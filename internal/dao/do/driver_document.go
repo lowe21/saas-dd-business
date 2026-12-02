@@ -30,5 +30,5 @@ type DriverDocument struct {
 	NoCriminalLetter        any         // 无犯罪记录证明照片
 	CreatedAt               *gtime.Time // 创建时间
 	UpdatedAt               *gtime.Time // 更新时间
-	Version                 any         // 乐观锁版本号
+	Version                 any         // 版本
 }

@@ -27,7 +27,7 @@ type UserOrderFriendColumns struct {
 	OrderCount string // 下单次数
 	CreatedAt  string // 创建时间
 	UpdatedAt  string // 更新时间
-	Version    string // 乐观锁版本号
+	Version    string // 版本
 }
 
 // userOrderFriendColumns holds the columns for the table dd_user_order_friend.

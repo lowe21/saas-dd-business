@@ -19,5 +19,5 @@ type UserSetting struct {
 	TravelSharing   any         // 行程共享；0=关闭，1=开启
 	CreatedAt       *gtime.Time // 创建时间
 	UpdatedAt       *gtime.Time // 更新时间
-	Version         any         // 乐观锁版本号
+	Version         any         // 版本
 }

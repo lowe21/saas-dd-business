@@ -27,7 +27,7 @@ type UserUrgentContactColumns struct {
 	Name        string // 紧急联系人名称
 	CreatedAt   string // 创建时间
 	UpdatedAt   string // 更新时间
-	Version     string // 乐观锁版本号
+	Version     string // 版本
 }
 
 // userUrgentContactColumns holds the columns for the table dd_user_urgent_contact.

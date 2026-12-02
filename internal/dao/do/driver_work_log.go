@@ -19,4 +19,5 @@ type DriverWorkLog struct {
 	Status    any         // 状态；0=关闭，1=开启
 	CreatedAt *gtime.Time // 创建时间
 	UpdatedAt *gtime.Time // 更新时间
+	Version   any         // 版本
 }

@@ -31,7 +31,7 @@ type RegionColumns struct {
 	Sort        string // 排序
 	CreatedAt   string // 创建时间
 	UpdatedAt   string // 更新时间
-	Version     string // 乐观锁版本号
+	Version     string // 版本
 }
 
 // regionColumns holds the columns for the table dd_region.
