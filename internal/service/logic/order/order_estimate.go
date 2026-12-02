@@ -55,6 +55,10 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		return
 	}
 
+	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
+		X: in.OriginLongitude,
+		Y: in.OriginLatitude,
+	})
 	now := gtime.Now()
 
 	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
@@ -76,14 +80,16 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		return
 	}
 
+	estimateID := util.Unique(now)
+	estimateMileage := lbsDirectionDrivingOut.Distance
+	estimateDuration := lbsDirectionDrivingOut.Duration
+	estimateDetails := make([]*dto.OrderEstimateItem, 0)
+	estimateAmount := 0.00
+
 	ruleItem := orderModeDetailsOut.RuleItem
 	startingPrice := 0.00
 	startingPriceMileage := 0.0
 	startingPriceDuration := 0
-	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
-		X: in.OriginLongitude,
-		Y: in.OriginLatitude,
-	})
 	if isInRegion {
 		startingPrice = ruleItem.StartingPriceInRegion
 		startingPriceMileage = ruleItem.StartingPriceInRegionMileage
@@ -93,13 +99,6 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		startingPriceMileage = ruleItem.StartingPriceOutRegionMileage
 		startingPriceDuration = ruleItem.StartingPriceOutRegionDuration
 	}
-	mileagePrice := ruleItem.MileagePrice
-	durationPrice := ruleItem.DurationPrice
-	estimateID := util.Unique(now)
-	estimateMileage := lbsDirectionDrivingOut.Distance
-	estimateDuration := lbsDirectionDrivingOut.Duration
-	estimateDetails := make([]*dto.OrderEstimateItem, 0)
-	estimateAmount := startingPrice
 
 	if startingPrice > 0 {
 		startingFee := &dto.OrderEstimateItem{
@@ -126,14 +125,15 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 			}
 		}
 		estimateDetails = append(estimateDetails, startingFee)
+		estimateAmount = util.DecimalAdd(estimateAmount, startingPrice)
 	}
 
 	if mileage := util.DecimalSub(estimateMileage, startingPriceMileage); mileage > 0 {
-		if mileageAmount := util.DecimalMul(mileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
+		if mileageAmount := util.DecimalMul(ruleItem.MileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.OrderEstimateItem{
 				FeeCode:     constant.FeeCodeMileageFee,
 				FeeName:     "里程费",
-				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/公里，超出%.1f公里", ruleItem.StartTime, ruleItem.EndTime, mileagePrice, mileage),
+				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/公里，超出%.1f公里", ruleItem.StartTime, ruleItem.EndTime, ruleItem.MileagePrice, mileage),
 				FeeAmount:   mileageAmount,
 			})
 			estimateAmount = util.DecimalAdd(estimateAmount, mileageAmount)
@@ -141,11 +141,11 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 	}
 
 	if duration := estimateDuration - startingPriceDuration; duration > 0 {
-		if durationAmount := util.DecimalMul(durationPrice, float64(duration)); durationAmount > 0 {
+		if durationAmount := util.DecimalMul(ruleItem.DurationPrice, float64(duration)); durationAmount > 0 {
 			estimateDetails = append(estimateDetails, &dto.OrderEstimateItem{
 				FeeCode:     constant.FeeCodeDurationFee,
 				FeeName:     "时长费",
-				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/分钟，超出%d分钟", ruleItem.StartTime, ruleItem.EndTime, durationPrice, duration),
+				FeeDescribe: fmt.Sprintf("%s-%s %.2f元/分钟，超出%d分钟", ruleItem.StartTime, ruleItem.EndTime, ruleItem.DurationPrice, duration),
 				FeeAmount:   durationAmount,
 			})
 			estimateAmount = util.DecimalAdd(estimateAmount, durationAmount)
