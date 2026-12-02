@@ -14,7 +14,7 @@ type OrderBilling struct {
 	OrderId         string      `json:"order_id"         orm:"order_id"         ` // 订单编号
 	RuleDetails     string      `json:"rule_details"     orm:"rule_details"     ` // 规则明细
 	DirectionPolicy string      `json:"direction_policy" orm:"direction_policy" ` // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-	DrivingMileage  int         `json:"driving_mileage"  orm:"driving_mileage"  ` // 行驶里程；单位：米
+	DrivingMileage  float64     `json:"driving_mileage"  orm:"driving_mileage"  ` // 行驶里程；单位：米
 	DrivingDuration int         `json:"driving_duration" orm:"driving_duration" ` // 行驶时长；单位：秒
 	WaitingDuration int         `json:"waiting_duration" orm:"waiting_duration" ` // 等候时长；单位：秒
 	FeeDetails      string      `json:"fee_details"      orm:"fee_details"      ` // 费用明细
