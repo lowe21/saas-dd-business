@@ -11,6 +11,19 @@ type (
 )
 
 type (
+	NoticeDriverOrderBillingInfoIn struct {
+		DriverID        string  `json:"driverID"`        // 司机编号
+		OrderID         string  `json:"orderID"`         // 订单编号
+		DrivingMileage  float64 `json:"drivingMileage"`  // 行驶里程；单位：公里
+		DrivingDuration int     `json:"drivingDuration"` // 行驶时长；单位：分钟
+		WaitingDuration int     `json:"waitingDuration"` // 等候时长；单位：分钟
+		TotalAmount     float64 `json:"totalAmount"`     // 总金额；单位：元
+		Version         int     `json:"version"`         // 版本号
+	}
+	NoticeDriverOrderBillingInfoOut struct{}
+)
+
+type (
 	NoticeDriverOrderGrabIn struct {
 		DriverID           string `json:"driverID"`           // 司机编号
 		OrderID            string `json:"orderID"`            // 订单编号
@@ -29,6 +42,19 @@ type (
 		CancelReason string `json:"cancelReason,omitempty"` // 取消原因
 	}
 	NoticeDriverOrderStatusChangedOut struct{}
+)
+
+type (
+	NoticeUserOrderBillingInfoIn struct {
+		UserID          string  `json:"userID"`          // 用户编号
+		OrderID         string  `json:"orderID"`         // 订单编号
+		DrivingMileage  float64 `json:"drivingMileage"`  // 行驶里程；单位：公里
+		DrivingDuration int     `json:"drivingDuration"` // 行驶时长；单位：分钟
+		WaitingDuration int     `json:"waitingDuration"` // 等候时长；单位：分钟
+		TotalAmount     float64 `json:"totalAmount"`     // 总金额；单位：元
+		Version         int     `json:"version"`         // 版本号
+	}
+	NoticeUserOrderBillingInfoOut struct{}
 )
 
 type (

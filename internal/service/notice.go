@@ -25,6 +25,22 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		DriverOrderAccept(ctx context.Context, in *dto.NoticeDriverOrderAcceptIn) (out *dto.NoticeDriverOrderAcceptOut, err error)
+		// DriverOrderBillingInfo 通知司机订单计费信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.DrivingMileage: 行驶里程；单位：公里
+		//   - in.DrivingDuration: 行驶时长；单位：分钟
+		//   - in.WaitingDuration: 等候时长；单位：分钟
+		//   - in.TotalAmount: 总金额；单位：元
+		//   - in.Version: 版本号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DriverOrderBillingInfo(ctx context.Context, in *dto.NoticeDriverOrderBillingInfoIn) (out *dto.NoticeDriverOrderBillingInfoOut, err error)
 		// DriverOrderGrab 通知司机抢单
 		//
 		// 参数:
@@ -52,6 +68,22 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		DriverOrderStatusChanged(ctx context.Context, in *dto.NoticeDriverOrderStatusChangedIn) (out *dto.NoticeDriverOrderStatusChangedOut, err error)
+		// UserOrderBillingInfo 通知用户订单计费信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderID: 订单编号
+		//   - in.DrivingMileage: 行驶里程；单位：公里
+		//   - in.DrivingDuration: 行驶时长；单位：分钟
+		//   - in.WaitingDuration: 等候时长；单位：分钟
+		//   - in.TotalAmount: 总金额；单位：元
+		//   - in.Version: 版本号
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		UserOrderBillingInfo(ctx context.Context, in *dto.NoticeUserOrderBillingInfoIn) (out *dto.NoticeUserOrderBillingInfoOut, err error)
 		// UserOrderStatusChanged 通知用户订单状态已变更
 		//
 		// 参数:
