@@ -11,12 +11,22 @@ import (
 )
 
 const setLocationReport = `
-local timestamp = redis.call('HGET', KEYS[1], 'timestamp')
-if timestamp and tonumber(ARGV[3]) <= tonumber(timestamp) then
+local timestamp = tonumber(ARGV[3])
+local maxFuture = tonumber(ARGV[4])
+local ttl = tonumber(ARGV[5])
+local now = redis.call('TIME')
+local nowMilliseconds = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 1000)
+if not timestamp or timestamp <= 0 or timestamp > nowMilliseconds + maxFuture then
     return 0
 end
-redis.call('HSET', KEYS[1], 'longitude', ARGV[1], 'latitude', ARGV[2], 'timestamp', ARGV[3])
-redis.call('EXPIRE', KEYS[1], ARGV[4])
+
+local prevTimestamp = tonumber(redis.call('HGET', KEYS[1], 'timestamp') or '0')
+if timestamp <= prevTimestamp then
+    return 0
+end
+
+redis.call('HSET', KEYS[1], 'longitude', ARGV[1], 'latitude', ARGV[2], 'timestamp', timestamp)
+redis.call('EXPIRE', KEYS[1], ttl)
 return 1
 `
 
@@ -54,9 +64,8 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
 
 	if _, err = g.Redis().Eval(ctx, setLocationReport, 1, []string{key}, []any{
-		in.Longitude,
-		in.Latitude,
-		in.Timestamp,
+		in.Longitude, in.Latitude, in.Timestamp,
+		constant.DriverLocationMaxFuture.Milliseconds(),
 		int64(constant.DriverLocationTTL.Seconds()),
 	}); err != nil {
 		return
