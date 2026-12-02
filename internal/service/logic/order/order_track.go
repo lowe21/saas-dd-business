@@ -28,7 +28,7 @@ local maxSpeed = tonumber(ARGV[6])
 local ttl = tonumber(ARGV[7])
 local now = redis.call('TIME')
 local nowMilliseconds = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 1000)
-if timestamp <= 0 or timestamp > nowMilliseconds + maxFuture then
+if not timestamp or timestamp <= 0 or timestamp > nowMilliseconds + maxFuture then
     return 0
 end
 
