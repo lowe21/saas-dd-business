@@ -53,8 +53,8 @@ func (o *Order) DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
 func (o *Order) DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error) {
-	entity, err := model.FindOne[po.OrderDispatch](ctx, dao.OrderDispatch, model.WithUK(gdb.Map{
-		dao.OrderDispatch.OrderId: in.OrderID,
+	entity, err := model.FindOne[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, model.WithUK(gdb.Map{
+		dao.OrderDispatchSchedule.OrderId: in.OrderID,
 	}))
 	if err != nil || entity == nil {
 		return

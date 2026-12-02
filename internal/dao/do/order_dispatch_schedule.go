@@ -9,9 +9,9 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// OrderDispatch is the golang structure of table dd_order_dispatch for DAO operations like Where/Data.
-type OrderDispatch struct {
-	g.Meta         `orm:"table:dd_order_dispatch, do:true"`
+// OrderDispatchSchedule is the golang structure of table dd_order_dispatch_schedule for DAO operations like Where/Data.
+type OrderDispatchSchedule struct {
+	g.Meta         `orm:"table:dd_order_dispatch_schedule, do:true"`
 	Id             any         // 自增编号
 	OrderId        any         // 订单编号
 	DispatchPolicy any         // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单

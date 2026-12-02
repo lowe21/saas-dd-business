@@ -8,8 +8,8 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// OrderDispatch is the golang structure for table order_dispatch.
-type OrderDispatch struct {
+// OrderDispatchSchedule is the golang structure for table order_dispatch_schedule.
+type OrderDispatchSchedule struct {
 	Id             uint64      `json:"id"              orm:"id"              ` // 自增编号
 	OrderId        string      `json:"order_id"        orm:"order_id"        ` // 订单编号
 	DispatchPolicy string      `json:"dispatch_policy" orm:"dispatch_policy" ` // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单

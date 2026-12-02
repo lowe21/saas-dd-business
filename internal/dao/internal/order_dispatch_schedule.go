@@ -11,16 +11,16 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// OrderDispatchDao is the data access object for the table dd_order_dispatch.
-type OrderDispatchDao struct {
-	table    string               // table is the underlying table name of the DAO.
-	group    string               // group is the database configuration group name of the current DAO.
-	columns  OrderDispatchColumns // columns contains all the column names of Table for convenient usage.
-	handlers []gdb.ModelHandler   // handlers for customized model modification.
+// OrderDispatchScheduleDao is the data access object for the table dd_order_dispatch_schedule.
+type OrderDispatchScheduleDao struct {
+	table    string                       // table is the underlying table name of the DAO.
+	group    string                       // group is the database configuration group name of the current DAO.
+	columns  OrderDispatchScheduleColumns // columns contains all the column names of Table for convenient usage.
+	handlers []gdb.ModelHandler           // handlers for customized model modification.
 }
 
-// OrderDispatchColumns defines and stores column names for the table dd_order_dispatch.
-type OrderDispatchColumns struct {
+// OrderDispatchScheduleColumns defines and stores column names for the table dd_order_dispatch_schedule.
+type OrderDispatchScheduleColumns struct {
 	Id             string // 自增编号
 	OrderId        string // 订单编号
 	DispatchPolicy string // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
@@ -32,8 +32,8 @@ type OrderDispatchColumns struct {
 	Version        string // 乐观锁版本号
 }
 
-// orderDispatchColumns holds the columns for the table dd_order_dispatch.
-var orderDispatchColumns = OrderDispatchColumns{
+// orderDispatchScheduleColumns holds the columns for the table dd_order_dispatch_schedule.
+var orderDispatchScheduleColumns = OrderDispatchScheduleColumns{
 	Id:             "id",
 	OrderId:        "order_id",
 	DispatchPolicy: "dispatch_policy",
@@ -45,38 +45,38 @@ var orderDispatchColumns = OrderDispatchColumns{
 	Version:        "version",
 }
 
-// NewOrderDispatchDao creates and returns a new DAO object for table data access.
-func NewOrderDispatchDao(handlers ...gdb.ModelHandler) *OrderDispatchDao {
-	return &OrderDispatchDao{
+// NewOrderDispatchScheduleDao creates and returns a new DAO object for table data access.
+func NewOrderDispatchScheduleDao(handlers ...gdb.ModelHandler) *OrderDispatchScheduleDao {
+	return &OrderDispatchScheduleDao{
 		group:    "default",
-		table:    "dd_order_dispatch",
-		columns:  orderDispatchColumns,
+		table:    "dd_order_dispatch_schedule",
+		columns:  orderDispatchScheduleColumns,
 		handlers: handlers,
 	}
 }
 
 // DB retrieves and returns the underlying raw database management object of the current DAO.
-func (dao *OrderDispatchDao) DB() gdb.DB {
+func (dao *OrderDispatchScheduleDao) DB() gdb.DB {
 	return g.DB(dao.group)
 }
 
 // Table returns the table name of the current DAO.
-func (dao *OrderDispatchDao) Table() string {
+func (dao *OrderDispatchScheduleDao) Table() string {
 	return dao.table
 }
 
 // Columns returns all column names of the current DAO.
-func (dao *OrderDispatchDao) Columns() OrderDispatchColumns {
+func (dao *OrderDispatchScheduleDao) Columns() OrderDispatchScheduleColumns {
 	return dao.columns
 }
 
 // Group returns the database configuration group name of the current DAO.
-func (dao *OrderDispatchDao) Group() string {
+func (dao *OrderDispatchScheduleDao) Group() string {
 	return dao.group
 }
 
 // Ctx creates and returns a Model for the current DAO. It automatically sets the context for the current operation.
-func (dao *OrderDispatchDao) Ctx(ctx context.Context) *gdb.Model {
+func (dao *OrderDispatchScheduleDao) Ctx(ctx context.Context) *gdb.Model {
 	model := dao.DB().Model(dao.table)
 	for _, handler := range dao.handlers {
 		model = handler(model)
@@ -90,6 +90,6 @@ func (dao *OrderDispatchDao) Ctx(ctx context.Context) *gdb.Model {
 //
 // Note: Do not commit or roll back the transaction in function f,
 // as it is automatically handled by this function.
-func (dao *OrderDispatchDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
+func (dao *OrderDispatchScheduleDao) Transaction(ctx context.Context, f func(ctx context.Context, tx gdb.TX) error) (err error) {
 	return dao.Ctx(ctx).Transaction(ctx, f)
 }

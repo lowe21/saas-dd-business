@@ -118,7 +118,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 	}
 	offeredList := make([]*dto.DriverAvailableItem, 0, len(availableList))
 
-	if err = model.Transaction[po.OrderDispatch](ctx, dao.OrderDispatch, func(ctx context.Context, _ gdb.TX) (err error) {
+	if err = model.Transaction[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, func(ctx context.Context, _ gdb.TX) (err error) {
 		now = gtime.Now()
 
 		if orderInfoOut.Status == constant.OrderStatusCreated {
@@ -278,22 +278,22 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			nextAt = orderDispatchInfoOut.DeadlineAt
 		}
 
-		return model.UpdateOneOrFail[po.OrderDispatch](ctx, dao.OrderDispatch, &do.OrderDispatch{
+		return model.UpdateOneOrFail[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, &do.OrderDispatchSchedule{
 			Round: gdb.Counter{
-				Field: dao.OrderDispatch.Round,
+				Field: dao.OrderDispatchSchedule.Round,
 				Value: 1,
 			},
 			NextAt: nextAt,
 			Version: gdb.Counter{
-				Field: dao.OrderDispatch.Version,
+				Field: dao.OrderDispatchSchedule.Version,
 				Value: 1,
 			},
 		}, model.WithUK(gdb.Map{
-			dao.OrderDispatch.OrderId: in.OrderID,
+			dao.OrderDispatchSchedule.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			model.WhereLTE(dao.OrderDispatch.NextAt):    now,
-			model.WhereGT(dao.OrderDispatch.DeadlineAt): now,
-			dao.OrderDispatch.Version:                   in.Version,
+			model.WhereLTE(dao.OrderDispatchSchedule.NextAt):    now,
+			model.WhereGT(dao.OrderDispatchSchedule.DeadlineAt): now,
+			dao.OrderDispatchSchedule.Version:                   in.Version,
 		}))
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {

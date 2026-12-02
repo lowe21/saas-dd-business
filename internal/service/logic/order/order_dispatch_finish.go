@@ -25,7 +25,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishIn) (out *dto.OrderDispatchFinishOut, err error) {
-	if err = model.Transaction[po.OrderDispatch](ctx, dao.OrderDispatch, func(ctx context.Context, _ gdb.TX) (err error) {
+	if err = model.Transaction[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, func(ctx context.Context, _ gdb.TX) (err error) {
 		entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
 			dao.OrderDispatchDriver.DriverId, dao.OrderDispatchDriver.Status, dao.OrderDispatchDriver.Version,
 		), model.WithCondition(gdb.Map{
@@ -67,8 +67,8 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 			}
 		}
 
-		_, err = model.DeleteOne[po.OrderDispatch](ctx, dao.OrderDispatch, model.WithUK(gdb.Map{
-			dao.OrderDispatch.OrderId: in.OrderID,
+		_, err = model.DeleteOne[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, model.WithUK(gdb.Map{
+			dao.OrderDispatchSchedule.OrderId: in.OrderID,
 		}))
 		return
 	}, model.WithTXRetries(1)); err != nil {

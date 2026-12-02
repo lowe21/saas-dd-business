@@ -16,7 +16,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// Schedule 订单调度
+// DispatchSchedule 订单派单调度
 //
 // 参数:
 //   - ctx: 上下文
@@ -25,13 +25,13 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (o *Order) Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.OrderScheduleOut, err error) {
-	entities, err := model.FindAll[po.OrderDispatch](ctx, dao.OrderDispatch, model.WithFields(
-		dao.OrderDispatch.OrderId, dao.OrderDispatch.DispatchPolicy, dao.OrderDispatch.Version,
+func (o *Order) DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchScheduleIn) (out *dto.OrderDispatchScheduleOut, err error) {
+	entities, err := model.FindAll[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, model.WithFields(
+		dao.OrderDispatchSchedule.OrderId, dao.OrderDispatchSchedule.DispatchPolicy, dao.OrderDispatchSchedule.Version,
 	), model.WithCondition(gdb.Map{
-		model.WhereLTE(dao.OrderDispatch.NextAt): gtime.Now().Add(-constant.OrderDispatchFallbackDelay),
+		model.WhereLTE(dao.OrderDispatchSchedule.NextAt): gtime.Now().Add(-constant.OrderDispatchFallbackDelay),
 	}), model.WithOrder(
-		dao.OrderDispatch.NextAt, model.Asc,
+		dao.OrderDispatchSchedule.NextAt, model.Asc,
 	), model.WithLimit(constant.OrderDispatchLimit))
 	if err != nil {
 		return
@@ -47,5 +47,5 @@ func (o *Order) Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.
 		}
 	}
 
-	return &dto.OrderScheduleOut{}, nil
+	return &dto.OrderDispatchScheduleOut{}, nil
 }

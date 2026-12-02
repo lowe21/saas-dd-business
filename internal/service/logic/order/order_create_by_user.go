@@ -179,7 +179,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			return
 		}
 
-		if _, err = model.Insert[po.OrderDispatch](ctx, dao.OrderDispatch, &do.OrderDispatch{
+		if _, err = model.Insert[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, &do.OrderDispatchSchedule{
 			OrderId:        orderID,
 			DispatchPolicy: orderModeDetailsOut.DispatchPolicy,
 			NextAt:         now,
