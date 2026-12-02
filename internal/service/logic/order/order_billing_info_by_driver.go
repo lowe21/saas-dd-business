@@ -38,7 +38,7 @@ func (o *Order) BillingInfoByDriver(ctx context.Context, in *dto.OrderBillingInf
 	}
 
 	return &dto.OrderBillingInfoByDriverOut{
-		DrivingMileage:  math.Ceil(float64(orderBillingInfoOut.DrivingMileage)/100) / 10,
+		DrivingMileage:  math.Ceil(orderBillingInfoOut.DrivingMileage/100) / 10,
 		DrivingDuration: int(math.Ceil(float64(orderBillingInfoOut.DrivingDuration) / 60)),
 		WaitingDuration: int(math.Ceil(float64(orderBillingInfoOut.WaitingDuration) / 60)),
 		FeeDetails:      orderBillingInfoOut.FeeDetails,
