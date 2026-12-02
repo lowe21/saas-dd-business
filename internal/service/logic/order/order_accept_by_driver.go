@@ -194,6 +194,13 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 
+	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
+		OrderID: in.OrderID,
+		Delay:   constant.OrderBillingInterval.Milliseconds(),
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
+	}
+
 	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
 		UserID:  orderInfoOut.UserID,
 		OrderID: in.OrderID,
