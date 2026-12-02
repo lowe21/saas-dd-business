@@ -56,7 +56,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			err = svcErr
 			return
 		}
-		if orderEstimateInfoOut == nil || in.Now.Sub(orderEstimateInfoOut.CreatedAt) >= constant.BillingEstimateTTL {
+		if orderEstimateInfoOut == nil || in.Now.Sub(orderEstimateInfoOut.CreatedAt) >= constant.OrderEstimateTTL {
 			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期")
 			return
 		}
