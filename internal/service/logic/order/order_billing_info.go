@@ -27,6 +27,7 @@ import (
 // - out.WaitingDuration: 等候时长；单位：秒
 // - out.FeeDetails: 费用明细
 // - out.TotalAmount: 总金额；单位：元
+// - out.Version: 版本
 // - err: 错误
 func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error) {
 	defer func() {
@@ -64,5 +65,6 @@ func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out 
 		WaitingDuration: entity.WaitingDuration,
 		FeeDetails:      feeDetails,
 		TotalAmount:     entity.TotalAmount,
+		Version:         entity.Version,
 	}, nil
 }

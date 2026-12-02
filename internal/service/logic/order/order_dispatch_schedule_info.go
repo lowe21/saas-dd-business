@@ -25,7 +25,7 @@ import (
 //   - out.Round: 轮次
 //   - out.NextAt: 下次时间
 //   - out.DeadlineAt: 截止时间
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (o *Order) DispatchScheduleInfo(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error) {
 	out, err = service.Order().DispatchScheduleInfoOrNil(ctx, in)
@@ -50,7 +50,7 @@ func (o *Order) DispatchScheduleInfo(ctx context.Context, in *dto.OrderDispatchS
 //   - out.Round: 轮次
 //   - out.NextAt: 下次时间
 //   - out.DeadlineAt: 截止时间
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (o *Order) DispatchScheduleInfoOrNil(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error) {
 	entity, err := model.FindOne[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, model.WithUK(gdb.Map{

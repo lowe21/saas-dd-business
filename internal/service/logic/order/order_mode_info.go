@@ -30,7 +30,7 @@ import (
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (o *Order) ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error) {
 	out, err = service.Order().ModeInfoOrNil(ctx, in)
@@ -58,7 +58,7 @@ func (o *Order) ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (o *Order) ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error) {
 	entity, err := model.FindOne[po.OrderMode](ctx, dao.OrderMode, model.WithUK(gdb.Map{

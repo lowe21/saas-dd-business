@@ -37,7 +37,7 @@ import (
 //   - out.EstimateDetails: 预估明细
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - out.CreatedAt: 创建时间
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (o *Order) EstimateInfo(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error) {
 	out, err = service.Order().EstimateInfoOrNil(ctx, in)
@@ -73,7 +73,7 @@ func (o *Order) EstimateInfo(ctx context.Context, in *dto.OrderEstimateInfoIn) (
 //   - out.EstimateDetails: 预估明细
 //   - out.EstimateAmount: 预估金额；单位：元
 //   - out.CreatedAt: 创建时间
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (o *Order) EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error) {
 	entity, err := model.FindOne[po.OrderEstimate](ctx, dao.OrderEstimate, model.WithUK(gdb.Map{

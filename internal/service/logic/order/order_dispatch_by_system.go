@@ -24,7 +24,7 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.OrderID: 订单编号
-//   - in.Version: 乐观锁版本号
+//   - in.Version: 版本
 //
 // 返回:
 //   - out: 无
