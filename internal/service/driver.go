@@ -261,10 +261,12 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.DriverID: 司机编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Timestamp: 时间戳；单位：毫秒
 		//
 		// 返回:
-		//   - out.Longitude: 经度
-		//   - out.Latitude: 纬度
+		//   - out: 无
 		//   - err: 错误
 		LocationReport(ctx context.Context, in *dto.DriverLocationReportIn) (out *dto.DriverLocationReportOut, err error)
 		// OrderCancel 司机取消订单
