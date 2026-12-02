@@ -14,7 +14,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// DispatchInfo 派单信息
+// DispatchScheduleInfo 派单调度信息
 //
 // 参数:
 //   - ctx: 上下文
@@ -27,8 +27,8 @@ import (
 //   - out.DeadlineAt: 截止时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
-func (o *Order) DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error) {
-	out, err = service.Order().DispatchInfoOrNil(ctx, in)
+func (o *Order) DispatchScheduleInfo(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error) {
+	out, err = service.Order().DispatchScheduleInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
@@ -39,7 +39,7 @@ func (o *Order) DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (
 	return
 }
 
-// DispatchInfoOrNil 派单信息，不存在则返回nil
+// DispatchScheduleInfoOrNil 派单调度信息，不存在则返回nil
 //
 // 参数:
 //   - ctx: 上下文
@@ -52,7 +52,7 @@ func (o *Order) DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (
 //   - out.DeadlineAt: 截止时间
 //   - out.Version: 乐观锁版本号
 //   - err: 错误
-func (o *Order) DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error) {
+func (o *Order) DispatchScheduleInfoOrNil(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error) {
 	entity, err := model.FindOne[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, model.WithUK(gdb.Map{
 		dao.OrderDispatchSchedule.OrderId: in.OrderID,
 	}))
@@ -60,7 +60,7 @@ func (o *Order) DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfo
 		return
 	}
 
-	return &dto.OrderDispatchInfoOut{
+	return &dto.OrderDispatchScheduleInfoOut{
 		DispatchPolicy: entity.DispatchPolicy,
 		Round:          entity.Round,
 		NextAt:         entity.NextAt,

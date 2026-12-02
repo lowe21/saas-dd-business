@@ -49,16 +49,16 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 		return
 	}
 
-	orderDispatchInfoOut, err := service.Order().DispatchInfoOrNil(ctx, &dto.OrderDispatchInfoIn{
+	orderDispatchScheduleInfoOut, err := service.Order().DispatchScheduleInfoOrNil(ctx, &dto.OrderDispatchScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderDispatchInfoOut == nil || orderDispatchInfoOut.Version != in.Version {
+	if err != nil || orderDispatchScheduleInfoOut == nil || orderDispatchScheduleInfoOut.Version != in.Version {
 		return
 	}
 
 	now := gtime.Now()
 
-	if !orderDispatchInfoOut.DeadlineAt.After(now) {
+	if !orderDispatchScheduleInfoOut.DeadlineAt.After(now) {
 		_, err = service.MQ().OrderCancel(ctx, &dto.MQOrderCancelIn{
 			OrderID:      in.OrderID,
 			CancelReason: "派单超时",
@@ -66,12 +66,12 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 		})
 		return
 	}
-	if orderDispatchInfoOut.NextAt.After(now) {
+	if orderDispatchScheduleInfoOut.NextAt.After(now) {
 		_, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
 			OrderID:        in.OrderID,
-			DispatchPolicy: orderDispatchInfoOut.DispatchPolicy,
+			DispatchPolicy: orderDispatchScheduleInfoOut.DispatchPolicy,
 			Version:        in.Version,
-			Delay:          orderDispatchInfoOut.NextAt.Sub(now).Milliseconds(),
+			Delay:          orderDispatchScheduleInfoOut.NextAt.Sub(now).Milliseconds(),
 		})
 		return
 	}
@@ -271,8 +271,8 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 			}
 			nextAt = now.Add(delay)
 		}
-		if nextAt.After(orderDispatchInfoOut.DeadlineAt) {
-			nextAt = orderDispatchInfoOut.DeadlineAt
+		if nextAt.After(orderDispatchScheduleInfoOut.DeadlineAt) {
+			nextAt = orderDispatchScheduleInfoOut.DeadlineAt
 		}
 
 		return model.UpdateOneOrFail[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, &do.OrderDispatchSchedule{
@@ -316,7 +316,7 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 
 	if _, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
 		OrderID:        in.OrderID,
-		DispatchPolicy: orderDispatchInfoOut.DispatchPolicy,
+		DispatchPolicy: orderDispatchScheduleInfoOut.DispatchPolicy,
 		Version:        in.Version + 1,
 		Delay:          nextAt.Sub(gtime.Now()).Milliseconds(),
 	}); err != nil {

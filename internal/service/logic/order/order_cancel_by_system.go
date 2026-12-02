@@ -37,10 +37,10 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 
 	now := gtime.Now()
 
-	orderDispatchInfoOut, err := service.Order().DispatchInfoOrNil(ctx, &dto.OrderDispatchInfoIn{
+	orderDispatchScheduleInfoOut, err := service.Order().DispatchScheduleInfoOrNil(ctx, &dto.OrderDispatchScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderDispatchInfoOut == nil || orderDispatchInfoOut.DeadlineAt.After(now) || orderDispatchInfoOut.Version != in.Version {
+	if err != nil || orderDispatchScheduleInfoOut == nil || orderDispatchScheduleInfoOut.DeadlineAt.After(now) || orderDispatchScheduleInfoOut.Version != in.Version {
 		return
 	}
 

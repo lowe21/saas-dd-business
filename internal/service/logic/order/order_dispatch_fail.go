@@ -40,13 +40,13 @@ func (o *Order) DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (
 		return
 	}
 
-	orderDispatchInfoOut, err := service.Order().DispatchInfoOrNil(ctx, &dto.OrderDispatchInfoIn{
+	orderDispatchScheduleInfoOut, err := service.Order().DispatchScheduleInfoOrNil(ctx, &dto.OrderDispatchScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderDispatchInfoOut == nil || orderDispatchInfoOut.Version != in.Version {
+	if err != nil || orderDispatchScheduleInfoOut == nil || orderDispatchScheduleInfoOut.Version != in.Version {
 		return
 	}
-	if !orderDispatchInfoOut.DeadlineAt.After(gtime.Now()) {
+	if !orderDispatchScheduleInfoOut.DeadlineAt.After(gtime.Now()) {
 		_, err = service.MQ().OrderCancel(ctx, &dto.MQOrderCancelIn{
 			OrderID:      in.OrderID,
 			CancelReason: "派单超时",
@@ -57,7 +57,7 @@ func (o *Order) DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (
 
 	if _, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
 		OrderID:        in.OrderID,
-		DispatchPolicy: orderDispatchInfoOut.DispatchPolicy,
+		DispatchPolicy: orderDispatchScheduleInfoOut.DispatchPolicy,
 		Version:        in.Version,
 		Delay:          constant.OrderDispatchRetryDelay.Milliseconds(),
 	}); err != nil {
