@@ -35,7 +35,7 @@ type (
 		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
 		// InfoOrNil 区域信息，不存在则返回nil
@@ -51,7 +51,7 @@ type (
 		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error)
 		// InfoByRegionCode 区域信息
@@ -67,7 +67,7 @@ type (
 		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
 		// InfoByRegionCodeOrNil 区域信息，不存在则返回nil
@@ -83,7 +83,7 @@ type (
 		//   - out.ModeID: 模式编号
 		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Sort: 排序
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByRegionCodeOrNil(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
 		// Location 区域定位

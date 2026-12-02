@@ -17,7 +17,7 @@ import (
 //   - ctx: 上下文
 //   - in.OrderID: 订单编号
 //   - in.CancelReason: 取消原因
-//   - in.Version: 乐观锁版本号
+//   - in.Version: 版本
 //   - in.Delay: 延迟；单位：毫秒
 //
 // 返回:

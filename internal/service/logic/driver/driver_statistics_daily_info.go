@@ -26,7 +26,7 @@ import (
 //   - out.OrderCount: 订单数
 //   - out.IncomeAmount: 收入金额；单位：元
 //   - out.OnlineDuration: 在线时长；单位：小时
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisticsDailyInfoIn) (out *dto.DriverStatisticsDailyInfoOut, err error) {
 	date := in.Date

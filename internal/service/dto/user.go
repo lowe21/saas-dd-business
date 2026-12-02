@@ -8,7 +8,7 @@ type (
 		Balance            float64 // 余额；单位：元
 		TotalOrderCount    int     // 总订单数
 		TotalPaymentAmount float64 // 总支付金额；单位：元
-		Version            int     // 乐观锁版本号
+		Version            int     // 版本
 	}
 )
 
@@ -36,7 +36,7 @@ type (
 		Status        string // 状态；NORMAL=正常，DISABLED=已禁用
 		DisableReason string // 禁用原因
 		CreateReason  string // 创建原因
-		Version       int    // 乐观锁版本号
+		Version       int    // 版本
 	}
 )
 
@@ -53,7 +53,7 @@ type (
 		Status        string // 状态；NORMAL=正常，DISABLED=已禁用
 		DisableReason string // 禁用原因
 		CreateReason  string // 创建原因
-		Version       int    // 乐观锁版本号
+		Version       int    // 版本
 	}
 )
 
@@ -103,7 +103,7 @@ type (
 		FriendHelpCall  bool // 朋友帮我叫代驾；true=开启，false=关闭
 		TravelRecording bool // 行程录音；true=开启，false=关闭
 		TravelSharing   bool // 行程共享；true=开启，false=关闭
-		Version         int  // 乐观锁版本号
+		Version         int  // 版本
 	}
 )
 

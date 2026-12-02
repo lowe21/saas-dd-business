@@ -22,7 +22,7 @@ type (
 		//   - out.Balance: 余额；单位：元
 		//   - out.TotalOrderCount: 总订单数
 		//   - out.TotalPaymentAmount: 总支付金额；单位：元
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error)
 		// AccountInfoOrNil 用户账户信息，不存在则返回nil
@@ -35,7 +35,7 @@ type (
 		//   - out.Balance: 余额；单位：元
 		//   - out.TotalOrderCount: 总订单数
 		//   - out.TotalPaymentAmount: 总支付金额；单位：元
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfoOrNil(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error)
 		// AddOrGetUserID 添加用户，存在则返回用户编号
@@ -65,7 +65,7 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error)
 		// InfoOrNil 用户信息，不存在则返回nil
@@ -83,7 +83,7 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error)
 		// InfoByPhoneNumber 用户信息
@@ -101,7 +101,7 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error)
 		// InfoByPhoneNumberOrNil 用户信息，不存在则返回nil
@@ -119,7 +119,7 @@ type (
 		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
 		//   - out.CreateReason: 创建原因
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error)
 		// OrderCancel 用户取消订单
@@ -176,7 +176,7 @@ type (
 		//   - out.FriendHelpCall: 朋友帮我叫代驾；true=开启，false=关闭
 		//   - out.TravelRecording: 行程录音；true=开启，false=关闭
 		//   - out.TravelSharing: 行程共享；true=开启，false=关闭
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out *dto.UserSettingInfoOut, err error)
 		// UrgentContactAdd 用户添加紧急联系人

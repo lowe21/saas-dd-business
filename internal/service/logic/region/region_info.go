@@ -28,7 +28,7 @@ import (
 //   - out.ModeID: 模式编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
 	out, err = service.Region().InfoOrNil(ctx, in)
@@ -55,7 +55,7 @@ func (r *Region) Info(ctx context.Context, in *dto.RegionInfoIn) (out *dto.Regio
 //   - out.ModeID: 模式编号
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Sort: 排序
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (r *Region) InfoOrNil(ctx context.Context, in *dto.RegionInfoIn) (out *dto.RegionInfoOut, err error) {
 	entity, err := model.FindOne[po.Region](ctx, dao.Region, model.WithUK(gdb.Map{

@@ -26,7 +26,7 @@ import (
 //   - out.WithdrawnAmount: 已提现金额；单位：元
 //   - out.TotalOrderCount: 总订单数
 //   - out.TotalIncomeAmount: 总收入金额；单位：元
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error) {
 	out, err = service.Driver().AccountInfoOrNil(ctx, in)
@@ -52,7 +52,7 @@ func (d *Driver) AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (
 //   - out.WithdrawnAmount: 已提现金额；单位：元
 //   - out.TotalOrderCount: 总订单数
 //   - out.TotalIncomeAmount: 总收入金额；单位：元
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) AccountInfoOrNil(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error) {
 	entity, err := model.FindOne[po.DriverAccount](ctx, dao.DriverAccount, model.WithUK(gdb.Map{

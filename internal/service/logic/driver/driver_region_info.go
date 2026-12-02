@@ -24,7 +24,7 @@ import (
 // 返回:
 //   - out.ID: 自增编号
 //   - out.RegionID: 区域编号
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) RegionInfo(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error) {
 	out, err = service.Driver().RegionInfoOrNil(ctx, in)
@@ -48,7 +48,7 @@ func (d *Driver) RegionInfo(ctx context.Context, in *dto.DriverRegionInfoIn) (ou
 // 返回:
 //   - out.ID: 自增编号
 //   - out.RegionID: 区域编号
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) RegionInfoOrNil(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error) {
 	entity, err := model.FindOne[po.DriverRegion](ctx, dao.DriverRegion, model.WithUK(gdb.Map{

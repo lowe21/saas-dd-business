@@ -35,7 +35,7 @@ type (
 		//   - in.DrivingDuration: 行驶时长；单位：分钟
 		//   - in.WaitingDuration: 等候时长；单位：分钟
 		//   - in.TotalAmount: 总金额；单位：元
-		//   - in.Version: 版本号
+		//   - in.Version: 版本
 		//
 		// 返回:
 		//   - out: 无
@@ -78,7 +78,7 @@ type (
 		//   - in.DrivingDuration: 行驶时长；单位：分钟
 		//   - in.WaitingDuration: 等候时长；单位：分钟
 		//   - in.TotalAmount: 总金额；单位：元
-		//   - in.Version: 版本号
+		//   - in.Version: 版本
 		//
 		// 返回:
 		//   - out: 无

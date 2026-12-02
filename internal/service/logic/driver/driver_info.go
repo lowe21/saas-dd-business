@@ -32,7 +32,7 @@ import (
 //   - out.SessionKey: 会话密钥
 //   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error) {
 	out, err = service.Driver().InfoOrNil(ctx, in)
@@ -64,7 +64,7 @@ func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.Drive
 //   - out.SessionKey: 会话密钥
 //   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error) {
 	entity, err := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{

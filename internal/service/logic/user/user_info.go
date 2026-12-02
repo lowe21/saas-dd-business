@@ -29,7 +29,7 @@ import (
 //   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
 //   - out.CreateReason: 创建原因
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error) {
 	out, err = service.User().InfoOrNil(ctx, in)
@@ -59,7 +59,7 @@ func (u *User) Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoO
 //   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
 //   - out.CreateReason: 创建原因
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) InfoOrNil(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoOut, err error) {
 	entity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{

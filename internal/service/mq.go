@@ -29,7 +29,7 @@ type (
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
 		//   - in.CancelReason: 取消原因
-		//   - in.Version: 乐观锁版本号
+		//   - in.Version: 版本
 		//   - in.Delay: 延迟；单位：毫秒
 		//
 		// 返回:
@@ -42,7 +42,7 @@ type (
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
 		//   - in.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
-		//   - in.Version: 乐观锁版本号
+		//   - in.Version: 版本
 		//   - in.Delay: 延迟；单位：毫秒
 		//
 		// 返回:

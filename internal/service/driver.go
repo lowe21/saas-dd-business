@@ -24,7 +24,7 @@ type (
 		//   - out.WithdrawnAmount: 已提现金额；单位：元
 		//   - out.TotalOrderCount: 总订单数
 		//   - out.TotalIncomeAmount: 总收入金额；单位：元
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error)
 		// AccountInfoOrNil 司机账户信息，不存在则返回nil
@@ -39,7 +39,7 @@ type (
 		//   - out.WithdrawnAmount: 已提现金额；单位：元
 		//   - out.TotalOrderCount: 总订单数
 		//   - out.TotalIncomeAmount: 总收入金额；单位：元
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfoOrNil(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error)
 		// ApplicationDetails 司机入驻申请详情
@@ -87,7 +87,7 @@ type (
 		//   - out.ReviewerName: 审核人名称
 		//   - out.ReviewedAt: 审核时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		ApplicationInfo(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error)
 		// ApplicationInfoOrNil 司机入驻申请信息，不存在则返回nil
@@ -124,7 +124,7 @@ type (
 		//   - out.ReviewerName: 审核人名称
 		//   - out.ReviewedAt: 审核时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error)
 		// ApplicationLog 司机入驻申请日志
@@ -197,7 +197,7 @@ type (
 		//   - out.SessionKey: 会话密钥
 		//   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error)
 		// InfoOrNil 司机信息，不存在则返回nil
@@ -218,7 +218,7 @@ type (
 		//   - out.SessionKey: 会话密钥
 		//   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 		//   - out.DisableReason: 禁用原因
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error)
 		// ListeningChange 司机听单状态变更
@@ -290,7 +290,7 @@ type (
 		// 返回:
 		//   - out.ID: 自增编号
 		//   - out.RegionID: 区域编号
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		RegionInfo(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error)
 		// RegionInfoOrNil 司机区域信息，不存在则返回nil
@@ -303,7 +303,7 @@ type (
 		// 返回:
 		//   - out.ID: 自增编号
 		//   - out.RegionID: 区域编号
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		RegionInfoOrNil(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error)
 		// StatisticsDailyInfo 司机每日统计信息
@@ -318,7 +318,7 @@ type (
 		//   - out.OrderCount: 订单数
 		//   - out.IncomeAmount: 收入金额；单位：元
 		//   - out.OnlineDuration: 在线时长；单位：小时
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisticsDailyInfoIn) (out *dto.DriverStatisticsDailyInfoOut, err error)
 		// WorkInfo 司机工作信息
@@ -333,7 +333,7 @@ type (
 		//   - out.IsOnline: 是否在线
 		//   - out.IsListening: 是否听单
 		//   - out.Status: 状态；IDLE=空闲，WAITING_ACCEPT=等待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		WorkInfo(ctx context.Context, in *dto.DriverWorkInfoIn) (out *dto.DriverWorkInfoOut, err error)
 	}

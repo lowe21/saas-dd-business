@@ -28,7 +28,7 @@ type (
 		ModeID      string // 模式编号
 		Status      bool   // 状态；true=启用，false=禁用
 		Sort        int    // 排序
-		Version     int    // 乐观锁版本号
+		Version     int    // 版本
 	}
 )
 
@@ -43,7 +43,7 @@ type (
 		ModeID      string // 模式编号
 		Status      bool   // 状态；true=启用，false=禁用
 		Sort        int    // 排序
-		Version     int    // 乐观锁版本号
+		Version     int    // 版本
 	}
 )
 

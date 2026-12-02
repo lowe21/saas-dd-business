@@ -14,7 +14,7 @@ type (
 		WithdrawnAmount   float64 // 已提现金额；单位：元
 		TotalOrderCount   int     // 总订单数
 		TotalIncomeAmount float64 // 总收入金额；单位：元
-		Version           int     // 乐观锁版本号
+		Version           int     // 版本
 	}
 )
 
@@ -86,7 +86,7 @@ type (
 		ReviewerName             string      // 审核人名称
 		ReviewedAt               *gtime.Time // 审核时间
 		CreatedAt                *gtime.Time // 创建时间
-		Version                  int         // 乐观锁版本号
+		Version                  int         // 版本
 	}
 )
 
@@ -150,7 +150,7 @@ type (
 		Name     string  // 名称
 		Rate     float64 // 评分
 		Distance float64 // 距离；单位：公里
-		Version  int     // 乐观锁版本号
+		Version  int     // 版本
 	}
 )
 
@@ -170,7 +170,7 @@ type (
 		SessionKey    string  // 会话密钥
 		Status        string  // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
 		DisableReason string  // 禁用原因
-		Version       int     // 乐观锁版本号
+		Version       int     // 版本
 	}
 )
 
@@ -222,7 +222,7 @@ type (
 	DriverRegionInfoOut struct {
 		ID       uint64 // 自增编号
 		RegionID string // 区域编号
-		Version  int    // 乐观锁版本号
+		Version  int    // 版本
 	}
 )
 
@@ -236,7 +236,7 @@ type (
 		OrderCount     int     // 订单数
 		IncomeAmount   float64 // 收入金额；单位：元
 		OnlineDuration float64 // 在线时长；单位：小时
-		Version        int     // 乐观锁版本号
+		Version        int     // 版本
 	}
 )
 
@@ -250,6 +250,6 @@ type (
 		IsOnline    bool   // 是否在线
 		IsListening bool   // 是否听单
 		Status      string // 状态；IDLE=空闲，WAITING_ACCEPT=等待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地
-		Version     int    // 乐观锁版本号
+		Version     int    // 版本
 	}
 )

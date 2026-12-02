@@ -18,7 +18,7 @@ type (
 		DrivingDuration int     `json:"drivingDuration"` // 行驶时长；单位：分钟
 		WaitingDuration int     `json:"waitingDuration"` // 等候时长；单位：分钟
 		TotalAmount     float64 `json:"totalAmount"`     // 总金额；单位：元
-		Version         int     `json:"version"`         // 版本号
+		Version         int     `json:"version"`         // 版本
 	}
 	NoticeDriverOrderBillingInfoOut struct{}
 )
@@ -52,7 +52,7 @@ type (
 		DrivingDuration int     `json:"drivingDuration"` // 行驶时长；单位：分钟
 		WaitingDuration int     `json:"waitingDuration"` // 等候时长；单位：分钟
 		TotalAmount     float64 `json:"totalAmount"`     // 总金额；单位：元
-		Version         int     `json:"version"`         // 版本号
+		Version         int     `json:"version"`         // 版本
 	}
 	NoticeUserOrderBillingInfoOut struct{}
 )

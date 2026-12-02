@@ -29,7 +29,7 @@ import (
 //   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
 //   - out.CreateReason: 创建原因
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error) {
 	out, err = service.User().InfoByPhoneNumberOrNil(ctx, in)
@@ -58,7 +58,7 @@ func (u *User) InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNum
 //   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
 //   - out.DisableReason: 禁用原因
 //   - out.CreateReason: 创建原因
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) InfoByPhoneNumberOrNil(ctx context.Context, in *dto.UserInfoByPhoneNumberIn) (out *dto.UserInfoByPhoneNumberOut, err error) {
 	entity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{

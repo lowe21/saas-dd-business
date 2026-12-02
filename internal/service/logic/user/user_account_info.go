@@ -24,7 +24,7 @@ import (
 //   - out.Balance: 余额；单位：元
 //   - out.TotalOrderCount: 总订单数
 //   - out.TotalPaymentAmount: 总支付金额；单位：元
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error) {
 	out, err = service.User().AccountInfoOrNil(ctx, in)
@@ -48,7 +48,7 @@ func (u *User) AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out 
 //   - out.Balance: 余额；单位：元
 //   - out.TotalOrderCount: 总订单数
 //   - out.TotalPaymentAmount: 总支付金额；单位：元
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) AccountInfoOrNil(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error) {
 	entity, err := model.FindOne[po.UserAccount](ctx, dao.UserAccount, model.WithUK(gdb.Map{

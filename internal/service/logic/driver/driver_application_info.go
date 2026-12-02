@@ -49,7 +49,7 @@ import (
 //   - out.ReviewerName: 审核人名称
 //   - out.ReviewedAt: 审核时间
 //   - out.CreatedAt: 创建时间
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error) {
 	out, err = service.Driver().ApplicationInfoOrNil(ctx, in)
@@ -97,7 +97,7 @@ func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationI
 //   - out.ReviewerName: 审核人名称
 //   - out.ReviewedAt: 审核时间
 //   - out.CreatedAt: 创建时间
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error) {
 	entity, err := model.FindOne[po.DriverApplication](ctx, dao.DriverApplication, model.WithUK(gdb.Map{

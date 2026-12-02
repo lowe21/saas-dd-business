@@ -23,7 +23,7 @@ import (
 //   - out.FriendHelpCall: 朋友帮我叫代驾；true=开启，false=关闭
 //   - out.TravelRecording: 行程录音；true=开启，false=关闭
 //   - out.TravelSharing: 行程共享；true=开启，false=关闭
-//   - out.Version: 乐观锁版本号
+//   - out.Version: 版本
 //   - err: 错误
 func (u *User) SettingInfo(ctx context.Context, in *dto.UserSettingInfoIn) (out *dto.UserSettingInfoOut, err error) {
 	defer func() {
