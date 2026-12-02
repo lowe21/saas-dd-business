@@ -6,10 +6,11 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 
 	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
-const setLocationScript = `
+const setLocationReport = `
 local timestamp = redis.call('HGET', KEYS[1], 'timestamp')
 if timestamp and tonumber(ARGV[3]) <= tonumber(timestamp) then
     return 0
@@ -19,7 +20,7 @@ redis.call('EXPIRE', KEYS[1], ARGV[4])
 return 1
 `
 
-// SetLocation 设置司机定位
+// LocationReport 司机位置上报
 //
 // 参数:
 //   - ctx: 上下文
@@ -31,10 +32,28 @@ return 1
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (d *Driver) SetLocation(ctx context.Context, in *dto.DriverSetLocationIn) (out *dto.DriverSetLocationOut, err error) {
+func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationReportIn) (out *dto.DriverLocationReportOut, err error) {
+	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+	if driverWorkInfoOut.OrderID != "" && driverWorkInfoOut.Status == constant.DriverWorkStatusDriving {
+		if _, err = service.Order().Track(ctx, &dto.OrderTrackIn{
+			OrderID:   driverWorkInfoOut.OrderID,
+			DriverID:  in.DriverID,
+			Longitude: in.Longitude,
+			Latitude:  in.Latitude,
+			Timestamp: in.Timestamp,
+		}); err != nil {
+			return
+		}
+	}
+
 	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
 
-	if _, err = g.Redis().Eval(ctx, setLocationScript, 1, []string{key}, []any{
+	if _, err = g.Redis().Eval(ctx, setLocationReport, 1, []string{key}, []any{
 		in.Longitude,
 		in.Latitude,
 		in.Timestamp,
@@ -43,5 +62,5 @@ func (d *Driver) SetLocation(ctx context.Context, in *dto.DriverSetLocationIn) (
 		return
 	}
 
-	return &dto.DriverSetLocationOut{}, nil
+	return &dto.DriverLocationReportOut{}, nil
 }

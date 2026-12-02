@@ -12,7 +12,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// GetLocation 获取司机定位
+// LocationInfo 司机位置信息
 //
 // 参数:
 //   - ctx: 上下文
@@ -22,19 +22,19 @@ import (
 //   - out.Longitude: 经度
 //   - out.Latitude: 纬度
 //   - err: 错误
-func (d *Driver) GetLocation(ctx context.Context, in *dto.DriverGetLocationIn) (out *dto.DriverGetLocationOut, err error) {
-	out, err = service.Driver().GetLocationOrNil(ctx, in)
+func (d *Driver) LocationInfo(ctx context.Context, in *dto.DriverLocationInfoIn) (out *dto.DriverLocationInfoOut, err error) {
+	out, err = service.Driver().LocationInfoOrNil(ctx, in)
 	if err != nil {
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "司机定位不存在")
+		err = errcode.New(errcode.ErrValidationFailed, "司机位置不存在")
 	}
 
 	return
 }
 
-// GetLocationOrNil 获取司机定位，不存在则返回nil
+// LocationInfoOrNil 司机位置信息，不存在则返回nil
 //
 // 参数:
 //   - ctx: 上下文
@@ -44,7 +44,7 @@ func (d *Driver) GetLocation(ctx context.Context, in *dto.DriverGetLocationIn) (
 //   - out.Longitude: 经度
 //   - out.Latitude: 纬度
 //   - err: 错误
-func (d *Driver) GetLocationOrNil(ctx context.Context, in *dto.DriverGetLocationIn) (out *dto.DriverGetLocationOut, err error) {
+func (d *Driver) LocationInfoOrNil(ctx context.Context, in *dto.DriverLocationInfoIn) (out *dto.DriverLocationInfoOut, err error) {
 	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
 
 	values, err := g.Redis().HMGet(ctx, key, "longitude", "latitude")
@@ -52,7 +52,7 @@ func (d *Driver) GetLocationOrNil(ctx context.Context, in *dto.DriverGetLocation
 		return
 	}
 
-	return &dto.DriverGetLocationOut{
+	return &dto.DriverLocationInfoOut{
 		Longitude: values[0].Float64(),
 		Latitude:  values[1].Float64(),
 	}, nil

@@ -155,16 +155,6 @@ type (
 )
 
 type (
-	DriverGetLocationIn struct {
-		DriverID string // 司机编号
-	}
-	DriverGetLocationOut struct {
-		Longitude float64 // 经度
-		Latitude  float64 // 纬度
-	}
-)
-
-type (
 	DriverInfoIn struct {
 		DriverID string // 司机编号
 	}
@@ -195,6 +185,26 @@ type (
 )
 
 type (
+	DriverLocationInfoIn struct {
+		DriverID string // 司机编号
+	}
+	DriverLocationInfoOut struct {
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+)
+
+type (
+	DriverLocationReportIn struct {
+		DriverID  string  // 司机编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Timestamp int64   // 时间戳；单位：毫秒
+	}
+	DriverLocationReportOut struct{}
+)
+
+type (
 	DriverOrderCancelIn struct {
 		DriverID string // 司机编号
 		Date     string // 日期
@@ -214,16 +224,6 @@ type (
 		RegionID string // 区域编号
 		Version  int    // 乐观锁版本号
 	}
-)
-
-type (
-	DriverSetLocationIn struct {
-		DriverID  string  // 司机编号
-		Longitude float64 // 经度
-		Latitude  float64 // 纬度
-		Timestamp string  // 时间戳；单位：毫秒
-	}
-	DriverSetLocationOut struct{}
 )
 
 type (

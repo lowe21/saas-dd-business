@@ -16,6 +16,7 @@ type IDriverV1 interface {
 	ApplicationSubmit(ctx context.Context, req *v1.ApplicationSubmitReq) (res *v1.ApplicationSubmitRes, err error)
 	BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res *v1.BasicInfoRes, err error)
 	ListeningChange(ctx context.Context, req *v1.ListeningChangeReq) (res *v1.ListeningChangeRes, err error)
+	LocationReport(ctx context.Context, req *v1.LocationReportReq) (res *v1.LocationReportRes, err error)
 	OrderAccept(ctx context.Context, req *v1.OrderAcceptReq) (res *v1.OrderAcceptRes, err error)
 	OrderArrivedOrigin(ctx context.Context, req *v1.OrderArrivedOriginReq) (res *v1.OrderArrivedOriginRes, err error)
 	OrderBillingInfo(ctx context.Context, req *v1.OrderBillingInfoReq) (res *v1.OrderBillingInfoRes, err error)

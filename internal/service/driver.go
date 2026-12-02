@@ -179,28 +179,6 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		AvailableList(ctx context.Context, in *dto.DriverAvailableListIn) (out *dto.DriverAvailableListOut, err error)
-		// GetLocation 获取司机定位
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.DriverID: 司机编号
-		//
-		// 返回:
-		//   - out.Longitude: 经度
-		//   - out.Latitude: 纬度
-		//   - err: 错误
-		GetLocation(ctx context.Context, in *dto.DriverGetLocationIn) (out *dto.DriverGetLocationOut, err error)
-		// GetLocationOrNil 获取司机定位，不存在则返回nil
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.DriverID: 司机编号
-		//
-		// 返回:
-		//   - out.Longitude: 经度
-		//   - out.Latitude: 纬度
-		//   - err: 错误
-		GetLocationOrNil(ctx context.Context, in *dto.DriverGetLocationIn) (out *dto.DriverGetLocationOut, err error)
 		// Info 司机信息
 		//
 		// 参数:
@@ -256,6 +234,39 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		ListeningChange(ctx context.Context, in *dto.DriverListeningChangeIn) (out *dto.DriverListeningChangeOut, err error)
+		// LocationInfo 司机位置信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//
+		// 返回:
+		//   - out.Longitude: 经度
+		//   - out.Latitude: 纬度
+		//   - err: 错误
+		LocationInfo(ctx context.Context, in *dto.DriverLocationInfoIn) (out *dto.DriverLocationInfoOut, err error)
+		// LocationInfoOrNil 司机位置信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//
+		// 返回:
+		//   - out.Longitude: 经度
+		//   - out.Latitude: 纬度
+		//   - err: 错误
+		LocationInfoOrNil(ctx context.Context, in *dto.DriverLocationInfoIn) (out *dto.DriverLocationInfoOut, err error)
+		// LocationReport 司机位置上报
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//
+		// 返回:
+		//   - out.Longitude: 经度
+		//   - out.Latitude: 纬度
+		//   - err: 错误
+		LocationReport(ctx context.Context, in *dto.DriverLocationReportIn) (out *dto.DriverLocationReportOut, err error)
 		// OrderCancel 司机取消订单
 		//
 		// 参数:
@@ -293,19 +304,6 @@ type (
 		//   - out.Version: 乐观锁版本号
 		//   - err: 错误
 		RegionInfoOrNil(ctx context.Context, in *dto.DriverRegionInfoIn) (out *dto.DriverRegionInfoOut, err error)
-		// SetLocation 设置司机定位
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.DriverID: 司机编号
-		//   - in.Longitude: 经度
-		//   - in.Latitude: 纬度
-		//   - in.Timestamp: 时间戳；单位：毫秒
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		SetLocation(ctx context.Context, in *dto.DriverSetLocationIn) (out *dto.DriverSetLocationOut, err error)
 		// StatisticsDailyInfo 司机每日统计信息
 		//
 		// 参数:
