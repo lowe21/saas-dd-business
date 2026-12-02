@@ -19,15 +19,15 @@ func init() {
 
 type OrderDispatch struct{}
 
-func (c *OrderDispatch) ExchangeName() string {
+func (o *OrderDispatch) ExchangeName() string {
 	return "order"
 }
 
-func (c *OrderDispatch) RoutingKey() string {
+func (o *OrderDispatch) RoutingKey() string {
 	return "dispatch"
 }
 
-func (c *OrderDispatch) Consume(ctx context.Context, message *rabbitmq.Message) (err error) {
+func (o *OrderDispatch) Consume(ctx context.Context, message *rabbitmq.Message) (err error) {
 	in := &dto.MQOrderDispatchIn{}
 	if err = gconv.Scan(message.Body, in); err != nil {
 		return
@@ -56,7 +56,7 @@ func (c *OrderDispatch) Consume(ctx context.Context, message *rabbitmq.Message) 
 	return
 }
 
-func (c *OrderDispatch) ConsumeDLX(context.Context, *rabbitmq.Message) error {
+func (o *OrderDispatch) ConsumeDLX(context.Context, *rabbitmq.Message) error {
 	// TODO 记录死信
 	return nil
 }

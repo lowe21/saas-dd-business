@@ -17,15 +17,15 @@ func init() {
 
 type OrderCancel struct{}
 
-func (c *OrderCancel) ExchangeName() string {
+func (o *OrderCancel) ExchangeName() string {
 	return "order"
 }
 
-func (c *OrderCancel) RoutingKey() string {
+func (o *OrderCancel) RoutingKey() string {
 	return "cancel"
 }
 
-func (c *OrderCancel) Consume(ctx context.Context, message *rabbitmq.Message) (err error) {
+func (o *OrderCancel) Consume(ctx context.Context, message *rabbitmq.Message) (err error) {
 	in := &dto.MQOrderCancelIn{}
 	if err = gconv.Scan(message.Body, in); err != nil {
 		return
@@ -40,7 +40,7 @@ func (c *OrderCancel) Consume(ctx context.Context, message *rabbitmq.Message) (e
 	return
 }
 
-func (c *OrderCancel) ConsumeDLX(context.Context, *rabbitmq.Message) error {
+func (o *OrderCancel) ConsumeDLX(context.Context, *rabbitmq.Message) error {
 	// TODO 记录死信
 	return nil
 }
