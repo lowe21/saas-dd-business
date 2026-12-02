@@ -65,17 +65,17 @@ func (o *Order) RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInf
 
 			switch orderInfoOut.Status {
 			case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusArrivedDestination:
-				driverGetLocationOut, svcErr := service.Driver().GetLocationOrNil(ctx, &dto.DriverGetLocationIn{
+				driverLocationInfoOut, svcErr := service.Driver().LocationInfo(ctx, &dto.DriverLocationInfoIn{
 					DriverID: orderInfoOut.DriverID,
 				})
 				if svcErr != nil {
 					err = svcErr
 					return
 				}
-				if driverGetLocationOut != nil {
+				if driverLocationInfoOut != nil {
 					driverLocation = &dto.OrderDriverLocation{
-						Longitude: driverGetLocationOut.Longitude,
-						Latitude:  driverGetLocationOut.Latitude,
+						Longitude: driverLocationInfoOut.Longitude,
+						Latitude:  driverLocationInfoOut.Latitude,
 					}
 				}
 			}
