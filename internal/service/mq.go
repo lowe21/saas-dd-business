@@ -12,6 +12,17 @@ import (
 
 type (
 	IMQ interface {
+		// OrderBilling 订单计费消息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.Delay: 延迟；单位：毫秒
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		OrderBilling(ctx context.Context, in *dto.MQOrderBillingIn) (out *dto.MQOrderBillingOut, err error)
 		// OrderCancel 取消订单消息
 		//
 		// 参数:

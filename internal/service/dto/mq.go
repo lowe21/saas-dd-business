@@ -1,6 +1,14 @@
 package dto
 
 type (
+	MQOrderBillingIn struct {
+		OrderID string `json:"orderID"` // 订单编号
+		Delay   int64  `json:"delay"`   // 延迟；单位：毫秒
+	}
+	MQOrderBillingOut struct{}
+)
+
+type (
 	MQOrderCancelIn struct {
 		OrderID      string `json:"orderID"`      // 订单编号
 		CancelReason string `json:"cancelReason"` // 取消原因
