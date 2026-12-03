@@ -33,7 +33,7 @@ func (o *Order) DispatchScheduleInfo(ctx context.Context, in *dto.OrderDispatchS
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "派单不存在")
+		err = errcode.New(errcode.ErrValidationFailed, "派单调度不存在")
 	}
 
 	return
