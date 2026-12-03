@@ -22,11 +22,11 @@ func (o *OrderDispatchSchedule) Name() string {
 
 func (o *OrderDispatchSchedule) Run(ctx context.Context) (err error) {
 	mutex := redsync.Mutex("order:dispatch:schedule")
-	if err = mutex.TryLock(ctx); err != nil {
+	if ctx, err = mutex.TryLock(ctx); err != nil {
 		return nil
 	}
 	defer func() {
-		_ = mutex.Unlock(ctx)
+		_ = mutex.Unlock(context.WithoutCancel(ctx))
 	}()
 
 	_, err = service.Order().DispatchSchedule(ctx, &dto.OrderDispatchScheduleIn{})
