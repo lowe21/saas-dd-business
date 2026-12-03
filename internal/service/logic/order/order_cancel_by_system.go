@@ -52,23 +52,9 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 	}
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
-			OrderId: "",
-			Version: gdb.Counter{
-				Field: dao.UserOrderCurrent.Version,
-				Value: 1,
-			},
-		}, model.WithUK(gdb.Map{
-			dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
-		}), model.WithCondition(gdb.Map{
-			dao.UserOrderCurrent.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			Status:       constant.OrderStatusCancelled,
-			CancelType:   constant.CancelTypeSystem,
+			CancelType:   constant.IdentityTypeSystem,
 			CancelReason: in.CancelReason,
 			CancelledAt:  now,
 			Version: gdb.Counter{
@@ -84,8 +70,16 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 			return
 		}
 
-		if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
-			dao.OrderActive.OrderId: in.OrderID,
+		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
+			OrderId: "",
+			Version: gdb.Counter{
+				Field: dao.UserOrderCurrent.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
+		}), model.WithCondition(gdb.Map{
+			dao.UserOrderCurrent.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -105,7 +99,7 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		UserID:       orderInfoOut.UserID,
 		OrderID:      in.OrderID,
 		Status:       constant.OrderStatusCancelled,
-		CancelType:   constant.CancelTypeSystem,
+		CancelType:   constant.IdentityTypeSystem,
 		CancelReason: in.CancelReason,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
