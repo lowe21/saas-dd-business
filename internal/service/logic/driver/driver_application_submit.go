@@ -107,6 +107,14 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 
 	now := gtime.Now()
 	applicationID := util.Unique(now)
+	idCardEndDate := in.IDCardEndDate
+	if in.IDCardIsLongterm {
+		idCardEndDate = gtime.New()
+	}
+	driverLicenseExpiryDate := in.DriverLicenseExpiryDate
+	if in.DriverLicenseIsLongterm {
+		driverLicenseExpiryDate = gtime.New()
+	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
@@ -125,15 +133,6 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			dao.Driver.Version:       driverInfoOut.Version,
 		})); err != nil {
 			return
-		}
-
-		idCardEndDate := in.IDCardEndDate
-		if in.IDCardIsLongterm {
-			idCardEndDate = gtime.New()
-		}
-		driverLicenseExpiryDate := in.DriverLicenseExpiryDate
-		if in.DriverLicenseIsLongterm {
-			driverLicenseExpiryDate = gtime.New()
 		}
 
 		if _, err = model.Insert[po.DriverApplication](ctx, dao.DriverApplication, &do.DriverApplication{

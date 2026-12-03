@@ -57,9 +57,9 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 		return
 	}
 
-	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		now := gtime.Now()
+	now := gtime.Now()
 
+	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			Status:    constant.OrderStatusWaiting,
 			WaitingAt: now,

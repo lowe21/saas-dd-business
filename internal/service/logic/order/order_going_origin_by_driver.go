@@ -57,9 +57,9 @@ func (o *Order) GoingOriginByDriver(ctx context.Context, in *dto.OrderGoingOrigi
 		return
 	}
 
-	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		now := gtime.Now()
+	now := gtime.Now()
 
+	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			Status:        constant.OrderStatusGoingOrigin,
 			GoingOriginAt: now,
