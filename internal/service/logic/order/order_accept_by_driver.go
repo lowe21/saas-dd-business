@@ -93,9 +93,9 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 
-	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		now := gtime.Now()
+	now := gtime.Now()
 
+	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			DriverId:          in.DriverID,
 			DriverPhoneNumber: driverInfoOut.PhoneNumber,
@@ -131,6 +131,15 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			Status:    constant.OrderStatusAccepted,
 			CreatedAt: now,
 		}); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, &do.OrderBillingSchedule{
+			OrderId: in.OrderID,
+			NextAt:  now.Add(constant.OrderBillingInterval),
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.OrderBillingSchedule.OrderId: in.OrderID,
+		})); err != nil {
 			return
 		}
 
@@ -196,7 +205,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 
 	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
 		OrderID: in.OrderID,
-		Delay:   constant.OrderBillingInterval.Milliseconds(),
+		Delay:   now.Add(constant.OrderBillingInterval).Sub(gtime.Now()).Milliseconds(),
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
 	}
