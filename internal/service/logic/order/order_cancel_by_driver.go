@@ -51,9 +51,31 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		return
 	}
 
+	now := gtime.Now()
 	cancelCountLeft := constant.DriverDailyOrderCancelLimit
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+			TotalAmount:  0,
+			Status:       constant.OrderStatusCancelled,
+			CancelType:   constant.IdentityTypeDriver,
+			CancelReason: in.CancelReason,
+			CancelledAt:  now,
+			Version: gdb.Counter{
+				Field: dao.Order.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.Order.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.Order.UserId:   orderInfoOut.UserID,
+			dao.Order.DriverId: in.DriverID,
+			dao.Order.Status:   orderInfoOut.Status,
+			dao.Order.Version:  orderInfoOut.Version,
+		})); err != nil {
+			return
+		}
+
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: "",
 			Version: gdb.Counter{
@@ -83,25 +105,21 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			return
 		}
 
-		now := gtime.Now()
-
-		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-			TotalAmount:  0,
-			Status:       constant.OrderStatusCancelled,
-			CancelType:   constant.CancelTypeDriver,
-			CancelReason: in.CancelReason,
-			CancelledAt:  now,
+		if _, err = model.UpdateOne[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+			FeeDetails:  make([]*dto.OrderBillingFeeItem, 0),
+			TotalAmount: 0,
 			Version: gdb.Counter{
-				Field: dao.Order.Version,
+				Field: dao.OrderBilling.Version,
 				Value: 1,
 			},
 		}, model.WithUK(gdb.Map{
-			dao.Order.OrderId: in.OrderID,
-		}), model.WithCondition(gdb.Map{
-			dao.Order.UserId:   orderInfoOut.UserID,
-			dao.Order.DriverId: in.DriverID,
-			dao.Order.Status:   orderInfoOut.Status,
-			dao.Order.Version:  orderInfoOut.Version,
+			dao.OrderBilling.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
+		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
+			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -156,7 +174,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		UserID:       orderInfoOut.UserID,
 		OrderID:      in.OrderID,
 		Status:       constant.OrderStatusCancelled,
-		CancelType:   constant.CancelTypeDriver,
+		CancelType:   constant.IdentityTypeDriver,
 		CancelReason: in.CancelReason,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
