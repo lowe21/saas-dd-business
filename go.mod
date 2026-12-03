@@ -3,8 +3,11 @@ module saas-dd-business
 go 1.27
 
 require (
+	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.6
+	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.6
 	github.com/gogf/gf/v2 v2.10.6
-	github.com/lowe21/lxv v0.0.0-20261201004209-8d30dea470fa
+	github.com/lowe21/lxv v0.0.0-20261203025025-9d406aee05a6
+	github.com/redis/go-redis/v9 v9.24.1
 	github.com/shopspring/decimal v1.6.0
 	github.com/tidwall/geojson v1.4.6
 	golang.org/x/sync v0.25.0
@@ -62,8 +65,6 @@ require (
 	github.com/go-sourcemap/sourcemap v2.1.3+incompatible // indirect
 	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/goccy/go-json v0.10.6 // indirect
-	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.6 // indirect
-	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.6 // indirect
 	github.com/gogf/gf/contrib/trace/otlpgrpc/v2 v2.10.6 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
@@ -119,7 +120,6 @@ require (
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/quic-go/quic-go v0.61.0 // indirect
 	github.com/rabbitmq/amqp091-go v1.17.0 // indirect
-	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/shirou/gopsutil/v3 v3.24.5 // indirect
 	github.com/shoenig/go-m1cpu v0.2.2 // indirect
 	github.com/sirupsen/logrus v1.9.4 // indirect
