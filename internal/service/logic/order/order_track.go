@@ -141,12 +141,11 @@ func (o *Order) Track(ctx context.Context, in *dto.OrderTrackIn) (out *dto.Order
 		return
 	}
 
-	orderBillingEntity, err := model.FindOne[po.OrderBilling](ctx, dao.OrderBilling, model.WithUK(gdb.Map{
-		dao.OrderBilling.OrderId: in.OrderID,
-	}), model.WithCondition(gdb.Map{
-		model.WhereNotEqual(dao.OrderBilling.OrderId): "",
-	}))
-	if err != nil || orderBillingEntity == nil {
+	drivingMileage, err := model.Sum[po.OrderTrack](ctx, dao.OrderTrack, model.WithCondition(gdb.Map{
+		dao.OrderTrack.OrderId:                   in.OrderID,
+		model.WhereGTE(dao.OrderTrack.Timestamp): orderEntity.DrivingAt.TimestampMilli(),
+	}), model.WithColumn(dao.OrderTrack.Distance))
+	if err != nil {
 		return
 	}
 
@@ -161,7 +160,7 @@ func (o *Order) Track(ctx context.Context, in *dto.OrderTrackIn) (out *dto.Order
 		return
 	}
 
-	args = append(args, orderEntity.DrivingAt.TimestampMilli(), orderBillingEntity.DrivingMileage)
+	args = append(args, orderEntity.DrivingAt.TimestampMilli(), drivingMileage)
 	if len(orderTrackEntities) > 0 {
 		args = append(args, orderTrackEntities[0].Longitude, orderTrackEntities[0].Latitude, orderTrackEntities[0].Timestamp)
 	}
