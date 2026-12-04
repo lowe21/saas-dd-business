@@ -31,7 +31,7 @@ func (o *OrderBilling) Consume(ctx context.Context, message *rabbitmq.Message) (
 		return
 	}
 
-	_, err = service.Order().BillingTick(ctx, &dto.OrderBillingTickIn{
+	_, err = service.Order().Billing(ctx, &dto.OrderBillingIn{
 		OrderID: in.OrderID,
 	})
 
