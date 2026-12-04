@@ -48,12 +48,15 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 
 	now := gtime.Now()
 
-	orderBillingCalculateOut, err := service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
-		OrderID: in.OrderID,
-		Now:     now,
-	})
-	if err != nil {
-		return
+	orderBillingCalculateOut := &dto.OrderBillingCalculateOut{}
+	if orderInfoOut.Status != constant.OrderStatusCreated && orderInfoOut.Status != constant.OrderStatusDispatching {
+		orderBillingCalculateOut, err = service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
+			OrderID: in.OrderID,
+			Now:     now,
+		})
+		if err != nil {
+			return
+		}
 	}
 
 	feeDetails := make([]*dto.OrderCancelFeeItem, len(orderBillingCalculateOut.FeeDetails))
@@ -137,31 +140,32 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			}
 		}
 
-		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-			DrivingMileage:  orderBillingCalculateOut.DrivingMileage,
-			DrivingDuration: orderBillingCalculateOut.DrivingDuration,
-			WaitingDuration: orderBillingCalculateOut.WaitingDuration,
-			FeeDetails:      orderBillingCalculateOut.FeeDetails,
-			TotalAmount:     orderBillingCalculateOut.TotalAmount,
-			Version:         model.Increment(dao.OrderBilling.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.OrderBilling.OrderId: in.OrderID,
-		}), model.WithCondition(gdb.Map{
-			dao.OrderBilling.Version: orderBillingCalculateOut.Version,
-		})); err != nil {
-			return
-		}
-
-		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
-			dao.OrderBillingSchedule.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
 		if orderInfoOut.Status == constant.OrderStatusCreated || orderInfoOut.Status == constant.OrderStatusDispatching {
 			if _, err = service.Order().DispatchFinish(ctx, &dto.OrderDispatchFinishIn{
 				OrderID: in.OrderID,
 			}); err != nil {
+				return
+			}
+		} else {
+			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+				DrivingMileage:  orderBillingCalculateOut.DrivingMileage,
+				DrivingDuration: orderBillingCalculateOut.DrivingDuration,
+				WaitingDuration: orderBillingCalculateOut.WaitingDuration,
+				FeeDetails:      orderBillingCalculateOut.FeeDetails,
+				TotalAmount:     orderBillingCalculateOut.TotalAmount,
+				Status:          constant.OrderBillingStatusFinished,
+				Version:         model.Increment(dao.OrderBilling.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.OrderBilling.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderBilling.Version: orderBillingCalculateOut.Version,
+			})); err != nil {
+				return
+			}
+
+			if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
+				dao.OrderBillingSchedule.OrderId: in.OrderID,
+			})); err != nil {
 				return
 			}
 		}

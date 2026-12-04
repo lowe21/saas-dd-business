@@ -19,6 +19,7 @@ type OrderBilling struct {
 	WaitingDuration int         `json:"waiting_duration" orm:"waiting_duration" ` // 等候时长；单位：秒
 	FeeDetails      string      `json:"fee_details"      orm:"fee_details"      ` // 费用明细
 	TotalAmount     float64     `json:"total_amount"     orm:"total_amount"     ` // 总金额；单位：元
+	Status          string      `json:"status"           orm:"status"           ` // 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
 	CreatedAt       *gtime.Time `json:"created_at"       orm:"created_at"       ` // 创建时间
 	UpdatedAt       *gtime.Time `json:"updated_at"       orm:"updated_at"       ` // 更新时间
 	Version         int         `json:"version"          orm:"version"          ` // 版本

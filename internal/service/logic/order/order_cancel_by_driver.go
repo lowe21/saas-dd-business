@@ -105,6 +105,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			FeeDetails:  make([]*dto.OrderBillingFeeItem, 0),
 			TotalAmount: 0,
+			Status:      constant.OrderBillingStatusFinished,
 			Version:     model.Increment(dao.OrderBilling.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBilling.OrderId: in.OrderID,

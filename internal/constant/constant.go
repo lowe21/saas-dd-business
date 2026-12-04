@@ -134,6 +134,13 @@ const (
 	OrderDispatchDriverStatusExpired  = "EXPIRED"  // 已过期
 )
 
+// 订单计费状态
+const (
+	OrderBillingStatusNotStarted = "NOT_STARTED" // 未计费
+	OrderBillingStatusInProgress = "IN_PROGRESS" // 计费中
+	OrderBillingStatusFinished   = "FINISHED"    // 计费结束
+)
+
 // 费用编码
 const (
 	FeeCodeStartingFee = "STARTING_FEE" // 起步价

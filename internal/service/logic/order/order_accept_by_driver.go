@@ -122,9 +122,12 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		}
 
 		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+			Status:  constant.OrderBillingStatusInProgress,
 			Version: model.Increment(dao.OrderBilling.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBilling.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.OrderBilling.Status: constant.OrderBillingStatusNotStarted,
 		})); err != nil {
 			return
 		}

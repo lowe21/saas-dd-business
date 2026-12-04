@@ -171,6 +171,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			OrderId:         orderID,
 			RuleDetails:     orderModeDetailsOut.RuleDetails,
 			DirectionPolicy: orderModeDetailsOut.DirectionPolicy,
+			Status:          constant.OrderBillingStatusNotStarted,
 			CreatedAt:       now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderBilling.OrderId: orderID,

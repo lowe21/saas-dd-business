@@ -30,6 +30,7 @@ type OrderBillingColumns struct {
 	WaitingDuration string // 等候时长；单位：秒
 	FeeDetails      string // 费用明细
 	TotalAmount     string // 总金额；单位：元
+	Status          string // 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
 	CreatedAt       string // 创建时间
 	UpdatedAt       string // 更新时间
 	Version         string // 版本
@@ -46,6 +47,7 @@ var orderBillingColumns = OrderBillingColumns{
 	WaitingDuration: "waiting_duration",
 	FeeDetails:      "fee_details",
 	TotalAmount:     "total_amount",
+	Status:          "status",
 	CreatedAt:       "created_at",
 	UpdatedAt:       "updated_at",
 	Version:         "version",
