@@ -36,7 +36,7 @@ func (o *Order) CancelInfoByDriver(ctx context.Context, in *dto.OrderCancelInfoB
 
 	driverOrderCancelOut, err := service.Driver().OrderCancel(ctx, &dto.DriverOrderCancelIn{
 		DriverID: in.DriverID,
-		Date:     gtime.Now().Format("Y-m-d"),
+		Date:     gtime.Date(),
 	})
 	if err != nil {
 		return

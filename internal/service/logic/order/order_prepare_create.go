@@ -57,7 +57,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 			return
 		}
 		if orderEstimateInfoOut == nil || in.Now.Sub(orderEstimateInfoOut.CreatedAt) >= constant.OrderEstimateTTL {
-			err = errcode.New(errcode.ErrValidationFailed, "预估不存在或已过期")
+			err = errcode.New(errcode.ErrNotFound, "预估不存在或已过期")
 			return
 		}
 		if fmt.Sprintf("%.6f,%.6f", orderEstimateInfoOut.OriginLongitude, orderEstimateInfoOut.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {

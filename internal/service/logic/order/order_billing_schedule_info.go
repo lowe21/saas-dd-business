@@ -30,7 +30,7 @@ func (o *Order) BillingScheduleInfo(ctx context.Context, in *dto.OrderBillingSch
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "订单计费调度不存在")
+		err = errcode.New(errcode.ErrNotFound, "订单计费调度不存在")
 	}
 
 	return

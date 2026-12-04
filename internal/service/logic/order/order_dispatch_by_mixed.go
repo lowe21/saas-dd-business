@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"sort"
 
 	"github.com/gogf/gf/v2/container/gset"
 	"github.com/gogf/gf/v2/database/gdb"
@@ -52,7 +53,10 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 	orderDispatchScheduleInfoOut, err := service.Order().DispatchScheduleInfoOrNil(ctx, &dto.OrderDispatchScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderDispatchScheduleInfoOut == nil || orderDispatchScheduleInfoOut.Version != in.Version {
+	if err != nil || orderDispatchScheduleInfoOut == nil {
+		return
+	}
+	if orderDispatchScheduleInfoOut.Version != in.Version {
 		return
 	}
 
@@ -95,9 +99,9 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			}
 		}
 	}
-	hadActive := !nextAt.IsZero()
 
 	availableList := make([]*dto.DriverAvailableItem, 0)
+	hadActive := !nextAt.IsZero()
 	if !hadActive {
 		driverAcceptListOut, svcErr := service.Driver().AvailableList(ctx, &dto.DriverAvailableListIn{
 			RegionID:  orderInfoOut.RegionID,
@@ -108,12 +112,16 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			err = svcErr
 			return
 		}
-
 		availableList = make([]*dto.DriverAvailableItem, 0, len(driverAcceptListOut.List))
 		for _, item := range driverAcceptListOut.List {
 			if !driverIDs.Contains(item.DriverID) {
 				availableList = append(availableList, item)
 			}
+		}
+		if len(entities) > 0 {
+			sort.Slice(availableList, func(i, j int) bool {
+				return availableList[i].DriverID < availableList[j].DriverID
+			})
 		}
 	}
 	offeredList := make([]*dto.DriverAvailableItem, 0, len(availableList))
@@ -125,10 +133,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 				Status:        constant.OrderStatusDispatching,
 				DispatchingAt: now,
-				Version: gdb.Counter{
-					Field: dao.Order.Version,
-					Value: 1,
-				},
+				Version:       model.Increment(dao.Order.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.Order.OrderId: in.OrderID,
 			}), model.WithCondition(gdb.Map{
@@ -149,10 +154,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			}
 		} else {
 			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-				Version: gdb.Counter{
-					Field: dao.Order.Version,
-					Value: 1,
-				},
+				Version: model.Increment(dao.Order.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.Order.OrderId: in.OrderID,
 			}), model.WithCondition(gdb.Map{
@@ -171,11 +173,8 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			}
 			if !entity.ExpiredAt.After(now) {
 				if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
-					Status: constant.OrderDispatchDriverStatusExpired,
-					Version: gdb.Counter{
-						Field: dao.OrderDispatchDriver.Version,
-						Value: 1,
-					},
+					Status:  constant.OrderDispatchDriverStatusExpired,
+					Version: model.Increment(dao.OrderDispatchDriver.Version, 1),
 				}, model.WithUK(gdb.Map{
 					dao.OrderDispatchDriver.OrderId:  in.OrderID,
 					dao.OrderDispatchDriver.DriverId: entity.DriverId,
@@ -190,11 +189,8 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				}
 
 				if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-					Status: constant.DriverWorkStatusIdle,
-					Version: gdb.Counter{
-						Field: dao.DriverWork.Version,
-						Value: 1,
-					},
+					Status:  constant.DriverWorkStatusIdle,
+					Version: model.Increment(dao.DriverWork.Version, 1),
 				}, model.WithUK(gdb.Map{
 					dao.DriverWork.DriverId: entity.DriverId,
 				}), model.WithCondition(gdb.Map{
@@ -217,11 +213,8 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				break
 			}
 			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-				Status: constant.DriverWorkStatusWaitingAccept,
-				Version: gdb.Counter{
-					Field: dao.DriverWork.Version,
-					Value: 1,
-				},
+				Status:  constant.DriverWorkStatusWaitingAccept,
+				Version: model.Increment(dao.DriverWork.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.DriverWork.DriverId: availableItem.DriverID,
 			}), model.WithCondition(gdb.Map{
@@ -279,15 +272,9 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 		}
 
 		return model.UpdateOneOrFail[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, &do.OrderDispatchSchedule{
-			Round: gdb.Counter{
-				Field: dao.OrderDispatchSchedule.Round,
-				Value: 1,
-			},
-			NextAt: nextAt,
-			Version: gdb.Counter{
-				Field: dao.OrderDispatchSchedule.Version,
-				Value: 1,
-			},
+			Round:   model.Increment(dao.OrderDispatchSchedule.Round, 1),
+			NextAt:  nextAt,
+			Version: model.Increment(dao.OrderDispatchSchedule.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderDispatchSchedule.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{

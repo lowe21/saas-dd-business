@@ -27,8 +27,8 @@ import (
 //   - err: 错误
 func (o *Order) BillingSchedule(ctx context.Context, _ *dto.OrderBillingScheduleIn) (out *dto.OrderBillingScheduleOut, err error) {
 	orderID := ""
-	nextAt := gtime.New()
-	deadlineAt := gtime.Now().Add(-constant.OrderBillingFallbackDelay)
+	nextAt := gtime.Now()
+	deadlineAt := nextAt.Add(-constant.OrderBillingFallbackDelay)
 
 	for {
 		condition := gdb.Map{

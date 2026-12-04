@@ -36,15 +36,16 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 		return
 	}
 
-	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
+	orderBillingCalculateOut, err := service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
 		OrderID: in.OrderID,
+		Now:     gtime.Now(),
 	})
 	if err != nil {
 		return
 	}
 
-	feeDetails := make([]*dto.OrderCancelFeeItem, len(orderBillingInfoOut.FeeDetails))
-	for i, feeItem := range orderBillingInfoOut.FeeDetails {
+	feeDetails := make([]*dto.OrderCancelFeeItem, len(orderBillingCalculateOut.FeeDetails))
+	for i, feeItem := range orderBillingCalculateOut.FeeDetails {
 		feeDetails[i] = &dto.OrderCancelFeeItem{
 			FeeCode:     feeItem.FeeCode,
 			FeeName:     feeItem.FeeName,
@@ -55,7 +56,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 
 	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
 		UserID: in.UserID,
-		Date:   gtime.Now().Format("Y-m-d"),
+		Date:   gtime.Date(),
 	})
 	if err != nil {
 		return
@@ -63,7 +64,7 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 
 	return &dto.OrderCancelInfoByUserOut{
 		FeeDetails:      feeDetails,
-		TotalAmount:     orderBillingInfoOut.TotalAmount,
+		TotalAmount:     orderBillingCalculateOut.TotalAmount,
 		CancelCountLeft: userOrderCancelOut.CancelCountLeft,
 	}, nil
 }

@@ -31,6 +31,12 @@ import (
 // - out: 无
 // - err: 错误
 func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDriverIn) (out *dto.OrderWaitingByDriverOut, err error) {
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.OrderWaitingByDriverOut{}
+		}
+	}()
+
 	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
 		DriverID: in.DriverID,
 		OrderID:  in.OrderID,
@@ -41,7 +47,6 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 	if orderInfoOut.Status != constant.OrderStatusArrivedOrigin {
 		switch orderInfoOut.Status {
 		case constant.OrderStatusWaiting:
-			out = &dto.OrderWaitingByDriverOut{}
 		case constant.OrderStatusCancelled:
 			err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 		default:
@@ -63,10 +68,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			Status:    constant.OrderStatusWaiting,
 			WaitingAt: now,
-			Version: gdb.Counter{
-				Field: dao.Order.Version,
-				Value: 1,
-			},
+			Version:   model.Increment(dao.Order.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
@@ -86,10 +88,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 		}
 
 		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-			Version: gdb.Counter{
-				Field: dao.OrderBilling.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.OrderBilling.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBilling.OrderId: in.OrderID,
 		})); err != nil {
@@ -110,11 +109,8 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 		}
 
 		err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			Status: constant.DriverWorkStatusWaiting,
-			Version: gdb.Counter{
-				Field: dao.DriverWork.Version,
-				Value: 1,
-			},
+			Status:  constant.DriverWorkStatusWaiting,
+			Version: model.Increment(dao.DriverWork.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
@@ -133,7 +129,6 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			}
 			switch orderInfoOut.Status {
 			case constant.OrderStatusWaiting:
-				out = &dto.OrderWaitingByDriverOut{}
 			case constant.OrderStatusCancelled:
 				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 			default:

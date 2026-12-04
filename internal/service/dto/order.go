@@ -26,17 +26,23 @@ type (
 
 type (
 	OrderBillingIn struct {
-		OrderID string      // 订单编号
-		Now     *gtime.Time // 计费截止时间；为空时使用当前时间
+		OrderID string // 订单编号
 	}
-	OrderBillingOut struct {
-		RuleDetails     []*OrderBillingRuleItem // 规则明细
-		DirectionPolicy string                  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		DrivingMileage  int                     // 行驶里程；单位：米
-		DrivingDuration int                     // 行驶时长；单位：秒
-		WaitingDuration int                     // 等候时长；单位：秒
-		FeeDetails      []*OrderBillingFeeItem  // 费用明细
-		TotalAmount     float64                 // 总金额；单位：元
+	OrderBillingOut struct{}
+)
+
+type (
+	OrderBillingCalculateIn struct {
+		OrderID string      // 订单编号
+		Now     *gtime.Time // 当前时间
+	}
+	OrderBillingCalculateOut struct {
+		DrivingMileage  float64                // 行驶里程；单位：米
+		DrivingDuration int                    // 行驶时长；单位：秒
+		WaitingDuration int                    // 等候时长；单位：秒
+		FeeDetails      []*OrderBillingFeeItem // 费用明细
+		TotalAmount     float64                // 总金额；单位：元
+		Version         int                    // 版本
 	}
 )
 
@@ -47,11 +53,12 @@ type (
 	OrderBillingInfoOut struct {
 		RuleDetails     []*OrderBillingRuleItem // 规则明细
 		DirectionPolicy string                  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		DrivingMileage  int                     // 行驶里程；单位：米
+		DrivingMileage  float64                 // 行驶里程；单位：米
 		DrivingDuration int                     // 行驶时长；单位：秒
 		WaitingDuration int                     // 等候时长；单位：秒
 		FeeDetails      []*OrderBillingFeeItem  // 费用明细
 		TotalAmount     float64                 // 总金额；单位：元
+		Version         int                     // 版本
 	}
 	OrderBillingRuleItem struct {
 		StartTime                      string  // 开始时间
@@ -72,6 +79,21 @@ type (
 		FeeName     string  // 费用名称
 		FeeDescribe string  // 费用描述
 		FeeAmount   float64 // 费用金额；单位：元
+	}
+)
+
+type (
+	OrderBillingScheduleIn  struct{}
+	OrderBillingScheduleOut struct{}
+)
+
+type (
+	OrderBillingScheduleInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderBillingScheduleInfoOut struct {
+		NextAt  *gtime.Time // 下次时间
+		Version int         // 版本
 	}
 )
 
@@ -119,7 +141,7 @@ type (
 	OrderCancelBySystemIn struct {
 		OrderID      string // 订单编号
 		CancelReason string // 取消原因
-		Version      int    // 乐观锁版本号
+		Version      int    // 版本
 	}
 	OrderCancelBySystemOut struct{}
 )
@@ -201,7 +223,7 @@ type (
 type (
 	OrderDispatchByGrabIn struct {
 		OrderID string // 订单编号
-		Version int    // 乐观锁版本号
+		Version int    // 版本
 	}
 	OrderDispatchByGrabOut struct{}
 )
@@ -209,7 +231,7 @@ type (
 type (
 	OrderDispatchByMixedIn struct {
 		OrderID string // 订单编号
-		Version int    // 乐观锁版本号
+		Version int    // 版本
 	}
 	OrderDispatchByMixedOut struct{}
 )
@@ -217,7 +239,7 @@ type (
 type (
 	OrderDispatchBySystemIn struct {
 		OrderID string // 订单编号
-		Version int    // 乐观锁版本号
+		Version int    // 版本
 	}
 	OrderDispatchBySystemOut struct{}
 )
@@ -225,7 +247,7 @@ type (
 type (
 	OrderDispatchFailIn struct {
 		OrderID string // 订单编号
-		Version int    // 乐观锁版本号
+		Version int    // 版本
 	}
 	OrderDispatchFailOut struct{}
 )
@@ -238,15 +260,20 @@ type (
 )
 
 type (
-	OrderDispatchInfoIn struct {
+	OrderDispatchScheduleIn  struct{}
+	OrderDispatchScheduleOut struct{}
+)
+
+type (
+	OrderDispatchScheduleInfoIn struct {
 		OrderID string // 订单编号
 	}
-	OrderDispatchInfoOut struct {
+	OrderDispatchScheduleInfoOut struct {
 		DispatchPolicy string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		Round          int         // 轮次
 		NextAt         *gtime.Time // 下次时间
 		DeadlineAt     *gtime.Time // 截止时间
-		Version        int         // 乐观锁版本号
+		Version        int         // 版本
 	}
 )
 
@@ -294,7 +321,7 @@ type (
 		EstimateDetails      []*OrderEstimateItem // 预估明细
 		EstimateAmount       float64              // 预估金额；单位：元
 		CreatedAt            *gtime.Time          // 创建时间
-		Version              int                  // 乐观锁版本号
+		Version              int                  // 版本
 	}
 )
 
@@ -355,7 +382,7 @@ type (
 		PaidAt               *gtime.Time // 支付时间
 		CancelledAt          *gtime.Time // 取消时间
 		CreatedAt            *gtime.Time // 创建时间
-		Version              int         // 乐观锁版本号
+		Version              int         // 版本
 	}
 )
 
@@ -386,7 +413,7 @@ type (
 		PaidAt               *gtime.Time // 支付时间
 		CancelledAt          *gtime.Time // 取消时间
 		CreatedAt            *gtime.Time // 创建时间
-		Version              int         // 乐观锁版本号
+		Version              int         // 版本
 	}
 )
 
@@ -416,7 +443,7 @@ type (
 		PaidAt               *gtime.Time // 支付时间
 		CancelledAt          *gtime.Time // 取消时间
 		CreatedAt            *gtime.Time // 创建时间
-		Version              int         // 乐观锁版本号
+		Version              int         // 版本
 	}
 )
 
@@ -491,7 +518,7 @@ type (
 		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		IsDefault       bool                 // 是否默认
 		Status          bool                 // 状态；true=启用，false=禁用
-		Version         int                  // 乐观锁版本号
+		Version         int                  // 版本
 	}
 	OrderModeRuleItem struct {
 		StartTime                      string  // 开始时间
@@ -594,8 +621,34 @@ type (
 )
 
 type (
-	OrderScheduleIn  struct{}
-	OrderScheduleOut struct{}
+	OrderTrackIn struct {
+		OrderID   string  // 订单编号
+		DriverID  string  // 司机编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Timestamp int64   // 时间戳；单位：毫秒
+	}
+	OrderTrackOut struct{}
+)
+
+type (
+	OrderTrackMileageIn struct {
+		OrderID   string      // 订单编号
+		DrivingAt *gtime.Time // 行驶时间
+		Now       *gtime.Time // 当前时间
+	}
+	OrderTrackMileageOut struct {
+		DrivingMileage float64 // 行驶里程；单位：米
+	}
+)
+
+type (
+	OrderTrackSyncIn struct {
+		OrderID string // 订单编号
+	}
+	OrderTrackSyncOut struct {
+		HasMore bool // 更多
+	}
 )
 
 type (

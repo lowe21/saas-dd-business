@@ -72,7 +72,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 	}
 
 	return

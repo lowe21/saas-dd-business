@@ -43,7 +43,10 @@ func (o *Order) DispatchFail(ctx context.Context, in *dto.OrderDispatchFailIn) (
 	orderDispatchScheduleInfoOut, err := service.Order().DispatchScheduleInfoOrNil(ctx, &dto.OrderDispatchScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderDispatchScheduleInfoOut == nil || orderDispatchScheduleInfoOut.Version != in.Version {
+	if err != nil || orderDispatchScheduleInfoOut == nil {
+		return
+	}
+	if orderDispatchScheduleInfoOut.Version != in.Version {
 		return
 	}
 	if !orderDispatchScheduleInfoOut.DeadlineAt.After(gtime.Now()) {

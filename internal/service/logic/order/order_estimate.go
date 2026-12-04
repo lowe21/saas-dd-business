@@ -55,10 +55,6 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 		return
 	}
 
-	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
-		X: in.OriginLongitude,
-		Y: in.OriginLatitude,
-	})
 	now := gtime.Now()
 
 	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
@@ -90,6 +86,11 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 	startingPrice := 0.00
 	startingPriceMileage := 0.0
 	startingPriceDuration := 0
+
+	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
+		X: in.OriginLongitude,
+		Y: in.OriginLatitude,
+	})
 	if isInRegion {
 		startingPrice = ruleItem.StartingPriceInRegion
 		startingPriceMileage = ruleItem.StartingPriceInRegionMileage

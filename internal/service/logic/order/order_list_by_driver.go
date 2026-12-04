@@ -44,6 +44,8 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 		endAt = in.EndAt.EndOfDay()
 	}
 
+	fields := []any{dao.Order.Id, dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt}
+
 	condition := gdb.Map{
 		dao.Order.DriverId:                      in.DriverID,
 		model.WhereBetween(dao.Order.CreatedAt): []*gtime.Time{startAt, endAt},
@@ -57,8 +59,6 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 		condition[dao.Order.Status] = in.Status
 	}
 
-	fields := []any{dao.Order.Id, dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt}
-
 	orderModel, err := model.FindModel[po.Order](ctx, dao.Order, model.WithFields(fields...), model.WithCondition(condition))
 	if err != nil {
 		return
@@ -69,7 +69,9 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	if in.Status == "" || in.Status == constant.OrderStatusOngoing || in.Status == constant.OrderStatusUnpaid {
 		status := condition[dao.Order.Status]
 
-		entities, modErr := model.FindAll[po.OrderActive](ctx, dao.OrderActive, model.WithFields(dao.OrderActive.OrderId), model.WithCondition(gdb.Map{
+		entities, modErr := model.FindAll[po.OrderActive](ctx, dao.OrderActive, model.WithFields(
+			dao.OrderActive.OrderId,
+		), model.WithCondition(gdb.Map{
 			dao.OrderActive.DriverId: in.DriverID,
 			dao.OrderActive.Status:   status,
 		}), model.WithOmitNilCondition())

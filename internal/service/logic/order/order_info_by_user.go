@@ -47,7 +47,7 @@ func (o *Order) InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out 
 		return
 	}
 	if orderInfoOut.UserID != in.UserID {
-		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 

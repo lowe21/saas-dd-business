@@ -5,25 +5,43 @@ import (
 )
 
 const (
-	GeoIdleDriverKey                = "geo:idle:driver"
-	GeoIdleDriverRadius             = 5
-	LbsParseCoordinatesKey          = "lbs:parse:coordinates"
-	LbsDirectionCyclingKey          = "lbs:direction:cycling"
-	LbsDirectionDrivingKey          = "lbs:direction:driving"
-	RegionFenceKey                  = "region:fence"
-	BillingEstimateTTL              = 10 * time.Minute
+	LbsDirectionCyclingKey = "lbs:direction:cycling"
+	LbsDirectionDrivingKey = "lbs:direction:driving"
+	LbsParseCoordinatesKey = "lbs:parse:coordinates"
+	GeoIdleDriverKey       = "geo:idle:driver"
+	GeoIdleDriverRadius    = 5
+	RegionFenceKey         = "region:fence"
+)
+
+const (
 	UserDailyOrderCancelLimit       = 5
 	UserDailyFriendOrderCreateLimit = 5
 	UserUrgentContactLimit          = 3
-	DriverLocationKey               = "driver:location"
-	DriverLocationTTL               = time.Minute
-	DriverDailyOrderCancelLimit     = 3
-	OrderBillingKey                 = "order:billing"
-	OrderDispatchLimit              = 50
-	OrderDispatchLease              = 10 * time.Second
-	OrderDispatchTimeout            = 15 * time.Minute
-	OrderDispatchRetryDelay         = 3 * time.Second
-	OrderDispatchFallbackDelay      = 30 * time.Second
+)
+
+const (
+	DriverDailyOrderCancelLimit = 3
+	DriverLocationKey           = "driver:location"
+	DriverLocationMaxFuture     = 30 * time.Second
+	DriverLocationTTL           = time.Minute
+)
+
+const (
+	OrderEstimateTTL           = 10 * time.Minute
+	OrderDispatchLimit         = 100
+	OrderDispatchLease         = 10 * time.Second
+	OrderDispatchTimeout       = 15 * time.Minute
+	OrderDispatchRetryDelay    = 3 * time.Second
+	OrderDispatchFallbackDelay = 30 * time.Second
+	OrderTrackKey              = "order:track"
+	OrderTrackMaxGap           = 2 * time.Minute
+	OrderTrackMaxFuture        = 30 * time.Second
+	OrderTrackMaxSpeed         = 200.0 / 3.6
+	OrderTrackTTL              = 7 * 24 * time.Hour
+	OrderTrackSyncLimit        = 100
+	OrderBillingLimit          = 100
+	OrderBillingInterval       = time.Minute
+	OrderBillingFallbackDelay  = 30 * time.Second
 )
 
 // 身份类型
@@ -116,10 +134,12 @@ const (
 	OrderDispatchDriverStatusExpired  = "EXPIRED"  // 已过期
 )
 
-// 订单等待类型
+// 费用编码
 const (
-	OrderWaitingTypeStarted = "STARTED" // 开始等候
-	OrderWaitingTypeEnded   = "ENDED"   // 结束等候
+	FeeCodeStartingFee = "STARTING_FEE" // 起步价
+	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
+	FeeCodeDurationFee = "DURATION_FEE" // 时长费
+	FeeCodeWaitingFee  = "WAITING_FEE"  // 等候费
 )
 
 // 支付类型
@@ -132,20 +152,4 @@ const (
 const (
 	PaymentMethodOnline  = "ONLINE"  // 线上支付
 	PaymentMethodOffline = "OFFLINE" // 线下支付
-)
-
-// 取消类型
-const (
-	CancelTypeUser   = "USER"   // 用户取消
-	CancelTypeDriver = "DRIVER" // 司机取消
-	CancelTypeAdmin  = "ADMIN"  // 后台取消
-	CancelTypeSystem = "SYSTEM" // 系统取消
-)
-
-// 费用编码
-const (
-	FeeCodeStartingFee = "STARTING_FEE" // 起步价
-	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
-	FeeCodeDurationFee = "DURATION_FEE" // 时长费
-	FeeCodeWaitingFee  = "WAITING_FEE"  // 等候费
 )

@@ -85,14 +85,19 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	}
 
 	orderID := util.Unique(now)
+	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
+		X: in.OriginLongitude,
+		Y: in.OriginLatitude,
+	})
+	content := orderPrepareCreateOut.OrdererName + "下单"
+	if in.OrderType == constant.OrderTypeFriend {
+		content = orderPrepareCreateOut.OrdererName + "帮朋友叫"
+	}
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: orderID,
-			Version: gdb.Counter{
-				Field: dao.UserOrderCurrent.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.UserOrderCurrent.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: orderPrepareCreateOut.UserID,
 		}), model.WithCondition(gdb.Map{
@@ -120,10 +125,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			}
 
 			if err = model.UpdateOneOrFail[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
-				OrderCount: gdb.Counter{
-					Field: dao.UserOrderFriend.OrderCount,
-					Value: 1,
-				},
+				OrderCount: model.Increment(dao.UserOrderFriend.OrderCount, 1),
 			}, model.WithUK(gdb.Map{
 				dao.UserOrderFriend.UserId: in.UserID,
 				dao.UserOrderFriend.Date:   date,
@@ -156,12 +158,9 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			ModeId:               regionLocationOut.ModeID,
 			DispatchPolicy:       orderModeDetailsOut.DispatchPolicy,
 			PaymentType:          orderPrepareCreateOut.PaymentType,
-			IsInRegion: !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
-				X: in.OriginLongitude,
-				Y: in.OriginLatitude,
-			}),
-			Status:    constant.OrderStatusCreated,
-			CreatedAt: now,
+			IsInRegion:           isInRegion,
+			Status:               constant.OrderStatusCreated,
+			CreatedAt:            now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.Order.OrderId: orderID,
 		})); err != nil {
@@ -185,13 +184,10 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			NextAt:         now,
 			DeadlineAt:     now.Add(constant.OrderDispatchTimeout),
 			CreatedAt:      now,
-		}); err != nil {
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.OrderDispatchSchedule.OrderId: orderID,
+		})); err != nil {
 			return
-		}
-
-		content := orderPrepareCreateOut.OrdererName + "下单"
-		if in.OrderType == constant.OrderTypeFriend {
-			content = orderPrepareCreateOut.OrdererName + "帮朋友叫"
 		}
 
 		_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{

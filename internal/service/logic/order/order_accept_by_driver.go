@@ -81,7 +81,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 	if driverWorkInfoOut.RegionID != orderInfoOut.RegionID {
-		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 	if !driverWorkInfoOut.IsListening {
@@ -102,10 +102,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			DriverName:        driverInfoOut.Name,
 			Status:            constant.OrderStatusAccepted,
 			AcceptedAt:        now,
-			Version: gdb.Counter{
-				Field: dao.Order.Version,
-				Value: 1,
-			},
+			Version:           model.Increment(dao.Order.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
@@ -125,21 +122,9 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		}
 
 		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-			Version: gdb.Counter{
-				Field: dao.OrderBilling.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.OrderBilling.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBilling.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
-		if _, err = model.Insert[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, &do.OrderBillingSchedule{
-			OrderId: in.OrderID,
-			NextAt:  now.Add(constant.OrderBillingInterval),
-		}, model.WithInvalidateUK(gdb.Map{
-			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -150,6 +135,15 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		}), model.WithCondition(gdb.Map{
 			dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
 			model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
+		})); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, &do.OrderBillingSchedule{
+			OrderId: in.OrderID,
+			NextAt:  now.Add(constant.OrderBillingInterval),
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -170,10 +164,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 			OrderId: in.OrderID,
 			Status:  constant.DriverWorkStatusAccepted,
-			Version: gdb.Counter{
-				Field: dao.DriverWork.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.DriverWork.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
@@ -214,17 +205,17 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 
-	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
-		OrderID: in.OrderID,
-		Delay:   now.Add(constant.OrderBillingInterval).Sub(gtime.Now()).Milliseconds(),
-	}); svcErr != nil {
-		g.Log().Error(ctx, svcErr)
-	}
-
 	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
 		UserID:  orderInfoOut.UserID,
 		OrderID: in.OrderID,
 		Status:  constant.OrderStatusAccepted,
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
+	}
+
+	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
+		OrderID: in.OrderID,
+		Delay:   now.Add(constant.OrderBillingInterval).Sub(gtime.Now()).Milliseconds(),
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
 	}

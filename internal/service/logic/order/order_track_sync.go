@@ -51,7 +51,7 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	start := "-inf"
 	if len(entities) > 0 {
 		lastTimestamp = entities[0].Timestamp
-		start = "(" + gconv.String(entities[0].Timestamp)
+		start = "(" + gconv.String(lastTimestamp)
 	}
 
 	result, err := g.Redis().Do(ctx, "ZRANGE", pointsKey, start, "+inf", "BYSCORE", "LIMIT", 0, constant.OrderTrackSyncLimit+1)

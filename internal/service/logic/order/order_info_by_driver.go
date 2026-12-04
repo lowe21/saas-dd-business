@@ -49,7 +49,7 @@ func (o *Order) InfoByDriver(ctx context.Context, in *dto.OrderInfoByDriverIn) (
 		return
 	}
 	if orderInfoOut.DriverID != in.DriverID {
-		err = errcode.New(errcode.ErrValidationFailed, "订单不存在")
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 

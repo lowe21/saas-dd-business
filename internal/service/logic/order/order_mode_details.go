@@ -30,7 +30,7 @@ func (o *Order) ModeDetails(ctx context.Context, in *dto.OrderModeDetailsIn) (ou
 		return
 	}
 	if orderModeInfoOut == nil || !orderModeInfoOut.Status {
-		err = errcode.New(errcode.ErrValidationFailed, "当前区域未设置订单模式")
+		err = errcode.New(errcode.ErrNotFound, "当前区域未设置订单模式")
 		return
 	}
 

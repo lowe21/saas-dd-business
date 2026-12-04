@@ -84,10 +84,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			CancelType:    constant.IdentityTypeUser,
 			CancelReason:  in.CancelReason,
 			CancelledAt:   now,
-			Version: gdb.Counter{
-				Field: dao.Order.Version,
-				Value: 1,
-			},
+			Version:       model.Increment(dao.Order.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
@@ -101,10 +98,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: orderId,
-			Version: gdb.Counter{
-				Field: dao.UserOrderCurrent.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.UserOrderCurrent.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: in.UserID,
 		}), model.WithCondition(gdb.Map{
@@ -117,10 +111,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 				OrderId: "",
 				Status:  constant.DriverWorkStatusIdle,
-				Version: gdb.Counter{
-					Field: dao.DriverWork.Version,
-					Value: 1,
-				},
+				Version: model.Increment(dao.DriverWork.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.DriverWork.DriverId: orderInfoOut.DriverID,
 			}), model.WithCondition(gdb.Map{
@@ -152,10 +143,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			WaitingDuration: orderBillingCalculateOut.WaitingDuration,
 			FeeDetails:      orderBillingCalculateOut.FeeDetails,
 			TotalAmount:     orderBillingCalculateOut.TotalAmount,
-			Version: gdb.Counter{
-				Field: dao.OrderBilling.Version,
-				Value: 1,
-			},
+			Version:         model.Increment(dao.OrderBilling.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBilling.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
@@ -188,11 +176,8 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.UserOrderCancel.UserId: in.UserID,
 			dao.UserOrderCancel.Date:   date,
 		}), model.WithDuplicate(gdb.Map{
-			dao.UserOrderCancel.CancelCount: gdb.Counter{
-				Field: dao.UserOrderCancel.CancelCount,
-				Value: 1,
-			},
-			dao.UserOrderCancel.UpdatedAt: dao.UserOrderCancel.UpdatedAt,
+			dao.UserOrderCancel.CancelCount: model.Increment(dao.UserOrderCancel.CancelCount, 1),
+			dao.UserOrderCancel.UpdatedAt:   dao.UserOrderCancel.UpdatedAt,
 		})); err != nil {
 			return
 		}
@@ -204,6 +189,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		if err != nil {
 			return
 		}
+
 		cancelCountLeft = max(constant.UserDailyOrderCancelLimit-entity.CancelCount, 0)
 		return
 	}, model.WithTXRetries(1)); err != nil {

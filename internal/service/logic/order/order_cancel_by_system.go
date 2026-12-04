@@ -40,14 +40,20 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 	orderDispatchScheduleInfoOut, err := service.Order().DispatchScheduleInfoOrNil(ctx, &dto.OrderDispatchScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderDispatchScheduleInfoOut == nil || orderDispatchScheduleInfoOut.DeadlineAt.After(now) || orderDispatchScheduleInfoOut.Version != in.Version {
+	if err != nil || orderDispatchScheduleInfoOut == nil {
+		return
+	}
+	if orderDispatchScheduleInfoOut.DeadlineAt.After(now) || orderDispatchScheduleInfoOut.Version != in.Version {
 		return
 	}
 
 	orderInfoOut, err := service.Order().InfoOrNil(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderInfoOut == nil || (orderInfoOut.Status != constant.OrderStatusCreated && orderInfoOut.Status != constant.OrderStatusDispatching) {
+	if err != nil || orderInfoOut == nil {
+		return
+	}
+	if orderInfoOut.Status != constant.OrderStatusCreated && orderInfoOut.Status != constant.OrderStatusDispatching {
 		return
 	}
 
@@ -57,10 +63,7 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 			CancelType:   constant.IdentityTypeSystem,
 			CancelReason: in.CancelReason,
 			CancelledAt:  now,
-			Version: gdb.Counter{
-				Field: dao.Order.Version,
-				Value: 1,
-			},
+			Version:      model.Increment(dao.Order.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
@@ -72,10 +75,7 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: "",
-			Version: gdb.Counter{
-				Field: dao.UserOrderCurrent.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.UserOrderCurrent.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
 		}), model.WithCondition(gdb.Map{

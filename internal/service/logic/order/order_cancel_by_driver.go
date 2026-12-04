@@ -61,10 +61,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			CancelType:   constant.IdentityTypeDriver,
 			CancelReason: in.CancelReason,
 			CancelledAt:  now,
-			Version: gdb.Counter{
-				Field: dao.Order.Version,
-				Value: 1,
-			},
+			Version:      model.Increment(dao.Order.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
@@ -78,10 +75,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: "",
-			Version: gdb.Counter{
-				Field: dao.UserOrderCurrent.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.UserOrderCurrent.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
 		}), model.WithCondition(gdb.Map{
@@ -93,10 +87,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 			OrderId: "",
 			Status:  constant.DriverWorkStatusIdle,
-			Version: gdb.Counter{
-				Field: dao.DriverWork.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.DriverWork.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
@@ -114,10 +105,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			FeeDetails:  make([]*dto.OrderBillingFeeItem, 0),
 			TotalAmount: 0,
-			Version: gdb.Counter{
-				Field: dao.OrderBilling.Version,
-				Value: 1,
-			},
+			Version:     model.Increment(dao.OrderBilling.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBilling.OrderId: in.OrderID,
 		})); err != nil {
@@ -140,11 +128,8 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			dao.DriverOrderCancel.DriverId: in.DriverID,
 			dao.DriverOrderCancel.Date:     date,
 		}), model.WithDuplicate(gdb.Map{
-			dao.DriverOrderCancel.CancelCount: gdb.Counter{
-				Field: dao.DriverOrderCancel.CancelCount,
-				Value: 1,
-			},
-			dao.DriverOrderCancel.UpdatedAt: dao.DriverOrderCancel.UpdatedAt,
+			dao.DriverOrderCancel.CancelCount: model.Increment(dao.DriverOrderCancel.CancelCount, 1),
+			dao.DriverOrderCancel.UpdatedAt:   dao.DriverOrderCancel.UpdatedAt,
 		})); err != nil {
 			return
 		}
@@ -156,18 +141,18 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		if err != nil {
 			return
 		}
+
 		cancelCountLeft = constant.DriverDailyOrderCancelLimit - entity.CancelCount
+		if cancelCountLeft < 0 {
+			// TODO 扣减司机评分
+			cancelCountLeft = 0
+		}
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "取消订单失败")
 		}
 		return
-	}
-
-	if cancelCountLeft < 0 {
-		// TODO 扣减司机评分
-		cancelCountLeft = 0
 	}
 
 	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{

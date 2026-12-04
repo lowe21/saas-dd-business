@@ -51,11 +51,8 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 
 			if entity.Status == constant.OrderDispatchDriverStatusNotified {
 				if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-					Status: constant.DriverWorkStatusIdle,
-					Version: gdb.Counter{
-						Field: dao.DriverWork.Version,
-						Value: 1,
-					},
+					Status:  constant.DriverWorkStatusIdle,
+					Version: model.Increment(dao.DriverWork.Version, 1),
 				}, model.WithUK(gdb.Map{
 					dao.DriverWork.DriverId: entity.DriverId,
 				}), model.WithCondition(gdb.Map{

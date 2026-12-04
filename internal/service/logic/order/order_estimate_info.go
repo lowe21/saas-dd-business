@@ -45,7 +45,7 @@ func (o *Order) EstimateInfo(ctx context.Context, in *dto.OrderEstimateInfoIn) (
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "订单预估不存在")
+		err = errcode.New(errcode.ErrNotFound, "订单预估不存在")
 	}
 
 	return

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/text/gstr"
 
 	"saas-dd-business/internal/constant"
@@ -27,6 +26,7 @@ import (
 // - out.WaitingDuration: 等候时长；单位：秒
 // - out.FeeDetails: 费用明细
 // - out.TotalAmount: 总金额；单位：元
+// - out.Version: 版本
 // - err: 错误
 func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalculateIn) (out *dto.OrderBillingCalculateOut, err error) {
 	defer func() {
@@ -45,16 +45,8 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || len(orderBillingInfoOut.RuleDetails) == 0 {
+	if err != nil {
 		return
-	}
-
-	now := in.Now
-	if now.IsZero() {
-		now = gtime.Now()
-	}
-	if !orderInfoOut.ArrivedDestinationAt.IsZero() {
-		now = orderInfoOut.ArrivedDestinationAt
 	}
 
 	drivingMileage := orderBillingInfoOut.DrivingMileage
@@ -62,6 +54,11 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 	waitingDuration := orderBillingInfoOut.WaitingDuration
 	feeDetails := make([]*dto.OrderBillingFeeItem, 0)
 	totalAmount := 0.00
+
+	now := in.Now
+	if !orderInfoOut.ArrivedDestinationAt.IsZero() {
+		now = orderInfoOut.ArrivedDestinationAt
+	}
 
 	if !orderInfoOut.WaitingAt.IsZero() {
 		orderModeRuleItemOut, svcErr := service.Order().ModeRuleItem(ctx, &dto.OrderModeRuleItemIn{
@@ -157,7 +154,7 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 			drivingMileage = max(drivingMileage, orderTrackMileageOut.DrivingMileage)
 		}
 
-		if mileage := util.DecimalSub(math.Ceil(float64(drivingMileage)/100)/10, startingPriceMileage); mileage > 0 {
+		if mileage := util.DecimalSub(math.Ceil(drivingMileage/100)/10, startingPriceMileage); mileage > 0 {
 			if mileageAmount := util.DecimalMul(ruleItem.MileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
 				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
 					FeeCode:     constant.FeeCodeMileageFee,
@@ -190,5 +187,6 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 		WaitingDuration: waitingDuration,
 		FeeDetails:      feeDetails,
 		TotalAmount:     totalAmount,
+		Version:         orderBillingInfoOut.Version,
 	}, nil
 }
