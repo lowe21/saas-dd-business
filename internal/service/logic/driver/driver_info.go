@@ -40,7 +40,7 @@ func (d *Driver) Info(ctx context.Context, in *dto.DriverInfoIn) (out *dto.Drive
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "司机不存在")
+		err = errcode.New(errcode.ErrNotFound, "司机不存在")
 	}
 
 	return

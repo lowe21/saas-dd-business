@@ -31,7 +31,7 @@ import (
 func (d *Driver) StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisticsDailyInfoIn) (out *dto.DriverStatisticsDailyInfoOut, err error) {
 	date := in.Date
 	if date == "" {
-		date = gtime.Now().Format("Y-m-d")
+		date = gtime.Date()
 	}
 
 	defer func() {

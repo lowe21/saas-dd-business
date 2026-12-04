@@ -107,10 +107,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
-			Version: gdb.Counter{
-				Field: dao.Driver.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.Driver.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Driver.DriverId: in.DriverID,
 		}), model.WithInvalidateUK(gdb.Map{
@@ -124,10 +121,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 
 		if in.Status {
 			if err = model.UpdateOneOrFail[po.DriverRegion](ctx, dao.DriverRegion, &do.DriverRegion{
-				Version: gdb.Counter{
-					Field: dao.DriverRegion.Version,
-					Value: 1,
-				},
+				Version: model.Increment(dao.DriverRegion.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.DriverRegion.DriverId: in.DriverID,
 				dao.DriverRegion.RegionId: driverRegionInfoOut.RegionID,
@@ -143,10 +137,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			RegionId:    driverRegionInfoOut.RegionID,
 			IsListening: in.Status,
 			Status:      constant.DriverWorkStatusIdle,
-			Version: gdb.Counter{
-				Field: dao.DriverWork.Version,
-				Value: 1,
-			},
+			Version:     model.Increment(dao.DriverWork.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{

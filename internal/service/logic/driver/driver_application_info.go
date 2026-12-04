@@ -57,7 +57,7 @@ func (d *Driver) ApplicationInfo(ctx context.Context, in *dto.DriverApplicationI
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "司机入驻申请不存在")
+		err = errcode.New(errcode.ErrNotFound, "司机入驻申请不存在")
 	}
 
 	return

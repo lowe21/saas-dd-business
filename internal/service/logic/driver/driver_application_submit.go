@@ -119,10 +119,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
 			ApplicationId: applicationID,
-			Version: gdb.Counter{
-				Field: dao.Driver.Version,
-				Value: 1,
-			},
+			Version:       model.Increment(dao.Driver.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Driver.DriverId: in.DriverID,
 		}), model.WithInvalidateUK(gdb.Map{

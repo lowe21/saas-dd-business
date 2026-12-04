@@ -32,7 +32,7 @@ func (d *Driver) RegionInfo(ctx context.Context, in *dto.DriverRegionInfoIn) (ou
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "司机区域不存在")
+		err = errcode.New(errcode.ErrNotFound, "司机区域不存在")
 	}
 
 	return

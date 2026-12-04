@@ -28,7 +28,7 @@ func (d *Driver) LocationInfo(ctx context.Context, in *dto.DriverLocationInfoIn)
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "司机位置不存在")
+		err = errcode.New(errcode.ErrNotFound, "司机位置不存在")
 	}
 
 	return

@@ -34,7 +34,7 @@ func (d *Driver) AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "司机账户不存在")
+		err = errcode.New(errcode.ErrNotFound, "司机账户不存在")
 	}
 
 	return
