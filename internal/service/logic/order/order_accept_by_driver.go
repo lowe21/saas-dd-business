@@ -115,16 +115,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			return
 		}
 
-		if err = model.DeleteOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
-			dao.OrderDispatchDriver.OrderId:  in.OrderID,
-			dao.OrderDispatchDriver.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
-			model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
-		})); err != nil {
-			return
-		}
-
 		if _, err = model.Insert[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 			OrderId:   in.OrderID,
 			DriverId:  in.DriverID,
@@ -134,11 +124,32 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			return
 		}
 
+		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+			Version: gdb.Counter{
+				Field: dao.OrderBilling.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.OrderBilling.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
 		if _, err = model.Insert[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, &do.OrderBillingSchedule{
 			OrderId: in.OrderID,
 			NextAt:  now.Add(constant.OrderBillingInterval),
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
+		if err = model.DeleteOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
+			dao.OrderDispatchDriver.OrderId:  in.OrderID,
+			dao.OrderDispatchDriver.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
+			model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
 		})); err != nil {
 			return
 		}

@@ -85,6 +85,17 @@ func (o *Order) GoingOriginByDriver(ctx context.Context, in *dto.OrderGoingOrigi
 			return
 		}
 
+		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+			Version: gdb.Counter{
+				Field: dao.OrderBilling.Version,
+				Value: 1,
+			},
+		}, model.WithUK(gdb.Map{
+			dao.OrderBilling.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
 		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 			OrderId:      in.OrderID,
 			OperatorId:   in.DriverID,

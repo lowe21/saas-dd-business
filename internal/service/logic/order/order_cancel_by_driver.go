@@ -105,7 +105,13 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			return
 		}
 
-		if _, err = model.UpdateOne[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+		if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
+			dao.OrderActive.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			FeeDetails:  make([]*dto.OrderBillingFeeItem, 0),
 			TotalAmount: 0,
 			Version: gdb.Counter{
@@ -120,12 +126,6 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 
 		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
-		if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
-			dao.OrderActive.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
