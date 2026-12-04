@@ -40,7 +40,12 @@ func (o *OrderCancel) Consume(ctx context.Context, message *rabbitmq.Message) (e
 	return
 }
 
-func (o *OrderCancel) ConsumeDLX(context.Context, *rabbitmq.Message) error {
-	// TODO 记录死信
-	return nil
+func (o *OrderCancel) ConsumeDLX(ctx context.Context, message *rabbitmq.Message) (err error) {
+	_, err = service.MQ().DLX(ctx, &dto.MqDLXIn{
+		ExchangeName: o.ExchangeName(),
+		RoutingKey:   o.RoutingKey(),
+		Message:      message,
+	})
+
+	return
 }

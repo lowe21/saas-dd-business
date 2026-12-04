@@ -1,5 +1,18 @@
 package dto
 
+import (
+	"github.com/lowe21/lxv/pkg/rabbitmq"
+)
+
+type (
+	MqDLXIn struct {
+		ExchangeName string            // 交换机
+		RoutingKey   string            // 路由
+		Message      *rabbitmq.Message // 消息
+	}
+	MqDLXOut struct{}
+)
+
 type (
 	MQOrderBillingIn struct {
 		OrderID string `json:"orderID"` // 订单编号

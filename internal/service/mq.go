@@ -12,6 +12,18 @@ import (
 
 type (
 	IMQ interface {
+		// DLX 死信消息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.ExchangeName: 交换机
+		//   - in.RoutingKey: 路由
+		//   - in.Message: 消息
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DLX(ctx context.Context, in *dto.MqDLXIn) (out *dto.MqDLXOut, err error)
 		// OrderBilling 订单计费消息
 		//
 		// 参数:
