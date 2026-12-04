@@ -32,7 +32,7 @@ func (u *User) AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out 
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "用户账户不存在")
+		err = errcode.New(errcode.ErrNotFound, "用户账户不存在")
 	}
 
 	return

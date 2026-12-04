@@ -69,6 +69,7 @@ func (u *User) AddOrGetUserID(ctx context.Context, in *dto.UserAddOrGetUserIDIn)
 		if err != nil {
 			return
 		}
+
 		userID = entity.UserId
 
 		if _, err = model.Insert[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{

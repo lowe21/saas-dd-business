@@ -36,7 +36,7 @@ func (r *Region) InfoByRegionCode(ctx context.Context, in *dto.RegionInfoByRegio
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "区域不存在")
+		err = errcode.New(errcode.ErrNotFound, "区域不存在")
 	}
 
 	return

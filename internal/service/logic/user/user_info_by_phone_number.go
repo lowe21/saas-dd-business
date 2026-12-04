@@ -37,7 +37,7 @@ func (u *User) InfoByPhoneNumber(ctx context.Context, in *dto.UserInfoByPhoneNum
 		return
 	}
 	if out == nil {
-		err = errcode.New(errcode.ErrValidationFailed, "用户不存在")
+		err = errcode.New(errcode.ErrNotFound, "用户不存在")
 	}
 
 	return

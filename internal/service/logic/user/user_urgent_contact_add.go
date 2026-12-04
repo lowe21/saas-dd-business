@@ -42,10 +42,7 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 
 	if err = model.Transaction[po.UserUrgentContact](ctx, dao.UserUrgentContact, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.User](ctx, dao.User, &do.User{
-			Version: gdb.Counter{
-				Field: dao.User.Version,
-				Value: 1,
-			},
+			Version: model.Increment(dao.User.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.User.UserId: in.UserID,
 		}), model.WithInvalidateUK(gdb.Map{
