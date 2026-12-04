@@ -2,17 +2,20 @@ package order
 
 import (
 	"context"
-	"fmt"
 	"math"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
-	"github.com/gogf/gf/v2/text/gstr"
+
+	"github.com/lowe21/lxv/pkg/model"
 
 	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
-	"saas-dd-business/util"
 )
 
 // Billing 订单计费
@@ -20,17 +23,10 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.OrderID: 订单编号
-//   - in.Now: 当前时间
 //
 // 返回:
-//   - out.RuleDetails: 规则明细
-//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-//   - out.DrivingMileage: 行驶里程；单位：米
-//   - out.DrivingDuration: 行驶时长；单位：秒
-//   - out.WaitingDuration: 等候时长；单位：秒
-//   - out.FeeDetails: 费用明细
-//   - out.TotalAmount: 总金额；单位：元
-//   - err: 错误
+// - out: 无
+// - err: 错误
 func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.OrderBillingOut, err error) {
 	defer func() {
 		if err == nil && out == nil {
@@ -38,153 +34,150 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 		}
 	}()
 
-	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+	now := gtime.Now()
+
+	orderBillingScheduleInfoOut, err := service.Order().BillingScheduleInfoOrNil(ctx, &dto.OrderBillingScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || (orderInfoOut.Status != constant.OrderStatusWaiting && orderInfoOut.Status != constant.OrderStatusDriving && orderInfoOut.Status != constant.OrderStatusArrivedDestination) {
+	if err != nil || orderBillingScheduleInfoOut == nil {
+		return
+	}
+	if orderBillingScheduleInfoOut.NextAt.After(now) {
 		return
 	}
 
-	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
+	orderInfoOut, err := service.Order().InfoOrNil(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || len(orderBillingInfoOut.RuleDetails) == 0 {
+	if err != nil || orderInfoOut == nil {
 		return
 	}
 
-	drivingMileage := orderBillingInfoOut.DrivingMileage
-	drivingDuration := orderBillingInfoOut.DrivingDuration
-	waitingDuration := orderBillingInfoOut.WaitingDuration
-	feeDetails := make([]*dto.OrderBillingFeeItem, 0)
-	totalAmount := 0.00
+	switch orderInfoOut.Status {
+	case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusArrivedDestination:
+		if orderInfoOut.Status == constant.OrderStatusDriving || orderInfoOut.Status == constant.OrderStatusArrivedDestination {
+			for {
+				orderTrackSyncOut, svcErr := service.Order().TrackSync(ctx, &dto.OrderTrackSyncIn{
+					OrderID: in.OrderID,
+				})
+				if svcErr != nil {
+					err = svcErr
+					return
+				}
+				if !orderTrackSyncOut.HasMore {
+					break
+				}
+			}
+		}
 
-	if !orderInfoOut.WaitingAt.IsZero() {
-		orderModeRuleItemOut, svcErr := service.Order().ModeRuleItem(ctx, &dto.OrderModeRuleItemIn{
-			RuleDetails: orderBillingInfoOut.RuleDetails,
-			Time:        orderInfoOut.CreatedAt.Format("H:i"),
+		orderBillingCalculateOut, svcErr := service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
+			OrderID: in.OrderID,
+			Now:     now,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
 
-		ruleItem := orderModeRuleItemOut.RuleItem
-		drivingAt := orderInfoOut.DrivingAt
-		if drivingAt.IsZero() {
-			if drivingAt = in.Now; drivingAt == nil || drivingAt.IsZero() {
-				drivingAt = gtime.Now()
-			}
-		}
-		waitingDuration = max(int(drivingAt.Sub(orderInfoOut.WaitingAt).Seconds()), 0)
+		nextAt := gtime.New()
 
-		if duration := int(math.Ceil(float64(waitingDuration)/60)) - ruleItem.FreeWaitingDuration; duration > 0 {
-			if waitingAmount := util.DecimalMul(ruleItem.WaitingPrice, float64(duration)); waitingAmount > 0 {
-				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
-					FeeCode:     constant.FeeCodeWaitingFee,
-					FeeName:     "等候费",
-					FeeDescribe: fmt.Sprintf("%s-%s %.2f元/分钟，超出%d分钟", ruleItem.StartTime, ruleItem.EndTime, ruleItem.WaitingPrice, duration),
-					FeeAmount:   waitingAmount,
-				})
-				totalAmount = util.DecimalAdd(totalAmount, waitingAmount)
+		if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+			if orderInfoOut.Status == constant.OrderStatusArrivedDestination {
+				if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+					TotalAmount: orderBillingCalculateOut.TotalAmount,
+					Version:     model.Increment(dao.Order.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.Order.OrderId: in.OrderID,
+				}), model.WithCondition(gdb.Map{
+					dao.Order.Status:  orderInfoOut.Status,
+					dao.Order.Version: orderInfoOut.Version,
+				})); err != nil {
+					return
+				}
 			}
-		}
-	}
-	if !orderInfoOut.DrivingAt.IsZero() {
-		orderModeRuleItemOut, svcErr := service.Order().ModeRuleItem(ctx, &dto.OrderModeRuleItemIn{
-			RuleDetails: orderBillingInfoOut.RuleDetails,
-			Time:        orderInfoOut.DrivingAt.Format("H:i"),
-		})
-		if svcErr != nil {
-			err = svcErr
+
+			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+				DrivingMileage:  orderBillingCalculateOut.DrivingMileage,
+				DrivingDuration: orderBillingCalculateOut.DrivingDuration,
+				WaitingDuration: orderBillingCalculateOut.WaitingDuration,
+				FeeDetails:      orderBillingCalculateOut.FeeDetails,
+				TotalAmount:     orderBillingCalculateOut.TotalAmount,
+				Version:         model.Increment(dao.OrderBilling.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.OrderBilling.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderBilling.Version: orderBillingCalculateOut.Version,
+			})); err != nil {
+				return
+			}
+
+			if orderInfoOut.Status == constant.OrderStatusArrivedDestination {
+				return model.DeleteOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
+					dao.OrderBillingSchedule.OrderId: in.OrderID,
+				}), model.WithCondition(gdb.Map{
+					dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
+				}))
+			}
+
+			nextAt = gtime.Now().Add(constant.OrderBillingInterval)
+
+			err = model.UpdateOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, gdb.Map{
+				dao.OrderBillingSchedule.NextAt: nextAt,
+			}, model.WithUK(gdb.Map{
+				dao.OrderBillingSchedule.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
+			}))
+			return
+		}, model.WithTXRetries(1)); err != nil {
 			return
 		}
 
-		ruleItem := orderModeRuleItemOut.RuleItem
-		startingPrice := 0.00
-		startingPriceMileage := 0.0
-		startingPriceDuration := 0
-		if orderInfoOut.IsInRegion {
-			startingPrice = ruleItem.StartingPriceInRegion
-			startingPriceMileage = ruleItem.StartingPriceInRegionMileage
-			startingPriceDuration = ruleItem.StartingPriceInRegionDuration
-		} else {
-			startingPrice = ruleItem.StartingPriceOutRegion
-			startingPriceMileage = ruleItem.StartingPriceOutRegionMileage
-			startingPriceDuration = ruleItem.StartingPriceOutRegionDuration
-		}
-
-		if startingPrice > 0 {
-			startingFee := &dto.OrderBillingFeeItem{
-				FeeCode:     constant.FeeCodeStartingFee,
-				FeeName:     "起步价",
-				FeeDescribe: fmt.Sprintf("%s-%s %.2f元", ruleItem.StartTime, ruleItem.EndTime, startingPrice),
-				FeeAmount:   startingPrice,
-			}
-			if orderInfoOut.IsInRegion {
-				startingFee.FeeName = "区域内" + startingFee.FeeName
-			} else {
-				startingFee.FeeName = "区域外" + startingFee.FeeName
-			}
-			if startingPriceMileage > 0 || startingPriceDuration > 0 {
-				includes := make([]string, 0)
-				if startingPriceMileage > 0 {
-					includes = append(includes, fmt.Sprintf("%.1f公里", startingPriceMileage))
-				}
-				if startingPriceDuration > 0 {
-					includes = append(includes, fmt.Sprintf("%d分钟", startingPriceDuration))
-				}
-				if len(includes) > 0 {
-					startingFee.FeeDescribe += "，含" + gstr.Join(includes, "和")
-				}
-			}
-			feeDetails = append(feeDetails, startingFee)
-			totalAmount = util.DecimalAdd(totalAmount, startingPrice)
-		}
-
-		if mileage := util.DecimalSub(math.Ceil(float64(drivingMileage)/100)/10, startingPriceMileage); mileage > 0 {
-			if mileageAmount := util.DecimalMul(ruleItem.MileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
-				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
-					FeeCode:     constant.FeeCodeMileageFee,
-					FeeName:     "里程费",
-					FeeDescribe: fmt.Sprintf("%s-%s %.2f元/公里，超出%.1f公里", ruleItem.StartTime, ruleItem.EndTime, ruleItem.MileagePrice, mileage),
-					FeeAmount:   mileageAmount,
-				})
-				totalAmount = util.DecimalAdd(totalAmount, mileageAmount)
+		if orderInfoOut.Status != constant.OrderStatusArrivedDestination {
+			if _, svcErr = service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
+				OrderID: in.OrderID,
+				Delay:   nextAt.Sub(gtime.Now()).Milliseconds(),
+			}); svcErr != nil {
+				g.Log().Error(ctx, svcErr)
 			}
 		}
 
-		if duration := int(math.Ceil(float64(drivingDuration)/60)) - startingPriceDuration; duration > 0 {
-			if durationAmount := util.DecimalMul(ruleItem.DurationPrice, float64(duration)); durationAmount > 0 {
-				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
-					FeeCode:     constant.FeeCodeDurationFee,
-					FeeName:     "时长费",
-					FeeDescribe: fmt.Sprintf("%s-%s %.2f元/分钟，超出%d分钟", ruleItem.StartTime, ruleItem.EndTime, ruleItem.DurationPrice, duration),
-					FeeAmount:   durationAmount,
-				})
-				totalAmount = util.DecimalAdd(totalAmount, durationAmount)
-			}
+		drivingMileage := math.Ceil(orderBillingCalculateOut.DrivingMileage/100) / 10
+		drivingDuration := int(math.Ceil(float64(orderBillingCalculateOut.DrivingDuration) / 60))
+		waitingDuration := int(math.Ceil(float64(orderBillingCalculateOut.WaitingDuration) / 60))
+
+		if _, noticeErr := service.Notice().DriverOrderBillingInfo(ctx, &dto.NoticeDriverOrderBillingInfoIn{
+			DriverID:        orderInfoOut.DriverID,
+			OrderID:         in.OrderID,
+			DrivingMileage:  drivingMileage,
+			DrivingDuration: drivingDuration,
+			WaitingDuration: waitingDuration,
+			TotalAmount:     orderBillingCalculateOut.TotalAmount,
+			Version:         orderBillingCalculateOut.Version + 1,
+		}); noticeErr != nil {
+			g.Log().Error(ctx, noticeErr)
+		}
+
+		if _, svcErr = service.Notice().UserOrderBillingInfo(ctx, &dto.NoticeUserOrderBillingInfoIn{
+			UserID:          orderInfoOut.UserID,
+			OrderID:         in.OrderID,
+			DrivingMileage:  drivingMileage,
+			DrivingDuration: drivingDuration,
+			WaitingDuration: waitingDuration,
+			TotalAmount:     orderBillingCalculateOut.TotalAmount,
+			Version:         orderBillingCalculateOut.Version + 1,
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
+		}
+	default:
+		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
+			dao.OrderBillingSchedule.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
+		})); err != nil {
+			return
 		}
 	}
 
-	orderBillingInfoOut.DrivingMileage = drivingMileage
-	orderBillingInfoOut.DrivingDuration = drivingDuration
-	orderBillingInfoOut.WaitingDuration = waitingDuration
-	orderBillingInfoOut.FeeDetails = feeDetails
-	orderBillingInfoOut.TotalAmount = totalAmount
-
-	key := g.Server().GetName() + ":" + constant.OrderBillingKey + ":" + in.OrderID
-
-	if _, err = g.Redis().Set(ctx, key, orderBillingInfoOut); err != nil {
-		return
-	}
-
-	return &dto.OrderBillingOut{
-		RuleDetails:     orderBillingInfoOut.RuleDetails,
-		DirectionPolicy: orderBillingInfoOut.DirectionPolicy,
-		DrivingMileage:  drivingMileage,
-		DrivingDuration: drivingDuration,
-		WaitingDuration: waitingDuration,
-		FeeDetails:      feeDetails,
-		TotalAmount:     totalAmount,
-	}, nil
+	return &dto.OrderBillingOut{}, nil
 }
