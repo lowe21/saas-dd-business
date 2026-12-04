@@ -6,7 +6,7 @@ require (
 	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.6
 	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.6
 	github.com/gogf/gf/v2 v2.10.6
-	github.com/lowe21/lxv v0.0.0-20261203025025-9d406aee05a6
+	github.com/lowe21/lxv v0.0.0-20261204023806-6e5f6e0585ea
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/shopspring/decimal v1.6.0
 	github.com/tidwall/geojson v1.4.6
