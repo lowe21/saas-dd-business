@@ -94,6 +94,28 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 				})); err != nil {
 					return
 				}
+
+				if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+					DrivingMileage:  orderBillingCalculateOut.DrivingMileage,
+					DrivingDuration: orderBillingCalculateOut.DrivingDuration,
+					WaitingDuration: orderBillingCalculateOut.WaitingDuration,
+					FeeDetails:      orderBillingCalculateOut.FeeDetails,
+					TotalAmount:     orderBillingCalculateOut.TotalAmount,
+					Status:          constant.OrderBillingStatusFinished,
+					Version:         model.Increment(dao.OrderBilling.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.OrderBilling.OrderId: in.OrderID,
+				}), model.WithCondition(gdb.Map{
+					dao.OrderBilling.Version: orderBillingCalculateOut.Version,
+				})); err != nil {
+					return
+				}
+
+				return model.DeleteOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
+					dao.OrderBillingSchedule.OrderId: in.OrderID,
+				}), model.WithCondition(gdb.Map{
+					dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
+				}))
 			}
 
 			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
@@ -106,17 +128,10 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 			}, model.WithUK(gdb.Map{
 				dao.OrderBilling.OrderId: in.OrderID,
 			}), model.WithCondition(gdb.Map{
+				dao.OrderBilling.Status:  constant.OrderBillingStatusInProgress,
 				dao.OrderBilling.Version: orderBillingCalculateOut.Version,
 			})); err != nil {
 				return
-			}
-
-			if orderInfoOut.Status == constant.OrderStatusArrivedDestination {
-				return model.DeleteOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
-					dao.OrderBillingSchedule.OrderId: in.OrderID,
-				}), model.WithCondition(gdb.Map{
-					dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
-				}))
 			}
 
 			nextAt = gtime.Now().Add(constant.OrderBillingInterval)
