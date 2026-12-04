@@ -64,14 +64,16 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	if hasMore {
 		points = points[:constant.OrderTrackSyncLimit]
 	}
+	invalidPoints := make([]any, 0, len(points))
 
 	rows := make([]*do.OrderTrack, 0, len(points))
 	for _, value := range points {
 		data := &do.OrderTrack{
 			OrderId: in.OrderID,
 		}
-		if err = value.Scan(data); err != nil {
-			return
+		if value.Scan(data) != nil {
+			invalidPoints = append(invalidPoints, value.String())
+			continue
 		}
 
 		timestamp := gconv.Int64(data.Timestamp)
@@ -94,6 +96,13 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		if _, err = g.Redis().ZRemRangeByScore(ctx, pointsKey, "-inf", gconv.String(lastTimestamp)); err != nil {
 			return
 		}
+	}
+
+	if len(invalidPoints) > 0 {
+		if _, err = g.Redis().ZRem(ctx, pointsKey, invalidPoints[0], invalidPoints[1:]...); err != nil {
+			return
+		}
+		g.Log().Errorf(ctx, "order track point unparsable and dropped, order id: %s", in.OrderID)
 	}
 
 	return &dto.OrderTrackSyncOut{
