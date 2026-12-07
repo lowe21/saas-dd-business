@@ -77,6 +77,11 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		}
 
 		timestamp := gconv.Int64(data.Timestamp)
+		if timestamp <= 0 {
+			invalidPoints = append(invalidPoints, value.String())
+			continue
+		}
+
 		if timestamp > lastTimestamp {
 			lastTimestamp = timestamp
 			rows = append(rows, data)
