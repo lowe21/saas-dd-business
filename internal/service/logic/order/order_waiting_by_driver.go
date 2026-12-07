@@ -100,7 +100,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			OperatorId:   in.DriverID,
 			OperatorType: constant.IdentityTypeDriver,
 			OperatorName: driverInfoOut.Name,
-			Content:      "等候",
+			Content:      "等候中",
 			Longitude:    in.Longitude,
 			Latitude:     in.Latitude,
 			CreatedAt:    now,
@@ -132,7 +132,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			case constant.OrderStatusCancelled:
 				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 			default:
-				err = errcode.New(errcode.ErrOperationFailed, "等候失败")
+				err = errcode.ErrOperationFailed
 			}
 		}
 		return

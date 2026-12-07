@@ -132,7 +132,7 @@ func (o *Order) GoingOriginByDriver(ctx context.Context, in *dto.OrderGoingOrigi
 			case constant.OrderStatusCancelled:
 				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 			default:
-				err = errcode.New(errcode.ErrOperationFailed, "前往出发地失败")
+				err = errcode.ErrOperationFailed
 			}
 		}
 		return
