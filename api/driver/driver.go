@@ -25,6 +25,7 @@ type IDriverV1 interface {
 	OrderGoingOrigin(ctx context.Context, req *v1.OrderGoingOriginReq) (res *v1.OrderGoingOriginRes, err error)
 	OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error)
 	OrderList(ctx context.Context, req *v1.OrderListReq) (res *v1.OrderListRes, err error)
+	OrderPendingAcceptList(ctx context.Context, req *v1.OrderPendingAcceptListReq) (res *v1.OrderPendingAcceptListRes, err error)
 	OrderRealtimeInfo(ctx context.Context, req *v1.OrderRealtimeInfoReq) (res *v1.OrderRealtimeInfoRes, err error)
 	OrderWaiting(ctx context.Context, req *v1.OrderWaitingReq) (res *v1.OrderWaitingRes, err error)
 	RegionOption(ctx context.Context, req *v1.RegionOptionReq) (res *v1.RegionOptionRes, err error)

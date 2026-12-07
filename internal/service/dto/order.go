@@ -547,6 +547,28 @@ type (
 )
 
 type (
+	OrderPendingAcceptListByDriverIn struct {
+		DriverID string // 司机编号
+	}
+	OrderPendingAcceptListByDriverOut struct {
+		List []*OrderPendingAcceptItem // 列表
+	}
+	OrderPendingAcceptItem struct {
+		OrderID            string // 订单编号
+		OriginAddress      string // 出发地
+		DestinationAddress string // 目的地
+		IsGrab             bool   // 是否抢单
+	}
+)
+
+type (
+	OrderPendingAcceptNoticeByDriverIn struct {
+		DriverID string // 司机编号
+	}
+	OrderPendingAcceptNoticeByDriverOut struct{}
+)
+
+type (
 	OrderPrepareCreateIn struct {
 		UserID               string      // 用户编号
 		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫

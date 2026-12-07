@@ -43,18 +43,27 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
-		//   - in.Now: 计费截止时间；为空时使用当前时间
 		//
 		// 返回:
-		//   - out.RuleDetails: 规则明细
-		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		//   - out.DrivingMileage: 行驶里程；单位：米
-		//   - out.DrivingDuration: 行驶时长；单位：秒
-		//   - out.WaitingDuration: 等候时长；单位：秒
-		//   - out.FeeDetails: 费用明细
-		//   - out.TotalAmount: 总金额；单位：元
-		//   - err: 错误
+		// - out: 无
+		// - err: 错误
 		Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.OrderBillingOut, err error)
+		// BillingCalculate 订单计费计算
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.Now: 当前时间
+		//
+		// 返回:
+		// - out.DrivingMileage: 行驶里程；单位：米
+		// - out.DrivingDuration: 行驶时长；单位：秒
+		// - out.WaitingDuration: 等候时长；单位：秒
+		// - out.FeeDetails: 费用明细
+		// - out.TotalAmount: 总金额；单位：元
+		// - out.Version: 版本
+		// - err: 错误
+		BillingCalculate(ctx context.Context, in *dto.OrderBillingCalculateIn) (out *dto.OrderBillingCalculateOut, err error)
 		// BillingInfo 订单计费信息
 		//
 		// 参数:
@@ -69,6 +78,7 @@ type (
 		// - out.WaitingDuration: 等候时长；单位：秒
 		// - out.FeeDetails: 费用明细
 		// - out.TotalAmount: 总金额；单位：元
+		// - out.Version: 版本
 		// - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
 		// BillingInfoByDriver 司机订单计费信息
@@ -101,6 +111,38 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - err: 错误
 		BillingInfoByUser(ctx context.Context, in *dto.OrderBillingInfoByUserIn) (out *dto.OrderBillingInfoByUserOut, err error)
+		// BillingSchedule 订单计费调度
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in: 无
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		BillingSchedule(ctx context.Context, _ *dto.OrderBillingScheduleIn) (out *dto.OrderBillingScheduleOut, err error)
+		// BillingScheduleInfo 订单计费调度信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.NextAt: 下次时间
+		//   - out.Version: 版本
+		//   - err: 错误
+		BillingScheduleInfo(ctx context.Context, in *dto.OrderBillingScheduleInfoIn) (out *dto.OrderBillingScheduleInfoOut, err error)
+		// BillingScheduleInfoOrNil 订单计费调度信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.NextAt: 下次时间
+		//   - out.Version: 版本
+		//   - err: 错误
+		BillingScheduleInfoOrNil(ctx context.Context, in *dto.OrderBillingScheduleInfoIn) (out *dto.OrderBillingScheduleInfoOut, err error)
 		// CancelByDriver 司机取消订单
 		//
 		// 参数:
@@ -208,7 +250,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
-		//   - in.Version: 乐观锁版本号
+		//   - in.Version: 版本
 		//
 		// 返回:
 		//   - out: 无
@@ -219,7 +261,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
-		//   - in.Version: 乐观锁版本号
+		//   - in.Version: 版本
 		//
 		// 返回:
 		//   - out: 无
@@ -230,7 +272,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
-		//   - in.Version: 乐观锁版本号
+		//   - in.Version: 版本
 		//
 		// 返回:
 		//   - out: 无
@@ -241,7 +283,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
-		//   - in.Version: 乐观锁版本号
+		//   - in.Version: 版本
 		//
 		// 返回:
 		//   - out: 无
@@ -257,7 +299,17 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishIn) (out *dto.OrderDispatchFinishOut, err error)
-		// DispatchInfo 派单信息
+		// DispatchSchedule 订单派单调度
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in: 无
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchScheduleIn) (out *dto.OrderDispatchScheduleOut, err error)
+		// DispatchScheduleInfo 派单调度信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -268,10 +320,10 @@ type (
 		//   - out.Round: 轮次
 		//   - out.NextAt: 下次时间
 		//   - out.DeadlineAt: 截止时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
-		DispatchInfo(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error)
-		// DispatchInfoOrNil 派单信息，不存在则返回nil
+		DispatchScheduleInfo(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error)
+		// DispatchScheduleInfoOrNil 派单调度信息，不存在则返回nil
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -282,9 +334,9 @@ type (
 		//   - out.Round: 轮次
 		//   - out.NextAt: 下次时间
 		//   - out.DeadlineAt: 截止时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
-		DispatchInfoOrNil(ctx context.Context, in *dto.OrderDispatchInfoIn) (out *dto.OrderDispatchInfoOut, err error)
+		DispatchScheduleInfoOrNil(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error)
 		// Estimate 订单预估
 		//
 		// 参数:
@@ -326,7 +378,7 @@ type (
 		//   - out.EstimateDetails: 预估明细
 		//   - out.EstimateAmount: 预估金额；单位：元
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		EstimateInfo(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
 		// EstimateInfoOrNil 订单预估信息，不存在则返回nil
@@ -351,7 +403,7 @@ type (
 		//   - out.EstimateDetails: 预估明细
 		//   - out.EstimateAmount: 预估金额；单位：元
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
 		// GoingOriginByDriver 司机前往出发地
@@ -416,7 +468,7 @@ type (
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
 		// InfoOrNil 订单信息，不存在则返回nil
@@ -468,7 +520,7 @@ type (
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
 		// InfoByDriver 司机订单信息
@@ -500,7 +552,7 @@ type (
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByDriver(ctx context.Context, in *dto.OrderInfoByDriverIn) (out *dto.OrderInfoByDriverOut, err error)
 		// InfoByUser 用户订单信息
@@ -531,7 +583,7 @@ type (
 		//   - out.PaidAt: 支付时间
 		//   - out.CancelledAt: 取消时间
 		//   - out.CreatedAt: 创建时间
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out *dto.OrderInfoByUserOut, err error)
 		// ListByDriver 司机订单列表
@@ -594,7 +646,7 @@ type (
 		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error)
 		// ModeInfoOrNil 订单模式信息，不存在则返回nil
@@ -611,7 +663,7 @@ type (
 		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.IsDefault: 是否默认
 		//   - out.Status: 状态；true=启用，false=禁用
-		//   - out.Version: 乐观锁版本号
+		//   - out.Version: 版本
 		//   - err: 错误
 		ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error)
 		// ModeRuleItem 订单模式规则项
@@ -625,6 +677,26 @@ type (
 		//   - out.RuleItem: 规则项
 		//   - err: 错误
 		ModeRuleItem(_ context.Context, in *dto.OrderModeRuleItemIn) (out *dto.OrderModeRuleItemOut, err error)
+		// PendingAcceptListByDriver 司机待接订单列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//
+		// 返回:
+		// - out.List: 列表
+		// - err: 错误
+		PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPendingAcceptListByDriverIn) (out *dto.OrderPendingAcceptListByDriverOut, err error)
+		// PendingAcceptNoticeByDriver 通知司机待接订单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//
+		// 返回:
+		// - out: 无
+		// - err: 错误
+		PendingAcceptNoticeByDriver(ctx context.Context, in *dto.OrderPendingAcceptNoticeByDriverIn) (out *dto.OrderPendingAcceptNoticeByDriverOut, err error)
 		// PrepareCreate 准备下单
 		//
 		// 参数:
@@ -691,16 +763,42 @@ type (
 		//   - out.DriverLocation: 司机定位
 		//   - err: 错误
 		RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInfoByUserIn) (out *dto.OrderRealtimeInfoByUserOut, err error)
-		// Schedule 订单调度
+		// Track 订单轨迹
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in: 无
+		//   - in.OrderID: 订单编号
+		//   - in.DriverID: 司机编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Timestamp: 时间戳；单位：毫秒
 		//
 		// 返回:
-		//   - out: 无
+		// - out: 无
+		// - err: 错误
+		Track(ctx context.Context, in *dto.OrderTrackIn) (out *dto.OrderTrackOut, err error)
+		// TrackMileage 订单轨迹里程
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.DrivingAt: 行驶时间
+		//   - in.Now: 当前时间
+		//
+		// 返回:
+		//   - out.DrivingMileage: 行驶里程；单位：米
 		//   - err: 错误
-		Schedule(ctx context.Context, _ *dto.OrderScheduleIn) (out *dto.OrderScheduleOut, err error)
+		TrackMileage(ctx context.Context, in *dto.OrderTrackMileageIn) (out *dto.OrderTrackMileageOut, err error)
+		// TrackSync 同步订单轨迹
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		// - out: 无
+		// - err: 错误
+		TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error)
 		// WaitingByDriver 司机等候
 		//
 		// 参数:
