@@ -52,6 +52,12 @@ const (
 	IdentityTypeSystem = "SYSTEM" // 系统
 )
 
+// 性别类型
+const (
+	GenderTypeMale   = "MALE"   // 男
+	GenderTypeFemale = "FEMALE" // 女
+)
+
 // 路线规划策略
 const (
 	DirectionPolicyDefault       = "DEFAULT"        // 默认
