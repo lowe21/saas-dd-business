@@ -212,6 +212,20 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		UrgentContactList(ctx context.Context, in *dto.UserUrgentContactListIn) (out *dto.UserUrgentContactListOut, err error)
+		// WechatLogin 用户微信登录
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Code: 凭证
+		//   - in.EncryptedData: 加密数据
+		//   - in.Iv: 密文
+		//
+		// 返回:
+		//   - out.Token: 令牌
+		//   - out.Expires: 到期时间
+		//   - out.SessionKey: 会话密钥
+		//   - err: 错误
+		WechatLogin(ctx context.Context, in *dto.WechatLoginIn) (out *dto.WechatLoginOut, err error)
 	}
 )
 

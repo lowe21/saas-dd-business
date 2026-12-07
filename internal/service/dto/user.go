@@ -1,5 +1,9 @@
 package dto
 
+import (
+	"time"
+)
+
 type (
 	UserAccountInfoIn struct {
 		UserID string // 用户编号
@@ -134,5 +138,18 @@ type (
 	UserUrgentContactItem struct {
 		PhoneNumber string // 紧急联系人手机号码
 		Name        string // 紧急联系人名称
+	}
+)
+
+type (
+	WechatLoginIn struct {
+		Code          string // 凭证
+		EncryptedData string // 加密数据
+		IV            string // 密文
+	}
+	WechatLoginOut struct {
+		Token      string    // 令牌
+		Expires    time.Time // 到期时间
+		SessionKey string    // 会话密钥
 	}
 )

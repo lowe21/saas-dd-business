@@ -27,4 +27,5 @@ type IUserV1 interface {
 	UrgentContactAdd(ctx context.Context, req *v1.UrgentContactAddReq) (res *v1.UrgentContactAddRes, err error)
 	UrgentContactDelete(ctx context.Context, req *v1.UrgentContactDeleteReq) (res *v1.UrgentContactDeleteRes, err error)
 	UrgentContactList(ctx context.Context, req *v1.UrgentContactListReq) (res *v1.UrgentContactListRes, err error)
+	WechatLogin(ctx context.Context, req *v1.WechatLoginReq) (res *v1.WechatLoginRes, err error)
 }
