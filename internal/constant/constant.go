@@ -95,7 +95,7 @@ const (
 // 司机工作状态
 const (
 	DriverWorkStatusIdle               = "IDLE"                // 空闲
-	DriverWorkStatusWaitingAccept      = "WAITING_ACCEPT"      // 等待接单
+	DriverWorkStatusPendingAccept      = "PENDING_ACCEPT"      // 待接单
 	DriverWorkStatusAccepted           = "ACCEPTED"            // 已接单
 	DriverWorkStatusGoingOrigin        = "GOING_ORIGIN"        // 前往出发地
 	DriverWorkStatusArrivedOrigin      = "ARRIVED_ORIGIN"      // 到达出发地

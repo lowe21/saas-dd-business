@@ -67,8 +67,8 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	}
 	if driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
 		switch driverWorkInfoOut.Status {
-		case constant.DriverWorkStatusWaitingAccept:
-			err = errcode.New(errcode.ErrValidationFailed, "等待接单")
+		case constant.DriverWorkStatusPendingAccept:
+			err = errcode.New(errcode.ErrValidationFailed, "待接单")
 			return
 		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusGoingOrigin, constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusArrivedDestination:
 			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")

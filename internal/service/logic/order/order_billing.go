@@ -55,7 +55,7 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 
 	switch orderInfoOut.Status {
 	case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusArrivedDestination:
-		if orderInfoOut.Status == constant.OrderStatusDriving || orderInfoOut.Status == constant.OrderStatusArrivedDestination {
+		if orderInfoOut.Status == constant.OrderStatusDriving {
 			for {
 				orderTrackSyncOut, svcErr := service.Order().TrackSync(ctx, &dto.OrderTrackSyncIn{
 					OrderID: in.OrderID,

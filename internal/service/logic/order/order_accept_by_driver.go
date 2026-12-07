@@ -88,7 +88,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		err = errcode.New(errcode.ErrValidationFailed, "未开启听单")
 		return
 	}
-	if driverWorkInfoOut.Status != constant.DriverWorkStatusWaitingAccept {
+	if driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept {
 		err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
 		return
 	}

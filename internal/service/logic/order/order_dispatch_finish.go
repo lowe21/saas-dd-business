@@ -57,7 +57,7 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 					dao.DriverWork.DriverId: entity.DriverId,
 				}), model.WithCondition(gdb.Map{
 					dao.DriverWork.OrderId: "",
-					dao.DriverWork.Status:  constant.DriverWorkStatusWaitingAccept,
+					dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
 				})); err != nil {
 					return
 				}

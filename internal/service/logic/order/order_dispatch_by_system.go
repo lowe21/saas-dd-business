@@ -189,7 +189,7 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 					dao.DriverWork.DriverId: entity.DriverId,
 				}), model.WithCondition(gdb.Map{
 					dao.DriverWork.OrderId: "",
-					dao.DriverWork.Status:  constant.DriverWorkStatusWaitingAccept,
+					dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
 				})); err != nil {
 					return
 				}
@@ -207,7 +207,7 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 				break
 			}
 			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-				Status:  constant.DriverWorkStatusWaitingAccept,
+				Status:  constant.DriverWorkStatusPendingAccept,
 				Version: model.Increment(dao.DriverWork.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.DriverWork.DriverId: availableItem.DriverID,
