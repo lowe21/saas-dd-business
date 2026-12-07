@@ -13,8 +13,8 @@ import (
 type UserWechat struct {
 	g.Meta    `orm:"table:dd_user_wechat, do:true"`
 	Id        any         // 自增编号
-	Openid    any         // openid
 	UserId    any         // 用户编号
+	Openid    any         // openid
 	CreatedAt *gtime.Time // 创建时间
 	UpdatedAt *gtime.Time // 更新时间
 	Version   any         // 版本

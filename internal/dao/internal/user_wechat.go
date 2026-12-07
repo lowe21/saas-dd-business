@@ -22,8 +22,8 @@ type UserWechatDao struct {
 // UserWechatColumns defines and stores column names for the table dd_user_wechat.
 type UserWechatColumns struct {
 	Id        string // 自增编号
-	Openid    string // openid
 	UserId    string // 用户编号
+	Openid    string // openid
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
 	Version   string // 版本
@@ -32,8 +32,8 @@ type UserWechatColumns struct {
 // userWechatColumns holds the columns for the table dd_user_wechat.
 var userWechatColumns = UserWechatColumns{
 	Id:        "id",
-	Openid:    "openid",
 	UserId:    "user_id",
+	Openid:    "openid",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	Version:   "version",
