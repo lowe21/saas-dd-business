@@ -32,11 +32,14 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error) {
-	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-		DriverID: in.DriverID,
-		OrderID:  in.OrderID,
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+		OrderID: in.OrderID,
 	})
 	if err != nil {
+		return
+	}
+	if orderInfoOut.DriverID != in.DriverID {
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 
@@ -116,6 +119,17 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		})); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      in.OrderID,
+			OperatorId:   in.DriverID,
+			OperatorType: constant.IdentityTypeDriver,
+			OperatorName: orderInfoOut.DriverName,
+			Content:      "取消订单，原因：" + in.CancelReason,
+			CreatedAt:    now,
+		}); err != nil {
 			return
 		}
 

@@ -32,11 +32,14 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error) {
-	orderInfoOut, err := service.Order().InfoByUser(ctx, &dto.OrderInfoByUserIn{
-		UserID:  in.UserID,
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
 	if err != nil {
+		return
+	}
+	if orderInfoOut.UserID != in.UserID {
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 
@@ -76,6 +79,10 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		orderId = in.OrderID
 		paymentMethod = constant.PaymentMethodOnline
 		status = constant.OrderStatusUnpaid
+	}
+	operatorName := orderInfoOut.OrdererName
+	if orderInfoOut.PaymentType == constant.PaymentTypePassenger {
+		operatorName = orderInfoOut.PassengerName
 	}
 	cancelCountLeft := constant.UserDailyOrderCancelLimit
 
@@ -168,6 +175,17 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			})); err != nil {
 				return
 			}
+		}
+
+		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      in.OrderID,
+			OperatorId:   in.UserID,
+			OperatorType: constant.IdentityTypeUser,
+			OperatorName: operatorName,
+			Content:      "取消订单，原因：" + in.CancelReason,
+			CreatedAt:    now,
+		}); err != nil {
+			return
 		}
 
 		date := now.Format("Y-m-d")

@@ -73,6 +73,16 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 			return
 		}
 
+		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      in.OrderID,
+			OperatorType: constant.IdentityTypeSystem,
+			OperatorName: "系统",
+			Content:      "取消订单，原因：" + in.CancelReason,
+			CreatedAt:    now,
+		}); err != nil {
+			return
+		}
+
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: "",
 			Version: model.Increment(dao.UserOrderCurrent.Version, 1),

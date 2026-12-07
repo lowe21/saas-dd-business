@@ -89,9 +89,9 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		X: in.OriginLongitude,
 		Y: in.OriginLatitude,
 	})
-	content := orderPrepareCreateOut.OrdererName + "下单"
+	content := "下单"
 	if in.OrderType == constant.OrderTypeFriend {
-		content = orderPrepareCreateOut.OrdererName + "帮朋友叫"
+		content = "帮朋友叫"
 	}
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
