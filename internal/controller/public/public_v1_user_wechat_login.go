@@ -1,14 +1,14 @@
-package user
+package public
 
 import (
 	"context"
 
-	"saas-dd-business/api/user/v1"
+	"saas-dd-business/api/public/v1"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
-func (c *ControllerV1) WechatLogin(ctx context.Context, req *v1.WechatLoginReq) (res *v1.WechatLoginRes, err error) {
+func (c *ControllerV1) UserWechatLogin(ctx context.Context, req *v1.UserWechatLoginReq) (res *v1.UserWechatLoginRes, err error) {
 	out, err := service.User().WechatLogin(ctx, &dto.WechatLoginIn{
 		Code:          req.Code,
 		EncryptedData: req.EncryptedData,
@@ -18,7 +18,7 @@ func (c *ControllerV1) WechatLogin(ctx context.Context, req *v1.WechatLoginReq) 
 		return
 	}
 
-	return &v1.WechatLoginRes{
+	return &v1.UserWechatLoginRes{
 		Token:      out.Token,
 		Expires:    out.Expires.String(),
 		SessionKey: out.SessionKey,
