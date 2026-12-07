@@ -337,6 +337,19 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		DispatchScheduleInfoOrNil(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error)
+		// DrivingByDriver 司机行驶
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//
+		// 返回:
+		// - out: 无
+		// - err: 错误
+		DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDriverIn) (out *dto.OrderDrivingByDriverOut, err error)
 		// Estimate 订单预估
 		//
 		// 参数:

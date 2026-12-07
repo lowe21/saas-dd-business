@@ -278,6 +278,16 @@ type (
 )
 
 type (
+	OrderDrivingByDriverIn struct {
+		DriverID  string  // 司机编号
+		OrderID   string  // 订单编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+	OrderDrivingByDriverOut struct{}
+)
+
+type (
 	OrderEstimateIn struct {
 		OriginAddress        string  // 出发地
 		OriginLongitude      float64 // 出发地经度
