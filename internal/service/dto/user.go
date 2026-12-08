@@ -142,12 +142,12 @@ type (
 )
 
 type (
-	WechatLoginIn struct {
+	UserWechatLoginIn struct {
 		Code          string // 凭证
 		EncryptedData string // 加密数据
 		IV            string // 密文
 	}
-	WechatLoginOut struct {
+	UserWechatLoginOut struct {
 		Token      string    // 令牌
 		Expires    time.Time // 到期时间
 		SessionKey string    // 会话密钥

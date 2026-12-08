@@ -36,7 +36,7 @@ import (
 //   - out.Expires: 到期时间
 //   - out.SessionKey: 会话密钥
 //   - err: 错误
-func (u *User) WechatLogin(ctx context.Context, in *dto.WechatLoginIn) (out *dto.WechatLoginOut, err error) {
+func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out *dto.UserWechatLoginOut, err error) {
 	result, err := mini_program.Login(ctx, &mini_program.LoginParam{
 		Code:          in.Code,
 		EncryptedData: in.EncryptedData,
@@ -171,7 +171,7 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.WechatLoginIn) (out *dto
 		return
 	}
 
-	return &dto.WechatLoginOut{
+	return &dto.UserWechatLoginOut{
 		Token:      token,
 		Expires:    expires,
 		SessionKey: sessionKey,

@@ -225,7 +225,7 @@ type (
 		//   - out.Expires: 到期时间
 		//   - out.SessionKey: 会话密钥
 		//   - err: 错误
-		WechatLogin(ctx context.Context, in *dto.WechatLoginIn) (out *dto.WechatLoginOut, err error)
+		WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out *dto.UserWechatLoginOut, err error)
 	}
 )
 
