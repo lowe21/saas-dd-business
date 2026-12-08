@@ -7,6 +7,7 @@ import (
 )
 
 type OSS interface {
+	ProviderName() string
 	GetBucket(context.Context, *GetBucketParam) (*GetBucketResult, error)
 	CreateBucket(context.Context, *CreateBucketParam) (*CreateBucketResult, error)
 	GetObject(context.Context, *GetObjectParam) (*GetObjectResult, error)

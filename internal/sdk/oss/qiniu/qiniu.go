@@ -29,6 +29,10 @@ type QiNiu struct {
 	buckets     *Buckets
 }
 
+func (q *QiNiu) ProviderName() string {
+	return providerName
+}
+
 func (q *QiNiu) GetBucket(ctx context.Context, param *oss.GetBucketParam) (result *oss.GetBucketResult, err error) {
 	return q.buckets.Get(ctx, param.BucketName, func(ctx context.Context) (result *oss.GetBucketResult, err error) {
 		bucketResponse, err := q.storage.GetBucketInfo(ctx, &apis.GetBucketInfoRequest{
