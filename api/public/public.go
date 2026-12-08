@@ -11,6 +11,7 @@ import (
 )
 
 type IPublicV1 interface {
+	DriverWechatLogin(ctx context.Context, req *v1.DriverWechatLoginReq) (res *v1.DriverWechatLoginRes, err error)
 	NearbyDriver(ctx context.Context, req *v1.NearbyDriverReq) (res *v1.NearbyDriverRes, err error)
 	OrderEstimate(ctx context.Context, req *v1.OrderEstimateReq) (res *v1.OrderEstimateRes, err error)
 	UserWechatLogin(ctx context.Context, req *v1.UserWechatLoginReq) (res *v1.UserWechatLoginRes, err error)

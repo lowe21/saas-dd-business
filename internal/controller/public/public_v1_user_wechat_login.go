@@ -9,7 +9,7 @@ import (
 )
 
 func (c *ControllerV1) UserWechatLogin(ctx context.Context, req *v1.UserWechatLoginReq) (res *v1.UserWechatLoginRes, err error) {
-	out, err := service.User().WechatLogin(ctx, &dto.WechatLoginIn{
+	out, err := service.User().WechatLogin(ctx, &dto.UserWechatLoginIn{
 		Code:          req.Code,
 		EncryptedData: req.EncryptedData,
 		IV:            req.IV,

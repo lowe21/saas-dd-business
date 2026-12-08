@@ -221,6 +221,48 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.DriverInfoIn) (out *dto.DriverInfoOut, err error)
+		// InfoByPhoneNumber 司机信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//
+		// 返回:
+		//   - out.DriverID: 司机编号
+		//   - out.Name: 名称
+		//   - out.Gender: 性别；MALE=男，FEMALE=女
+		//   - out.Address: 住址
+		//   - out.Rate: 评分
+		//   - out.ServiceCount: 服务次数
+		//   - out.ApplicationID: 申请编号
+		//   - out.TokenID: 令牌编号
+		//   - out.SessionKey: 会话密钥
+		//   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
+		//   - out.DisableReason: 禁用原因
+		//   - out.Version: 版本
+		//   - err: 错误
+		InfoByPhoneNumber(ctx context.Context, in *dto.DriverInfoByPhoneNumberIn) (out *dto.DriverInfoByPhoneNumberOut, err error)
+		// InfoByPhoneNumberOrNil 司机信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//
+		// 返回:
+		//   - out.DriverID: 司机编号
+		//   - out.Name: 名称
+		//   - out.Gender: 性别；MALE=男，FEMALE=女
+		//   - out.Address: 住址
+		//   - out.Rate: 评分
+		//   - out.ServiceCount: 服务次数
+		//   - out.ApplicationID: 申请编号
+		//   - out.TokenID: 令牌编号
+		//   - out.SessionKey: 会话密钥
+		//   - out.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
+		//   - out.DisableReason: 禁用原因
+		//   - out.Version: 版本
+		//   - err: 错误
+		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.DriverInfoByPhoneNumberIn) (out *dto.DriverInfoByPhoneNumberOut, err error)
 		// ListeningChange 司机听单状态变更
 		//
 		// 参数:
@@ -321,6 +363,20 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisticsDailyInfoIn) (out *dto.DriverStatisticsDailyInfoOut, err error)
+		// WechatLogin 司机微信登录
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Code: 凭证
+		//   - in.EncryptedData: 加密数据
+		//   - in.Iv: 密文
+		//
+		// 返回:
+		//   - out.Token: 令牌
+		//   - out.Expires: 到期时间
+		//   - out.SessionKey: 会话密钥
+		//   - err: 错误
+		WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (out *dto.DriverWechatLoginOut, err error)
 		// WorkInfo 司机工作信息
 		//
 		// 参数:

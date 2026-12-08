@@ -22,8 +22,8 @@ type DriverWechatDao struct {
 // DriverWechatColumns defines and stores column names for the table dd_driver_wechat.
 type DriverWechatColumns struct {
 	Id        string // 自增编号
-	Openid    string // openid
 	DriverId  string // 司机编号
+	Openid    string // openid
 	CreatedAt string // 创建时间
 	UpdatedAt string // 更新时间
 	Version   string // 版本
@@ -32,8 +32,8 @@ type DriverWechatColumns struct {
 // driverWechatColumns holds the columns for the table dd_driver_wechat.
 var driverWechatColumns = DriverWechatColumns{
 	Id:        "id",
-	Openid:    "openid",
 	DriverId:  "driver_id",
+	Openid:    "openid",
 	CreatedAt: "created_at",
 	UpdatedAt: "updated_at",
 	Version:   "version",

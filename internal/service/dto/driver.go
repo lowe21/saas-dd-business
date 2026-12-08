@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"time"
+
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
@@ -175,6 +177,26 @@ type (
 )
 
 type (
+	DriverInfoByPhoneNumberIn struct {
+		PhoneNumber string // 手机号码
+	}
+	DriverInfoByPhoneNumberOut struct {
+		DriverID      string  // 司机编号
+		Name          string  // 名称
+		Gender        string  // 性别；MALE=男，FEMALE=女
+		Address       string  // 住址
+		Rate          float64 // 评分
+		ServiceCount  int     // 服务次数
+		ApplicationID string  // 申请编号
+		TokenID       string  // 令牌编号
+		SessionKey    string  // 会话密钥
+		Status        string  // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
+		DisableReason string  // 禁用原因
+		Version       int     // 版本
+	}
+)
+
+type (
 	DriverListeningChangeIn struct {
 		DriverID  string  // 司机编号
 		Longitude float64 // 经度
@@ -237,6 +259,19 @@ type (
 		IncomeAmount   float64 // 收入金额；单位：元
 		OnlineDuration float64 // 在线时长；单位：小时
 		Version        int     // 版本
+	}
+)
+
+type (
+	DriverWechatLoginIn struct {
+		Code          string // 凭证
+		EncryptedData string // 加密数据
+		IV            string // 密文
+	}
+	DriverWechatLoginOut struct {
+		Token      string    // 令牌
+		Expires    time.Time // 到期时间
+		SessionKey string    // 会话密钥
 	}
 )
 
