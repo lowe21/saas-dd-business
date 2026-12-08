@@ -9,7 +9,7 @@ import (
 
 type (
 	FileUploadReq struct {
-		g.Meta `method:"post" path:"/file/upload" upload:"true" auth:"true" security:"jwt" tags:"司机" summary:"上传文件"`
+		g.Meta `method:"post" path:"/file/upload" upload:"true" auth:"true" security:"jwt" tags:"司机" summary:"文件上传"`
 		*jwt.Payload
 		File *ghttp.UploadFile `json:"file" valid:"required" description:"文件"`
 	}

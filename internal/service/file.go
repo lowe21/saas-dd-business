@@ -44,7 +44,7 @@ type (
 		//   - out.MimeType: MIME类型
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.FileInfoIn) (out *dto.FileInfoOut, err error)
-		// Upload 上传文件
+		// Upload 文件上传
 		//
 		// 参数:
 		//   - ctx: 上下文

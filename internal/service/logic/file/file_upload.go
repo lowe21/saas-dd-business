@@ -14,7 +14,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// Upload 上传文件
+// Upload 文件上传
 //
 // 参数:
 //   - ctx: 上下文
