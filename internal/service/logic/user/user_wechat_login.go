@@ -17,7 +17,7 @@ import (
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/do"
 	"saas-dd-business/internal/dao/po"
-	"saas-dd-business/internal/sdk/wechat/mini_program"
+	"saas-dd-business/internal/sdk/wechat/user/mini_program"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 	"saas-dd-business/util"
