@@ -19,6 +19,7 @@ local nowMilliseconds = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 
 if not timestamp or timestamp <= 0 or timestamp > nowMilliseconds + tonumber(ARGV[4]) then
     return 0
 end
+timestamp = math.min(timestamp, nowMilliseconds)
 
 local prevTimestamp = tonumber(redis.call('HGET', KEYS[1], 'timestamp') or '0')
 if timestamp <= prevTimestamp then
