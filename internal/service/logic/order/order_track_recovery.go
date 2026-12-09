@@ -71,6 +71,9 @@ return 1
 //   - ctx: 上下文
 //   - in.OrderID: 订单编号
 //   - in.DriverID: 司机编号
+//   - in.Longitude: 经度
+//   - in.Latitude: 纬度
+//   - in.Timestamp: 时间戳；单位：毫秒
 //   - in.RecoveryAt: 恢复时间
 //
 // 返回:
