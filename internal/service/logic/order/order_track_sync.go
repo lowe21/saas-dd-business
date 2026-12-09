@@ -5,15 +5,15 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/util/gconv"
 
+	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
-	"github.com/lowe21/lxv/pkg/redsync"
 
 	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/do"
 	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -24,68 +24,51 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
-// - out: 无
+// - out.HasMore: 更多
 // - err: 错误
 func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error) {
-	mutex := redsync.Mutex(constant.OrderTrackKey + ":sync:" + in.OrderID)
-	if ctx, err = mutex.Lock(ctx); err != nil {
+	if gdb.TXFromCtx(ctx, dao.OrderTrack.Group()) != nil {
+		err = errcode.New(errcode.ErrOperationFailed, "同步订单轨迹不能在事务中进行")
 		return
 	}
-	defer func() {
-		_ = mutex.Unlock(context.WithoutCancel(ctx))
-	}()
 
-	entities, err := model.FindAll[po.OrderTrack](ctx, dao.OrderTrack, model.WithFields(
-		dao.OrderTrack.Timestamp,
-	), model.WithCondition(gdb.Map{
-		dao.OrderTrack.OrderId: in.OrderID,
-	}), model.WithOrder(
-		dao.OrderTrack.Timestamp, model.Desc,
-	), model.WithLimit(1))
+	key := g.Server().GetName() + ":" + constant.OrderTrackKey + ":{" + in.OrderID + "}:points"
+
+	value, err := g.Redis().Do(ctx, "ZRANGE", key, "-inf", "+inf", "BYSCORE", "LIMIT", 0, constant.OrderTrackSyncLimit+1)
 	if err != nil {
 		return
 	}
 
-	pointsKey := g.Server().GetName() + ":" + constant.OrderTrackKey + ":{" + in.OrderID + "}:points"
-	lastTimestamp := int64(0)
-	start := "-inf"
-	if len(entities) > 0 {
-		lastTimestamp = entities[0].Timestamp
-		start = "(" + gconv.String(lastTimestamp)
-	}
-
-	result, err := g.Redis().Do(ctx, "ZRANGE", pointsKey, start, "+inf", "BYSCORE", "LIMIT", 0, constant.OrderTrackSyncLimit+1)
-	if err != nil {
-		return
-	}
-
-	points := result.Vars()
-	hasMore := len(points) > constant.OrderTrackSyncLimit
+	list := value.Vars()
+	hasMore := len(list) > constant.OrderTrackSyncLimit
 	if hasMore {
-		points = points[:constant.OrderTrackSyncLimit]
+		list = list[:constant.OrderTrackSyncLimit]
 	}
-	invalidPoints := make([]any, 0, len(points))
+	rows := make([]*do.OrderTrack, 0, len(list))
+	checkpoint := (*dto.OrderTrackSyncPoint)(nil)
+	points := make([]any, len(list))
 
-	rows := make([]*do.OrderTrack, 0, len(points))
-	for _, value := range points {
-		data := &do.OrderTrack{
-			OrderId: in.OrderID,
-		}
-		if value.Scan(data) != nil {
-			invalidPoints = append(invalidPoints, value.String())
+	for i, item := range list {
+		points[i] = item.Val()
+		point := &dto.OrderTrackSyncPoint{}
+		if item.Scan(point) != nil {
+			g.Log().Errorf(ctx, "order track point unparsable, order id: %s", in.OrderID)
 			continue
 		}
-
-		timestamp := gconv.Int64(data.Timestamp)
-		if timestamp <= 0 {
-			invalidPoints = append(invalidPoints, value.String())
+		if point.Timestamp <= 0 {
+			g.Log().Errorf(ctx, "order track point timestamp invalid, order id: %s", in.OrderID)
 			continue
 		}
-
-		if timestamp > lastTimestamp {
-			lastTimestamp = timestamp
-			rows = append(rows, data)
+		if checkpoint == nil || point.Timestamp > checkpoint.Timestamp {
+			checkpoint = point
 		}
+		rows = append(rows, &do.OrderTrack{
+			OrderId:   in.OrderID,
+			Longitude: point.Longitude,
+			Latitude:  point.Latitude,
+			Distance:  point.Distance,
+			Timestamp: point.Timestamp,
+		})
 	}
 
 	if len(rows) > 0 {
@@ -97,17 +80,22 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		}
 	}
 
-	if lastTimestamp > 0 {
-		if _, err = g.Redis().ZRemRangeByScore(ctx, pointsKey, "-inf", gconv.String(lastTimestamp)); err != nil {
+	if checkpoint != nil {
+		if _, err = service.Order().TrackCheckpoint(ctx, &dto.OrderTrackCheckpointIn{
+			OrderID:        in.OrderID,
+			DrivingMileage: checkpoint.DrivingMileage,
+			Longitude:      checkpoint.Longitude,
+			Latitude:       checkpoint.Latitude,
+			Timestamp:      checkpoint.Timestamp,
+		}); err != nil {
 			return
 		}
 	}
 
-	if len(invalidPoints) > 0 {
-		if _, err = g.Redis().ZRem(ctx, pointsKey, invalidPoints[0], invalidPoints[1:]...); err != nil {
+	if len(points) > 0 {
+		if _, err = g.Redis().Do(ctx, "ZREM", append([]any{key}, points...)...); err != nil {
 			return
 		}
-		g.Log().Errorf(ctx, "order track point unparsable and dropped, order id: %s", in.OrderID)
 	}
 
 	return &dto.OrderTrackSyncOut{
