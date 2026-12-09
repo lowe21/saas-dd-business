@@ -27,21 +27,24 @@ const (
 )
 
 const (
-	OrderEstimateTTL           = 10 * time.Minute
-	OrderDispatchLimit         = 100
-	OrderDispatchLease         = 10 * time.Second
-	OrderDispatchTimeout       = 15 * time.Minute
-	OrderDispatchRetryDelay    = 3 * time.Second
-	OrderDispatchFallbackDelay = 30 * time.Second
-	OrderTrackKey              = "order:track"
-	OrderTrackMaxGap           = 2 * time.Minute
-	OrderTrackMaxFuture        = 30 * time.Second
-	OrderTrackMaxSpeed         = 200.0 / 3.6
-	OrderTrackTTL              = 7 * 24 * time.Hour
-	OrderTrackSyncLimit        = 100
-	OrderBillingLimit          = 100
-	OrderBillingInterval       = time.Minute
-	OrderBillingFallbackDelay  = 30 * time.Second
+	OrderEstimateTTL            = 10 * time.Minute
+	OrderDispatchLimit          = 100
+	OrderDispatchLease          = 10 * time.Second
+	OrderDispatchTimeout        = 15 * time.Minute
+	OrderDispatchRetryDelay     = 3 * time.Second
+	OrderDispatchFallbackDelay  = 30 * time.Second
+	OrderBillingLimit           = 100
+	OrderBillingInterval        = time.Minute
+	OrderBillingFallbackDelay   = 30 * time.Second
+	OrderTrackKey               = "order:track"
+	OrderTrackMaxGap            = 2 * time.Minute
+	OrderTrackMaxFuture         = 30 * time.Second
+	OrderTrackMaxSpeed          = 200.0 / 3.6
+	OrderTrackTTL               = 7 * 24 * time.Hour
+	OrderTrackSyncLimit         = 100
+	OrderTrackArchiveLimit      = 10
+	OrderTrackArchiveRetryDelay = time.Minute
+	OrderTrackArchiveMaxBatches = 10
 )
 
 // 身份类型
