@@ -64,7 +64,7 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 					err = svcErr
 					return
 				}
-				if !orderTrackSyncOut.HasMore {
+				if !orderTrackSyncOut.IsHasMore {
 					break
 				}
 			}
