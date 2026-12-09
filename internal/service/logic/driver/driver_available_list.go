@@ -54,18 +54,20 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 			if err != nil {
 				return
 			}
-			if driverWorkInfoOut.OrderID == "" && driverWorkInfoOut.RegionID == in.RegionID && driverWorkInfoOut.IsListening && driverWorkInfoOut.Status == constant.DriverWorkStatusIdle {
-				mutex.Lock()
-				defer mutex.Unlock()
-
-				list = append(list, &dto.DriverAvailableItem{
-					DriverID: item.DriverID,
-					Name:     driverInfoOut.Name,
-					Rate:     driverInfoOut.Rate,
-					Distance: item.Distance,
-					Version:  driverWorkInfoOut.Version,
-				})
+			if driverWorkInfoOut.OrderID != "" || driverWorkInfoOut.RegionID != in.RegionID || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
+				return
 			}
+
+			mutex.Lock()
+			defer mutex.Unlock()
+
+			list = append(list, &dto.DriverAvailableItem{
+				DriverID: item.DriverID,
+				Name:     driverInfoOut.Name,
+				Rate:     driverInfoOut.Rate,
+				Distance: item.Distance,
+				Version:  driverWorkInfoOut.Version,
+			})
 			return
 		})
 	}
