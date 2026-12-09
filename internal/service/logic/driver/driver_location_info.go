@@ -47,7 +47,7 @@ func (d *Driver) LocationInfo(ctx context.Context, in *dto.DriverLocationInfoIn)
 func (d *Driver) LocationInfoOrNil(ctx context.Context, in *dto.DriverLocationInfoIn) (out *dto.DriverLocationInfoOut, err error) {
 	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
 
-	values, err := g.Redis().HMGet(ctx, key, "longitude", "latitude")
+	values, err := g.Redis().GetAdapter().GroupHash().HMGet(ctx, key, "longitude", "latitude")
 	if err != nil || values[0].IsEmpty() || values[1].IsEmpty() {
 		return
 	}

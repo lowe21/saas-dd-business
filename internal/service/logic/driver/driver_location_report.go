@@ -3,6 +3,8 @@ package driver
 import (
 	"context"
 
+	"github.com/redis/go-redis/v9"
+
 	"github.com/gogf/gf/v2/frame/g"
 
 	"saas-dd-business/internal/constant"
@@ -10,13 +12,11 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-const setLocationReport = `
+var driverLocationReportScript = redis.NewScript(`
 local timestamp = tonumber(ARGV[3])
-local maxFuture = tonumber(ARGV[4])
-local ttl = tonumber(ARGV[5])
 local now = redis.call('TIME')
 local nowMilliseconds = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 1000)
-if not timestamp or timestamp <= 0 or timestamp > nowMilliseconds + maxFuture then
+if not timestamp or timestamp <= 0 or timestamp > nowMilliseconds + tonumber(ARGV[4]) then
     return 0
 end
 
@@ -26,9 +26,9 @@ if timestamp <= prevTimestamp then
 end
 
 redis.call('HSET', KEYS[1], 'longitude', ARGV[1], 'latitude', ARGV[2], 'timestamp', timestamp)
-redis.call('EXPIRE', KEYS[1], ttl)
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[5]))
 return 1
-`
+`)
 
 // LocationReport 司机位置上报
 //
@@ -63,11 +63,13 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 
 	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
 
-	if _, err = g.Redis().Eval(ctx, setLocationReport, 1, []string{key}, []any{
-		in.Longitude, in.Latitude, in.Timestamp,
+	if err = driverLocationReportScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{key}, []any{
+		in.Longitude,
+		in.Latitude,
+		in.Timestamp,
 		constant.DriverLocationMaxFuture.Milliseconds(),
 		int64(constant.DriverLocationTTL.Seconds()),
-	}); err != nil {
+	}).Err(); err != nil {
 		return
 	}
 
