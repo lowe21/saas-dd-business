@@ -24,8 +24,8 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
-// - out.HasMore: 更多
-// - err: 错误
+//   - out.HasMore: 更多
+//   - err: 错误
 func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error) {
 	if gdb.TXFromCtx(ctx, dao.OrderTrack.Group()) != nil {
 		err = errcode.New(errcode.ErrOperationFailed, "同步订单轨迹不能在事务中进行")

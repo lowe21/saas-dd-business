@@ -28,8 +28,8 @@ import (
 //   - in.Latitude: 纬度
 //
 // 返回:
-// - out: 无
-// - err: 错误
+//   - out: 无
+//   - err: 错误
 func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedOriginByDriverIn) (out *dto.OrderArrivedOriginByDriverOut, err error) {
 	defer func() {
 		if err == nil && out == nil {

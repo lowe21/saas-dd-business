@@ -25,8 +25,8 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
-// - out: 无
-// - err: 错误
+//   - out: 无
+//   - err: 错误
 func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.OrderBillingOut, err error) {
 	defer func() {
 		if err == nil && out == nil {

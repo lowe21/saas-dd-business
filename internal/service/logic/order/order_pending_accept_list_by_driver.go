@@ -22,8 +22,8 @@ import (
 //   - in.DriverID: 司机编号
 //
 // 返回:
-// - out.List: 列表
-// - err: 错误
+//   - out.List: 列表
+//   - err: 错误
 func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPendingAcceptListByDriverIn) (out *dto.OrderPendingAcceptListByDriverOut, err error) {
 	defer func() {
 		if err == nil && out == nil {

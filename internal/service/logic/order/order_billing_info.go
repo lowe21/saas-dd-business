@@ -20,15 +20,15 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
-// - out.RuleDetails: 规则明细
-// - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-// - out.DrivingMileage: 行驶里程；单位：米
-// - out.DrivingDuration: 行驶时长；单位：秒
-// - out.WaitingDuration: 等候时长；单位：秒
-// - out.FeeDetails: 费用明细
-// - out.TotalAmount: 总金额；单位：元
-// - out.Version: 版本
-// - err: 错误
+//   - out.RuleDetails: 规则明细
+//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+//   - out.DrivingMileage: 行驶里程；单位：米
+//   - out.DrivingDuration: 行驶时长；单位：秒
+//   - out.WaitingDuration: 等候时长；单位：秒
+//   - out.FeeDetails: 费用明细
+//   - out.TotalAmount: 总金额；单位：元
+//   - out.Version: 版本
+//   - err: 错误
 func (*Order) BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error) {
 	defer func() {
 		if err == nil && out == nil {

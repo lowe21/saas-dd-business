@@ -16,8 +16,8 @@ import (
 //   - in.DriverID: 司机编号
 //
 // 返回:
-// - out: 无
-// - err: 错误
+//   - out: 无
+//   - err: 错误
 func (o *Order) PendingAcceptNoticeByDriver(ctx context.Context, in *dto.OrderPendingAcceptNoticeByDriverIn) (out *dto.OrderPendingAcceptNoticeByDriverOut, err error) {
 	orderPendingAcceptListOut, err := service.Order().PendingAcceptListByDriver(ctx, &dto.OrderPendingAcceptListByDriverIn{
 		DriverID: in.DriverID,
