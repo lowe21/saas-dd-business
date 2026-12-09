@@ -38,7 +38,6 @@ func (u *User) Info(ctx context.Context, in *dto.UserInfoIn) (out *dto.UserInfoO
 	}
 	if out == nil {
 		err = errcode.New(errcode.ErrNotFound, "用户不存在")
-
 	}
 
 	return
