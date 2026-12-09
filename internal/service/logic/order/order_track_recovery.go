@@ -74,7 +74,7 @@ return 1
 //   - in.RecoveryAt: 恢复时间
 //
 // 返回:
-//   - out.Result: 结果
+//   - out.IsReady: 是否就绪；true=是，false=否
 //   - err: 错误
 func (o *Order) TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn) (out *dto.OrderTrackRecoveryOut, err error) {
 	defer func() {
@@ -147,6 +147,6 @@ func (o *Order) TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn)
 	}
 
 	return &dto.OrderTrackRecoveryOut{
-		Result: true,
+		IsReady: true,
 	}, nil
 }

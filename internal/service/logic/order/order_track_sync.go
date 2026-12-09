@@ -24,7 +24,7 @@ import (
 //   - in.OrderID: 订单编号
 //
 // 返回:
-//   - out.HasMore: 更多
+//   - out.IsHasMore: 是否还有更多；true=是，false=否
 //   - err: 错误
 func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error) {
 	if gdb.TXFromCtx(ctx, dao.OrderTrack.Group()) != nil {
@@ -40,8 +40,8 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	}
 
 	list := value.Vars()
-	hasMore := len(list) > constant.OrderTrackSyncLimit
-	if hasMore {
+	isHasMore := len(list) > constant.OrderTrackSyncLimit
+	if isHasMore {
 		list = list[:constant.OrderTrackSyncLimit]
 	}
 	rows := make([]*do.OrderTrack, 0, len(list))
@@ -99,6 +99,6 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	}
 
 	return &dto.OrderTrackSyncOut{
-		HasMore: hasMore,
+		IsHasMore: isHasMore,
 	}, nil
 }
