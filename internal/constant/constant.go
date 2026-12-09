@@ -150,6 +150,15 @@ const (
 	OrderBillingStatusFinished   = "FINISHED"    // 计费结束
 )
 
+// 订单轨迹状态
+const (
+	OrderTrackStatusIgnored       = 0 // 忽略
+	OrderTrackStatusProcessed     = 1 // 已处理
+	OrderTrackStatusFinalized     = 2 // 已完成
+	OrderTrackStatusTimeNotSynced = 3 // 时间未同步
+	OrderTrackStatusNeedRecovery  = 4 // 需要恢复
+)
+
 // 费用编码
 const (
 	FeeCodeStartingFee = "STARTING_FEE" // 起步价
