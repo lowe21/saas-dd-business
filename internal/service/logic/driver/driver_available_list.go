@@ -44,7 +44,10 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 			driverInfoOut, err := service.Driver().InfoOrNil(ctx, &dto.DriverInfoIn{
 				DriverID: item.DriverID,
 			})
-			if err != nil || driverInfoOut == nil || driverInfoOut.Status != constant.DriverStatusNormal {
+			if err != nil || driverInfoOut == nil {
+				return
+			}
+			if driverInfoOut.Status != constant.DriverStatusNormal {
 				return
 			}
 
