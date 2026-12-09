@@ -12,7 +12,7 @@ type (
 		*jwt.Payload
 		Longitude float64 `json:"longitude" valid:"required|between:73,136" description:"经度"`
 		Latitude  float64 `json:"latitude"  valid:"required|between:3,54"   description:"纬度"`
-		Timestamp int64   `json:"timestamp" valid:"required|gt:0"           description:"时间戳；单位：毫秒"`
+		Timestamp int64   `json:"timestamp" valid:"required|min:0"          description:"时间戳；单位：毫秒"`
 	}
 	LocationReportRes struct{}
 )
