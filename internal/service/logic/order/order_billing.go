@@ -39,10 +39,7 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 	orderBillingScheduleInfoOut, err := service.Order().BillingScheduleInfoOrNil(ctx, &dto.OrderBillingScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderBillingScheduleInfoOut == nil {
-		return
-	}
-	if orderBillingScheduleInfoOut.NextAt.After(now) {
+	if err != nil || orderBillingScheduleInfoOut == nil || orderBillingScheduleInfoOut.NextAt.After(now) {
 		return
 	}
 
@@ -54,7 +51,7 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 	}
 
 	switch orderInfoOut.Status {
-	case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusArrivedDestination:
+	case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving:
 		if orderInfoOut.Status == constant.OrderStatusDriving {
 			for {
 				orderTrackSyncOut, svcErr := service.Order().TrackSync(ctx, &dto.OrderTrackSyncIn{
@@ -64,7 +61,7 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 					err = svcErr
 					return
 				}
-				if !orderTrackSyncOut.IsHasMore {
+				if orderTrackSyncOut.Status {
 					break
 				}
 			}
@@ -79,45 +76,9 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 			return
 		}
 
-		nextAt := gtime.New()
+		nextAt := gtime.Now().Add(constant.OrderBillingInterval)
 
-		if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-			if orderInfoOut.Status == constant.OrderStatusArrivedDestination {
-				if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-					TotalAmount: orderBillingCalculateOut.TotalAmount,
-					Version:     model.Increment(dao.Order.Version, 1),
-				}, model.WithUK(gdb.Map{
-					dao.Order.OrderId: in.OrderID,
-				}), model.WithCondition(gdb.Map{
-					dao.Order.Status:  orderInfoOut.Status,
-					dao.Order.Version: orderInfoOut.Version,
-				})); err != nil {
-					return
-				}
-
-				if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-					DrivingMileage:  orderBillingCalculateOut.DrivingMileage,
-					DrivingDuration: orderBillingCalculateOut.DrivingDuration,
-					WaitingDuration: orderBillingCalculateOut.WaitingDuration,
-					FeeDetails:      orderBillingCalculateOut.FeeDetails,
-					TotalAmount:     orderBillingCalculateOut.TotalAmount,
-					Status:          constant.OrderBillingStatusFinished,
-					Version:         model.Increment(dao.OrderBilling.Version, 1),
-				}, model.WithUK(gdb.Map{
-					dao.OrderBilling.OrderId: in.OrderID,
-				}), model.WithCondition(gdb.Map{
-					dao.OrderBilling.Version: orderBillingCalculateOut.Version,
-				})); err != nil {
-					return
-				}
-
-				return model.DeleteOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
-					dao.OrderBillingSchedule.OrderId: in.OrderID,
-				}), model.WithCondition(gdb.Map{
-					dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
-				}))
-			}
-
+		if err = model.Transaction[po.OrderBilling](ctx, dao.OrderBilling, func(ctx context.Context, _ gdb.TX) (err error) {
 			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 				DrivingMileage:  orderBillingCalculateOut.DrivingMileage,
 				DrivingDuration: orderBillingCalculateOut.DrivingDuration,
@@ -134,8 +95,6 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 				return
 			}
 
-			nextAt = gtime.Now().Add(constant.OrderBillingInterval)
-
 			err = model.UpdateOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, gdb.Map{
 				dao.OrderBillingSchedule.NextAt: nextAt,
 			}, model.WithUK(gdb.Map{
@@ -148,29 +107,29 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 			return
 		}
 
-		if orderInfoOut.Status != constant.OrderStatusArrivedDestination {
-			if _, svcErr = service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
-				OrderID: in.OrderID,
-				Delay:   nextAt.Sub(gtime.Now()).Milliseconds(),
-			}); svcErr != nil {
-				g.Log().Error(ctx, svcErr)
-			}
+		if _, svcErr = service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
+			OrderID: in.OrderID,
+			Delay:   nextAt.Sub(gtime.Now()).Milliseconds(),
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
 		}
 
 		drivingMileage := math.Ceil(orderBillingCalculateOut.DrivingMileage/100) / 10
 		drivingDuration := int(math.Ceil(float64(orderBillingCalculateOut.DrivingDuration) / 60))
 		waitingDuration := int(math.Ceil(float64(orderBillingCalculateOut.WaitingDuration) / 60))
+		totalAmount := orderBillingCalculateOut.TotalAmount
+		version := orderBillingCalculateOut.Version + 1
 
-		if _, noticeErr := service.Notice().DriverOrderBillingInfo(ctx, &dto.NoticeDriverOrderBillingInfoIn{
+		if _, svcErr = service.Notice().DriverOrderBillingInfo(ctx, &dto.NoticeDriverOrderBillingInfoIn{
 			DriverID:        orderInfoOut.DriverID,
 			OrderID:         in.OrderID,
 			DrivingMileage:  drivingMileage,
 			DrivingDuration: drivingDuration,
 			WaitingDuration: waitingDuration,
-			TotalAmount:     orderBillingCalculateOut.TotalAmount,
-			Version:         orderBillingCalculateOut.Version + 1,
-		}); noticeErr != nil {
-			g.Log().Error(ctx, noticeErr)
+			TotalAmount:     totalAmount,
+			Version:         version,
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
 		}
 
 		if _, svcErr = service.Notice().UserOrderBillingInfo(ctx, &dto.NoticeUserOrderBillingInfoIn{
@@ -179,8 +138,8 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 			DrivingMileage:  drivingMileage,
 			DrivingDuration: drivingDuration,
 			WaitingDuration: waitingDuration,
-			TotalAmount:     orderBillingCalculateOut.TotalAmount,
-			Version:         orderBillingCalculateOut.Version + 1,
+			TotalAmount:     totalAmount,
+			Version:         version,
 		}); svcErr != nil {
 			g.Log().Error(ctx, svcErr)
 		}
