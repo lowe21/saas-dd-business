@@ -67,9 +67,20 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 			}
 		}
 
+		orderTrackMileageOut, svcErr := service.Order().TrackMileage(ctx, &dto.OrderTrackMileageIn{
+			OrderID:   in.OrderID,
+			DrivingAt: orderInfoOut.DrivingAt,
+			Now:       now,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+
 		orderBillingCalculateOut, svcErr := service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
-			OrderID: in.OrderID,
-			Now:     now,
+			OrderID:        in.OrderID,
+			DrivingMileage: orderTrackMileageOut.DrivingMileage,
+			Now:            now,
 		})
 		if svcErr != nil {
 			err = svcErr
