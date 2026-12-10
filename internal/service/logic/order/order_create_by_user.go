@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/tidwall/geojson/geometry"
 
@@ -66,7 +67,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		return
 	}
 
-	orderPrepareCreateOut, err := service.Order().PrepareCreate(ctx, &dto.OrderPrepareCreateIn{
+	orderCreatePrepareOut, err := service.Order().CreatePrepare(ctx, &dto.OrderCreatePrepareIn{
 		UserID:               in.UserID,
 		OrderType:            in.OrderType,
 		PassengerPhoneNumber: in.PassengerPhoneNumber,
@@ -99,38 +100,26 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			OrderId: orderID,
 			Version: model.Increment(dao.UserOrderCurrent.Version, 1),
 		}, model.WithUK(gdb.Map{
-			dao.UserOrderCurrent.UserId: orderPrepareCreateOut.UserID,
+			dao.UserOrderCurrent.UserId: orderCreatePrepareOut.UserID,
 		}), model.WithCondition(gdb.Map{
 			dao.UserOrderCurrent.OrderId: "",
 		})); err != nil {
 			if errcode.Is(err, errcode.ErrOperationFailed) {
-				err = errcode.New(err, "存在进行中订单")
+				err = errcode.New(err, "存在进行中或未支付订单")
 			}
 			return
 		}
 
 		if in.OrderType == constant.OrderTypeFriend {
-			date := now.Format("Y-m-d")
-
-			if _, err = model.Insert[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
-				UserId: in.UserID,
-				Date:   now,
+			if err = model.InsertOrFail[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
+				UserId:     in.UserID,
+				Date:       now,
+				OrderCount: 1,
 			}, model.WithInvalidateUK(gdb.Map{
 				dao.UserOrderFriend.UserId: in.UserID,
-				dao.UserOrderFriend.Date:   date,
+				dao.UserOrderFriend.Date:   now.Format("Y-m-d"),
 			}), model.WithDuplicate(gdb.Map{
-				dao.UserOrderFriend.OrderCount: gdb.Raw(dao.UserOrderFriend.OrderCount),
-			})); err != nil {
-				return
-			}
-
-			if err = model.UpdateOneOrFail[po.UserOrderFriend](ctx, dao.UserOrderFriend, &do.UserOrderFriend{
-				OrderCount: model.Increment(dao.UserOrderFriend.OrderCount, 1),
-			}, model.WithUK(gdb.Map{
-				dao.UserOrderFriend.UserId: in.UserID,
-				dao.UserOrderFriend.Date:   date,
-			}), model.WithCondition(gdb.Map{
-				model.WhereLT(dao.UserOrderFriend.OrderCount): constant.UserDailyFriendOrderCreateLimit,
+				dao.UserOrderFriend.OrderCount: gdb.Raw(fmt.Sprintf("IF(`%s`<%d, `%s`+1, `%s`)", dao.UserOrderFriend.OrderCount, constant.UserDailyFriendOrderCreateLimit, dao.UserOrderFriend.OrderCount, dao.UserOrderFriend.OrderCount)),
 			})); err != nil {
 				if errcode.Is(err, errcode.ErrOperationFailed) {
 					err = errcode.New(errcode.ErrValidationFailed, "今日帮朋友叫单次数已达上限")
@@ -143,11 +132,11 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			OrderId:              orderID,
 			OrderType:            in.OrderType,
 			RegionId:             regionLocationOut.RegionID,
-			UserId:               orderPrepareCreateOut.UserID,
-			OrdererPhoneNumber:   orderPrepareCreateOut.OrdererPhoneNumber,
-			OrdererName:          orderPrepareCreateOut.OrdererName,
-			PassengerPhoneNumber: orderPrepareCreateOut.PassengerPhoneNumber,
-			PassengerName:        orderPrepareCreateOut.PassengerName,
+			UserId:               orderCreatePrepareOut.UserID,
+			OrdererPhoneNumber:   orderCreatePrepareOut.OrdererPhoneNumber,
+			OrdererName:          orderCreatePrepareOut.OrdererName,
+			PassengerPhoneNumber: orderCreatePrepareOut.PassengerPhoneNumber,
+			PassengerName:        orderCreatePrepareOut.PassengerName,
 			OriginAddress:        in.OriginAddress,
 			OriginLongitude:      in.OriginLongitude,
 			OriginLatitude:       in.OriginLatitude,
@@ -157,7 +146,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			EstimateId:           in.EstimateID,
 			ModeId:               regionLocationOut.ModeID,
 			DispatchPolicy:       orderModeDetailsOut.DispatchPolicy,
-			PaymentType:          orderPrepareCreateOut.PaymentType,
+			PaymentType:          orderCreatePrepareOut.PaymentType,
 			IsInRegion:           isInRegion,
 			Status:               constant.OrderStatusCreated,
 			CreatedAt:            now,
@@ -193,9 +182,9 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 
 		_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 			OrderId:      orderID,
-			OperatorId:   orderPrepareCreateOut.OrdererID,
+			OperatorId:   orderCreatePrepareOut.OrdererID,
 			OperatorType: constant.IdentityTypeUser,
-			OperatorName: orderPrepareCreateOut.OrdererName,
+			OperatorName: orderCreatePrepareOut.OrdererName,
 			Content:      content,
 			CreatedAt:    now,
 		})
