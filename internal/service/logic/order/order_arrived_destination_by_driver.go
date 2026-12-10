@@ -85,8 +85,9 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 	now := gtime.NewFromTimeStamp(orderTrackFinishOut.Timestamp)
 
 	orderBillingCalculateOut, err := service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
-		OrderID: in.OrderID,
-		Now:     now,
+		OrderID:        in.OrderID,
+		DrivingMileage: orderTrackFinishOut.DrivingMileage,
+		Now:            now,
 	})
 	if err != nil {
 		return
