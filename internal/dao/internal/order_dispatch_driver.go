@@ -21,26 +21,28 @@ type OrderDispatchDriverDao struct {
 
 // OrderDispatchDriverColumns defines and stores column names for the table dd_order_dispatch_driver.
 type OrderDispatchDriverColumns struct {
-	Id        string // 自增编号
-	OrderId   string // 订单编号
-	DriverId  string // 司机编号
-	Status    string // 状态；NOTIFIED=已通知，EXPIRED=已过期
-	ExpiredAt string // 过期时间
-	CreatedAt string // 创建时间
-	UpdatedAt string // 更新时间
-	Version   string // 版本
+	Id          string // 自增编号
+	OrderId     string // 订单编号
+	DriverId    string // 司机编号
+	NoticeCount string // 通知次数
+	Status      string // 状态；NOTIFIED=已通知，EXPIRED=已过期
+	ExpiredAt   string // 过期时间
+	CreatedAt   string // 创建时间
+	UpdatedAt   string // 更新时间
+	Version     string // 版本
 }
 
 // orderDispatchDriverColumns holds the columns for the table dd_order_dispatch_driver.
 var orderDispatchDriverColumns = OrderDispatchDriverColumns{
-	Id:        "id",
-	OrderId:   "order_id",
-	DriverId:  "driver_id",
-	Status:    "status",
-	ExpiredAt: "expired_at",
-	CreatedAt: "created_at",
-	UpdatedAt: "updated_at",
-	Version:   "version",
+	Id:          "id",
+	OrderId:     "order_id",
+	DriverId:    "driver_id",
+	NoticeCount: "notice_count",
+	Status:      "status",
+	ExpiredAt:   "expired_at",
+	CreatedAt:   "created_at",
+	UpdatedAt:   "updated_at",
+	Version:     "version",
 }
 
 // NewOrderDispatchDriverDao creates and returns a new DAO object for table data access.
