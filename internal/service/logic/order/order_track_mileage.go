@@ -21,7 +21,7 @@ var orderTrackMileageScript = redis.NewScript(`
 local startAt = tonumber(ARGV[1])
 local endAt = tonumber(ARGV[2])
 
-local state = redis.call('HMGET', KEYS[1], 'driving_mileage', 'last_timestamp', 'driving_at')
+local state = redis.call('HMGET', KEYS[1], 'driving_mileage', 'last_timestamp', 'driving_timestamp')
 local stateMileage = tonumber(state[1])
 local stateTimestamp = tonumber(state[2])
 if stateMileage and tonumber(state[3]) == startAt and stateTimestamp and stateTimestamp >= startAt and stateTimestamp <= endAt then

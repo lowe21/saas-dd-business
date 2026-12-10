@@ -55,7 +55,7 @@ for _, item in ipairs(points) do
     end
 end
 
-redis.call('HSET', KEYS[1], 'driver_id', ARGV[1], 'driving_at', ARGV[2], 'driving_mileage', drivingMileage, 'last_longitude', lastLongitude, 'last_latitude', lastLatitude, 'last_timestamp', lastTimestamp, 'finalized', 0)
+redis.call('HSET', KEYS[1], 'driver_id', ARGV[1], 'driving_timestamp', ARGV[2], 'driving_mileage', drivingMileage, 'last_longitude', lastLongitude, 'last_latitude', lastLatitude, 'last_timestamp', lastTimestamp, 'finalized', 0)
 redis.call('EXPIRE', KEYS[1], tonumber(ARGV[8]))
 
 if lastTimestamp > tonumber(redis.call('HGET', KEYS[3], 'last_timestamp') or '0') then
