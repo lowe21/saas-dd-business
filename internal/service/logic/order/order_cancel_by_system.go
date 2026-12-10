@@ -100,7 +100,16 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			err = errcode.New(err, "取消订单失败")
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
+			})
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusCancelled:
+				default:
+					err = errcode.New(errcode.ErrOperationFailed, "取消订单失败")
+				}
+			}
 		}
 		return
 	}
