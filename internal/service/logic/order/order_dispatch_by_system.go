@@ -3,7 +3,6 @@ package order
 import (
 	"context"
 
-	"github.com/gogf/gf/v2/container/gset"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -80,7 +79,7 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 	}
 
 	entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
-		dao.OrderDispatchDriver.DriverId, dao.OrderDispatchDriver.Status, dao.OrderDispatchDriver.ExpiredAt, dao.OrderDispatchDriver.Version,
+		dao.OrderDispatchDriver.DriverId, dao.OrderDispatchDriver.NoticeCount, dao.OrderDispatchDriver.Status, dao.OrderDispatchDriver.ExpiredAt, dao.OrderDispatchDriver.Version,
 	), model.WithCondition(gdb.Map{
 		dao.OrderDispatchDriver.OrderId: in.OrderID,
 	}))
@@ -88,21 +87,18 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 		return
 	}
 
-	driverIDs := gset.NewStrSet()
-	nextAt := gtime.New()
+	dispatchList := make(map[string]*po.OrderDispatchDriver, len(entities))
+	hadActive := false
 	for _, entity := range entities {
-		driverIDs.Add(entity.DriverId)
-		if entity.Status == constant.OrderDispatchDriverStatusNotified && entity.ExpiredAt.After(now) {
-			if nextAt.IsZero() || entity.ExpiredAt.Before(nextAt) {
-				nextAt = entity.ExpiredAt
-			}
+		dispatchList[entity.DriverId] = entity
+		if entity.Status == constant.OrderDispatchDriverStatusNotified && (entity.NoticeCount < constant.OrderDispatchNoticeMaxCount || entity.ExpiredAt.After(now)) {
+			hadActive = true
 		}
 	}
 
 	availableList := make([]*dto.DriverAvailableItem, 0)
-	hadActive := !nextAt.IsZero()
 	if !hadActive {
-		driverAcceptListOut, svcErr := service.Driver().AvailableList(ctx, &dto.DriverAvailableListIn{
+		driverAvailableListOut, svcErr := service.Driver().AvailableList(ctx, &dto.DriverAvailableListIn{
 			RegionID:  orderInfoOut.RegionID,
 			Longitude: orderInfoOut.OriginLongitude,
 			Latitude:  orderInfoOut.OriginLatitude,
@@ -111,14 +107,16 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 			err = svcErr
 			return
 		}
-		availableList = make([]*dto.DriverAvailableItem, 0, len(driverAcceptListOut.List))
-		for _, item := range driverAcceptListOut.List {
-			if !driverIDs.Contains(item.DriverID) {
+		availableList = make([]*dto.DriverAvailableItem, 0, len(driverAvailableListOut.List))
+		for _, item := range driverAvailableListOut.List {
+			if _, ok := dispatchList[item.DriverID]; !ok {
 				availableList = append(availableList, item)
 			}
 		}
 	}
-	offeredList := make([]*dto.DriverAvailableItem, 0, 1)
+
+	driverIDs := make([]string, 0, 1)
+	nextAt := (*gtime.Time)(nil)
 
 	if err = model.Transaction[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, func(ctx context.Context, _ gdb.TX) (err error) {
 		now = gtime.Now()
@@ -146,19 +144,9 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 			}); err != nil {
 				return
 			}
-		} else {
-			if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
-				Version: model.Increment(dao.Order.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.Order.OrderId: in.OrderID,
-			}), model.WithCondition(gdb.Map{
-				dao.Order.Status:  orderInfoOut.Status,
-				dao.Order.Version: orderInfoOut.Version,
-			})); err != nil {
-				return
-			}
 		}
 
+		driverIDs = driverIDs[:0]
 		nextAt = gtime.New()
 
 		for _, entity := range entities {
@@ -166,32 +154,52 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 				continue
 			}
 			if !entity.ExpiredAt.After(now) {
-				if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
-					Status:  constant.OrderDispatchDriverStatusExpired,
-					Version: model.Increment(dao.OrderDispatchDriver.Version, 1),
-				}, model.WithUK(gdb.Map{
-					dao.OrderDispatchDriver.OrderId:  in.OrderID,
-					dao.OrderDispatchDriver.DriverId: entity.DriverId,
-				}), model.WithCondition(gdb.Map{
-					dao.OrderDispatchDriver.Status:  entity.Status,
-					dao.OrderDispatchDriver.Version: entity.Version,
-				})); err != nil {
-					if errcode.Is(err, errcode.ErrOperationFailed) {
-						continue
-					}
-					return
-				}
+				if entity.NoticeCount < constant.OrderDispatchNoticeMaxCount {
+					expiredAt := now.Add(constant.OrderDispatchLease)
 
-				if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-					Status:  constant.DriverWorkStatusIdle,
-					Version: model.Increment(dao.DriverWork.Version, 1),
-				}, model.WithUK(gdb.Map{
-					dao.DriverWork.DriverId: entity.DriverId,
-				}), model.WithCondition(gdb.Map{
-					dao.DriverWork.OrderId: "",
-					dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
-				})); err != nil {
-					return
+					if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
+						NoticeCount: model.Increment(dao.OrderDispatchDriver.NoticeCount, 1),
+						ExpiredAt:   expiredAt,
+						Version:     model.Increment(dao.OrderDispatchDriver.Version, 1),
+					}, model.WithUK(gdb.Map{
+						dao.OrderDispatchDriver.OrderId:  in.OrderID,
+						dao.OrderDispatchDriver.DriverId: entity.DriverId,
+					}), model.WithCondition(gdb.Map{
+						dao.OrderDispatchDriver.Status:  entity.Status,
+						dao.OrderDispatchDriver.Version: entity.Version,
+					})); err != nil {
+						return
+					}
+
+					driverIDs = append(driverIDs, entity.DriverId)
+					if nextAt.IsZero() || expiredAt.Before(nextAt) {
+						nextAt = expiredAt
+					}
+				} else {
+					if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
+						Status:  constant.OrderDispatchDriverStatusExpired,
+						Version: model.Increment(dao.OrderDispatchDriver.Version, 1),
+					}, model.WithUK(gdb.Map{
+						dao.OrderDispatchDriver.OrderId:  in.OrderID,
+						dao.OrderDispatchDriver.DriverId: entity.DriverId,
+					}), model.WithCondition(gdb.Map{
+						dao.OrderDispatchDriver.Status:  entity.Status,
+						dao.OrderDispatchDriver.Version: entity.Version,
+					})); err != nil {
+						return
+					}
+
+					if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+						Status:  constant.DriverWorkStatusIdle,
+						Version: model.Increment(dao.DriverWork.Version, 1),
+					}, model.WithUK(gdb.Map{
+						dao.DriverWork.DriverId: entity.DriverId,
+					}), model.WithCondition(gdb.Map{
+						dao.DriverWork.OrderId: "",
+						dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
+					})); err != nil {
+						return
+					}
 				}
 				continue
 			}
@@ -200,66 +208,60 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 			}
 		}
 
-		offeredList = offeredList[:0]
+		if nextAt.IsZero() {
+			for _, availableItem := range availableList {
+				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+					Status:  constant.DriverWorkStatusPendingAccept,
+					Version: model.Increment(dao.DriverWork.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.DriverWork.DriverId: availableItem.DriverID,
+				}), model.WithCondition(gdb.Map{
+					dao.DriverWork.RegionId:    orderInfoOut.RegionID,
+					dao.DriverWork.OrderId:     "",
+					dao.DriverWork.IsListening: true,
+					dao.DriverWork.Status:      constant.DriverWorkStatusIdle,
+					dao.DriverWork.Version:     availableItem.Version,
+				})); err != nil {
+					if errcode.Is(err, errcode.ErrOperationFailed) {
+						continue
+					}
+					return
+				}
 
-		for _, availableItem := range availableList {
-			if len(offeredList) > 0 {
+				now = gtime.Now()
+				nextAt = now.Add(constant.OrderDispatchLease)
+
+				if _, err = model.Insert[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
+					OrderId:     in.OrderID,
+					DriverId:    availableItem.DriverID,
+					NoticeCount: 1,
+					Status:      constant.OrderDispatchDriverStatusNotified,
+					ExpiredAt:   nextAt,
+					CreatedAt:   now,
+				}); err != nil {
+					return
+				}
+
+				if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+					OrderId:      in.OrderID,
+					OperatorType: constant.IdentityTypeSystem,
+					OperatorName: "系统",
+					Content:      "派单给司机：" + availableItem.Name,
+					CreatedAt:    now,
+				}); err != nil {
+					return
+				}
+
+				driverIDs = append(driverIDs, availableItem.DriverID)
 				break
 			}
-			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-				Status:  constant.DriverWorkStatusPendingAccept,
-				Version: model.Increment(dao.DriverWork.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.DriverWork.DriverId: availableItem.DriverID,
-			}), model.WithCondition(gdb.Map{
-				dao.DriverWork.RegionId:    orderInfoOut.RegionID,
-				dao.DriverWork.OrderId:     "",
-				dao.DriverWork.IsListening: true,
-				dao.DriverWork.Status:      constant.DriverWorkStatusIdle,
-				dao.DriverWork.Version:     availableItem.Version,
-			})); err != nil {
-				if errcode.Is(err, errcode.ErrOperationFailed) {
-					continue
-				}
-				return
-			}
-			offeredList = append(offeredList, availableItem)
 		}
 
 		now = gtime.Now()
-
-		for _, offeredItem := range offeredList {
-			if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
-				OrderId:      in.OrderID,
-				OperatorType: constant.IdentityTypeSystem,
-				OperatorName: "系统",
-				Content:      "派单给司机：" + offeredItem.Name,
-			}); err != nil {
-				return
-			}
-
-			expiredAt := now.Add(constant.OrderDispatchLease)
-			if nextAt.IsZero() || expiredAt.Before(nextAt) {
-				nextAt = expiredAt
-			}
-
-			if _, err = model.Insert[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
-				OrderId:   in.OrderID,
-				DriverId:  offeredItem.DriverID,
-				Status:    constant.OrderDispatchDriverStatusNotified,
-				ExpiredAt: expiredAt,
-			}); err != nil {
-				return
-			}
-		}
-
-		now = gtime.Now()
-		if nextAt.IsZero() || !nextAt.After(now) {
-			delay := constant.OrderDispatchRetryDelay
-			if nextAt.IsZero() && !hadActive {
-				delay = constant.OrderDispatchLease
-			}
-			nextAt = now.Add(delay)
+		if nextAt.IsZero() {
+			nextAt = now.Add(constant.OrderDispatchLease)
+		} else if !nextAt.After(now) {
+			nextAt = now.Add(constant.OrderDispatchRetryDelay)
 		}
 		if nextAt.After(orderDispatchScheduleInfoOut.DeadlineAt) {
 			nextAt = orderDispatchScheduleInfoOut.DeadlineAt
@@ -286,24 +288,24 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 		return
 	}
 
-	for _, offeredItem := range offeredList {
+	if _, svcErr := service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
+		OrderID:        in.OrderID,
+		DispatchPolicy: orderDispatchScheduleInfoOut.DispatchPolicy,
+		Version:        in.Version + 1,
+		Delay:          nextAt.Sub(gtime.Now()).Milliseconds(),
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
+	}
+
+	for _, driverID := range driverIDs {
 		if _, svcErr := service.Notice().DriverOrderAccept(ctx, &dto.NoticeDriverOrderAcceptIn{
-			DriverID:           offeredItem.DriverID,
+			DriverID:           driverID,
 			OrderID:            in.OrderID,
 			OriginAddress:      orderInfoOut.OriginAddress,
 			DestinationAddress: orderInfoOut.DestinationAddress,
 		}); svcErr != nil {
 			g.Log().Error(ctx, svcErr)
 		}
-	}
-
-	if _, err = service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
-		OrderID:        in.OrderID,
-		DispatchPolicy: orderDispatchScheduleInfoOut.DispatchPolicy,
-		Version:        in.Version + 1,
-		Delay:          nextAt.Sub(gtime.Now()).Milliseconds(),
-	}); err != nil {
-		return
 	}
 
 	return &dto.OrderDispatchBySystemOut{}, nil
