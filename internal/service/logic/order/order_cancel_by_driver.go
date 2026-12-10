@@ -69,7 +69,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
 			dao.Order.UserId:   orderInfoOut.UserID,
-			dao.Order.DriverId: in.DriverID,
+			dao.Order.DriverId: orderInfoOut.DriverID,
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
@@ -133,15 +133,13 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			return
 		}
 
-		date := now.Format("Y-m-d")
-
 		if _, err = model.Insert[po.DriverOrderCancel](ctx, dao.DriverOrderCancel, &do.DriverOrderCancel{
 			DriverId:    in.DriverID,
 			Date:        now,
 			CancelCount: 1,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.DriverOrderCancel.DriverId: in.DriverID,
-			dao.DriverOrderCancel.Date:     date,
+			dao.DriverOrderCancel.Date:     now.Format("Y-m-d"),
 		}), model.WithDuplicate(gdb.Map{
 			dao.DriverOrderCancel.CancelCount: model.Increment(dao.DriverOrderCancel.CancelCount, 1),
 			dao.DriverOrderCancel.UpdatedAt:   dao.DriverOrderCancel.UpdatedAt,
@@ -151,7 +149,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 
 		entity, err := model.FindOne[po.DriverOrderCancel](ctx, dao.DriverOrderCancel, model.WithUK(gdb.Map{
 			dao.DriverOrderCancel.DriverId: in.DriverID,
-			dao.DriverOrderCancel.Date:     date,
+			dao.DriverOrderCancel.Date:     now.Format("Y-m-d"),
 		}))
 		if err != nil {
 			return
@@ -165,7 +163,17 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			err = errcode.New(err, "取消订单失败")
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
+			})
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+				default:
+					err = errcode.New(errcode.ErrOperationFailed, "取消订单失败")
+				}
+			}
 		}
 		return
 	}
