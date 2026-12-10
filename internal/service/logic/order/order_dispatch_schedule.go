@@ -16,7 +16,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// DispatchSchedule 订单派单调度
+// DispatchSchedule 派单调度
 //
 // 参数:
 //   - ctx: 上下文
@@ -26,27 +26,23 @@ import (
 //   - out: 无
 //   - err: 错误
 func (o *Order) DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchScheduleIn) (out *dto.OrderDispatchScheduleOut, err error) {
-	orderID := ""
-	nextAt := gtime.Now()
-	deadlineAt := nextAt.Add(-constant.OrderDispatchFallbackDelay)
+	id := uint64(0)
+	nextAt := (*gtime.Time)(nil)
+	deadlineAt := gtime.Now().Add(-constant.OrderDispatchFallbackDelay)
 
 	for {
-		condition := gdb.Map{
-			model.WhereLTE(dao.OrderDispatchSchedule.NextAt): deadlineAt,
-		}
-		conditionOr := gdb.Map{}
-		if orderID != "" {
-			condition[model.WhereGTE(dao.OrderDispatchSchedule.NextAt)] = nextAt
-			conditionOr[model.WhereGT(dao.OrderDispatchSchedule.OrderId)] = orderID
-			conditionOr[model.WhereGT(dao.OrderDispatchSchedule.NextAt)] = nextAt
-		}
-
 		entities, modErr := model.FindAll[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, model.WithFields(
-			dao.OrderDispatchSchedule.OrderId, dao.OrderDispatchSchedule.DispatchPolicy, dao.OrderDispatchSchedule.NextAt, dao.OrderDispatchSchedule.Version,
-		), model.WithCondition(condition), model.WithConditionOr(conditionOr), model.WithOrder(
+			dao.OrderDispatchSchedule.Id, dao.OrderDispatchSchedule.OrderId, dao.OrderDispatchSchedule.DispatchPolicy, dao.OrderDispatchSchedule.NextAt, dao.OrderDispatchSchedule.Version,
+		), model.WithCondition(gdb.Map{
+			model.WhereLTE(dao.OrderDispatchSchedule.NextAt): deadlineAt,
+			model.WhereGTE(dao.OrderDispatchSchedule.NextAt): nextAt,
+		}), model.WithConditionOr(gdb.Map{
+			model.WhereGT(dao.OrderDispatchSchedule.Id):     id,
+			model.WhereGT(dao.OrderDispatchSchedule.NextAt): nextAt,
+		}), model.WithOmitNilCondition(), model.WithOrder(
 			dao.OrderDispatchSchedule.NextAt, model.Asc,
 		), model.WithOrder(
-			dao.OrderDispatchSchedule.OrderId, model.Asc,
+			dao.OrderDispatchSchedule.Id, model.Asc,
 		), model.WithLimit(constant.OrderDispatchLimit))
 		if modErr != nil {
 			err = modErr
@@ -57,6 +53,9 @@ func (o *Order) DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchSchedu
 		}
 
 		for _, entity := range entities {
+			id = entity.Id
+			nextAt = entity.NextAt
+
 			if _, svcErr := service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
 				OrderID:        entity.OrderId,
 				DispatchPolicy: entity.DispatchPolicy,
@@ -65,10 +64,6 @@ func (o *Order) DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchSchedu
 				g.Log().Error(ctx, svcErr)
 			}
 		}
-
-		index := len(entities) - 1
-		orderID = entities[index].OrderId
-		nextAt = entities[index].NextAt
 	}
 
 	return &dto.OrderDispatchScheduleOut{}, nil
