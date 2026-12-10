@@ -102,30 +102,33 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 	}
 
 	if startingPrice > 0 {
-		startingFee := &dto.OrderEstimateItem{
-			FeeCode:     constant.FeeCodeStartingFee,
-			FeeName:     "起步价",
-			FeeDescribe: fmt.Sprintf("%s-%s %.2f元", ruleItem.StartTime, ruleItem.EndTime, startingPrice),
-			FeeAmount:   startingPrice,
-		}
+		feeName := "起步价"
 		if isInRegion {
-			startingFee.FeeName = "区域内" + startingFee.FeeName
+			feeName = "区域内" + feeName
 		} else {
-			startingFee.FeeName = "区域外" + startingFee.FeeName
+			feeName = "区域外" + feeName
 		}
+
+		feeDescribe := fmt.Sprintf("%s-%s %.2f元", ruleItem.StartTime, ruleItem.EndTime, startingPrice)
 		if startingPriceMileage > 0 || startingPriceDuration > 0 {
-			includes := make([]string, 0)
+			items := make([]string, 0)
 			if startingPriceMileage > 0 {
-				includes = append(includes, fmt.Sprintf("%.1f公里", startingPriceMileage))
+				items = append(items, fmt.Sprintf("%.1f公里", startingPriceMileage))
 			}
 			if startingPriceDuration > 0 {
-				includes = append(includes, fmt.Sprintf("%d分钟", startingPriceDuration))
+				items = append(items, fmt.Sprintf("%d分钟", startingPriceDuration))
 			}
-			if len(includes) > 0 {
-				startingFee.FeeDescribe += "，含" + gstr.Join(includes, "和")
+			if len(items) > 0 {
+				feeDescribe += "，含" + gstr.Join(items, "、")
 			}
 		}
-		estimateDetails = append(estimateDetails, startingFee)
+
+		estimateDetails = append(estimateDetails, &dto.OrderEstimateItem{
+			FeeCode:     constant.FeeCodeStartingFee,
+			FeeName:     feeName,
+			FeeDescribe: feeDescribe,
+			FeeAmount:   startingPrice,
+		})
 		estimateAmount = util.DecimalAdd(estimateAmount, startingPrice)
 	}
 
