@@ -188,15 +188,13 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			return
 		}
 
-		date := now.Format("Y-m-d")
-
 		if _, err = model.Insert[po.UserOrderCancel](ctx, dao.UserOrderCancel, &do.UserOrderCancel{
 			UserId:      in.UserID,
 			Date:        now,
 			CancelCount: 1,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserOrderCancel.UserId: in.UserID,
-			dao.UserOrderCancel.Date:   date,
+			dao.UserOrderCancel.Date:   now.Format("Y-m-d"),
 		}), model.WithDuplicate(gdb.Map{
 			dao.UserOrderCancel.CancelCount: model.Increment(dao.UserOrderCancel.CancelCount, 1),
 			dao.UserOrderCancel.UpdatedAt:   dao.UserOrderCancel.UpdatedAt,
@@ -206,7 +204,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 
 		entity, err := model.FindOne[po.UserOrderCancel](ctx, dao.UserOrderCancel, model.WithUK(gdb.Map{
 			dao.UserOrderCancel.UserId: in.UserID,
-			dao.UserOrderCancel.Date:   date,
+			dao.UserOrderCancel.Date:   now.Format("Y-m-d"),
 		}))
 		if err != nil {
 			return
@@ -216,13 +214,46 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			err = errcode.New(err, "取消订单失败")
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
+			})
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+				default:
+					err = errcode.New(errcode.ErrOperationFailed, "取消订单失败")
+				}
+			}
 		}
 		return
 	}
 
 	if orderInfoOut.DriverID != "" {
-		if _, svcErr := service.Notice().DriverOrderStatusChanged(ctx, &dto.NoticeDriverOrderStatusChangedIn{
+		driverWorkInfoOut, svcErr := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+			DriverID: orderInfoOut.DriverID,
+		})
+		if svcErr != nil {
+			g.Log().Error(ctx, svcErr)
+		} else {
+			if driverWorkInfoOut.OrderID == "" && driverWorkInfoOut.IsListening && driverWorkInfoOut.Status == constant.DriverWorkStatusIdle {
+				driverLocationInfo, _ := service.Driver().LocationInfoOrNil(ctx, &dto.DriverLocationInfoIn{
+					DriverID: orderInfoOut.DriverID,
+				})
+				if driverLocationInfo != nil {
+					if _, svcErr = service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
+						DriverID:  orderInfoOut.DriverID,
+						RegionID:  driverWorkInfoOut.RegionID,
+						Longitude: driverLocationInfo.Longitude,
+						Latitude:  driverLocationInfo.Latitude,
+					}); svcErr != nil {
+						g.Log().Error(ctx, svcErr)
+					}
+				}
+			}
+		}
+
+		if _, svcErr = service.Notice().DriverOrderStatusChanged(ctx, &dto.NoticeDriverOrderStatusChangedIn{
 			DriverID:     orderInfoOut.DriverID,
 			OrderID:      in.OrderID,
 			Status:       constant.OrderStatusCancelled,
