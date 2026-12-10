@@ -38,11 +38,14 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		}
 	}()
 
-	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-		DriverID: in.DriverID,
-		OrderID:  in.OrderID,
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+		OrderID: in.OrderID,
 	})
 	if err != nil {
+		return
+	}
+	if orderInfoOut.DriverID != in.DriverID {
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 	if orderInfoOut.Status != constant.OrderStatusDriving {
@@ -51,13 +54,6 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		default:
 			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
 		}
-		return
-	}
-
-	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
-		DriverID: in.DriverID,
-	})
-	if err != nil {
 		return
 	}
 
@@ -70,9 +66,8 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 	})
 	if err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			orderInfoOut, err = service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-				DriverID: in.DriverID,
-				OrderID:  in.OrderID,
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
 			})
 			if err != nil || orderInfoOut.Status == constant.OrderStatusArrivedDestination {
 				return
@@ -104,7 +99,7 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			dao.Order.DriverId: in.DriverID,
+			dao.Order.DriverId: orderInfoOut.DriverID,
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
@@ -145,7 +140,7 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 			OrderId:      in.OrderID,
 			OperatorId:   in.DriverID,
 			OperatorType: constant.IdentityTypeDriver,
-			OperatorName: driverInfoOut.Name,
+			OperatorName: orderInfoOut.DriverName,
 			Content:      "到达目的地",
 			Longitude:    orderTrackFinishOut.Longitude,
 			Latitude:     orderTrackFinishOut.Latitude,
@@ -177,9 +172,8 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			orderInfoOut, err = service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-				DriverID: in.DriverID,
-				OrderID:  in.OrderID,
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
 			})
 			if err == nil {
 				switch orderInfoOut.Status {

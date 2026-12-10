@@ -37,11 +37,14 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		}
 	}()
 
-	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-		DriverID: in.DriverID,
-		OrderID:  in.OrderID,
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+		OrderID: in.OrderID,
 	})
 	if err != nil {
+		return
+	}
+	if orderInfoOut.DriverID != in.DriverID {
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 	if orderInfoOut.Status != constant.OrderStatusArrivedOrigin && orderInfoOut.Status != constant.OrderStatusWaiting {
@@ -55,13 +58,6 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		return
 	}
 
-	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
-		DriverID: in.DriverID,
-	})
-	if err != nil {
-		return
-	}
-
 	now := gtime.Now()
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
@@ -72,7 +68,7 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			dao.Order.DriverId: in.DriverID,
+			dao.Order.DriverId: orderInfoOut.DriverID,
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
@@ -107,12 +103,24 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			OrderId:      in.OrderID,
 			OperatorId:   in.DriverID,
 			OperatorType: constant.IdentityTypeDriver,
-			OperatorName: driverInfoOut.Name,
+			OperatorName: orderInfoOut.DriverName,
 			Content:      "行驶中",
 			Longitude:    in.Longitude,
 			Latitude:     in.Latitude,
 			CreatedAt:    now,
 		}); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderTrack](ctx, dao.OrderTrack, &do.OrderTrack{
+			OrderId:   in.OrderID,
+			Longitude: in.Longitude,
+			Latitude:  in.Latitude,
+			Timestamp: now.TimestampMilli(),
+			CreatedAt: now,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.OrderTrack.OrderId: in.OrderID,
+		})); err != nil {
 			return
 		}
 
@@ -128,19 +136,17 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			orderInfoOut, err = service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-				DriverID: in.DriverID,
-				OrderID:  in.OrderID,
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
 			})
-			if err != nil {
-				return
-			}
-			switch orderInfoOut.Status {
-			case constant.OrderStatusDriving:
-			case constant.OrderStatusCancelled:
-				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
-			default:
-				err = errcode.ErrOperationFailed
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusDriving:
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+				default:
+					err = errcode.ErrOperationFailed
+				}
 			}
 		}
 		return

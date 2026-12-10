@@ -37,11 +37,14 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 		}
 	}()
 
-	orderInfoOut, err := service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-		DriverID: in.DriverID,
-		OrderID:  in.OrderID,
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+		OrderID: in.OrderID,
 	})
 	if err != nil {
+		return
+	}
+	if orderInfoOut.DriverID != in.DriverID {
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
 	}
 	if orderInfoOut.Status != constant.OrderStatusGoingOrigin {
@@ -55,13 +58,6 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 		return
 	}
 
-	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
-		DriverID: in.DriverID,
-	})
-	if err != nil {
-		return
-	}
-
 	now := gtime.Now()
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
@@ -72,7 +68,7 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			dao.Order.DriverId: in.DriverID,
+			dao.Order.DriverId: orderInfoOut.DriverID,
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
 		})); err != nil {
@@ -91,7 +87,7 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 			OrderId:      in.OrderID,
 			OperatorId:   in.DriverID,
 			OperatorType: constant.IdentityTypeDriver,
-			OperatorName: driverInfoOut.Name,
+			OperatorName: orderInfoOut.DriverName,
 			Content:      "到达出发地",
 			Longitude:    in.Longitude,
 			Latitude:     in.Latitude,
@@ -112,9 +108,8 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
-			orderInfoOut, err = service.Order().InfoByDriver(ctx, &dto.OrderInfoByDriverIn{
-				DriverID: in.DriverID,
-				OrderID:  in.OrderID,
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
 			})
 			if err == nil {
 				switch orderInfoOut.Status {
