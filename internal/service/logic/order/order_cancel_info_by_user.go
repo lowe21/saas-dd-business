@@ -5,6 +5,7 @@ import (
 
 	"github.com/gogf/gf/v2/os/gtime"
 
+	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
@@ -36,12 +37,15 @@ func (o *Order) CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByU
 		return
 	}
 
-	orderBillingCalculateOut, err := service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
-		OrderID: in.OrderID,
-		Now:     gtime.Now(),
-	})
-	if err != nil {
-		return
+	orderBillingCalculateOut := &dto.OrderBillingCalculateOut{}
+	if orderInfoOut.Status != constant.OrderStatusCreated && orderInfoOut.Status != constant.OrderStatusDispatching {
+		orderBillingCalculateOut, err = service.Order().BillingCalculate(ctx, &dto.OrderBillingCalculateIn{
+			OrderID: in.OrderID,
+			Now:     gtime.Now(),
+		})
+		if err != nil {
+			return
+		}
 	}
 
 	feeDetails := make([]*dto.OrderCancelFeeItem, len(orderBillingCalculateOut.FeeDetails))
