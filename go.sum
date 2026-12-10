@@ -599,8 +599,8 @@ github.com/lestrrat/go-file-rotatelogs v0.0.0-20180223000712-d3151e2a480f/go.mod
 github.com/lestrrat/go-strftime v0.0.0-20180220042222-ba3bf9c1d042/go.mod h1:TPpsiPUEh0zFL1Snz4crhMlBe60PYxRHr5oFF3rRYg0=
 github.com/lightstep/lightstep-tracer-common/golang/gogo v0.0.0-20190605223551-bc2310a04743/go.mod h1:qklhhLq1aX+mtWk9cPHPzaBjWImj5ULL6C7HFJtXQMM=
 github.com/lightstep/lightstep-tracer-go v0.18.1/go.mod h1:jlF1pusYV4pidLvZ+XD0UBX0ZE6WURAspgAczcDHrL4=
-github.com/lowe21/lxv v0.0.0-20261208085713-302a4d9b2d8c h1:6zzE7WvYIp+vzK/4ejcOKqQ+AD9zkyhXqTMPzLVwIQQ=
-github.com/lowe21/lxv v0.0.0-20261208085713-302a4d9b2d8c/go.mod h1:yRfpmn0AJjZbTsjBKpyIk/zaAWd62VjD6yo6Wgcet9I=
+github.com/lowe21/lxv v0.0.0-20261210064422-91122c5d4e6c h1:7UUUnWAqNfEaS3TZPZnj8CKMbRRJWjUK/8R3Z+3c/xY=
+github.com/lowe21/lxv v0.0.0-20261210064422-91122c5d4e6c/go.mod h1:yRfpmn0AJjZbTsjBKpyIk/zaAWd62VjD6yo6Wgcet9I=
 github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0/go.mod h1:zJYVVT2jmtg6P3p1VtQj7WsuWi/y4VnjVBn7F8KPB3I=
 github.com/lufia/plan9stats v0.0.0-20260802145828-341c2f0c90b5 h1:eveIIGn4BGM3qknO74omf6HYr30/exH+eVUTuAgwjZ0=
 github.com/lufia/plan9stats v0.0.0-20260802145828-341c2f0c90b5/go.mod h1:autxFIvghDt3jPTLoqZ9OZ7s9qTGNAWmYCjVFWPX/zg=
