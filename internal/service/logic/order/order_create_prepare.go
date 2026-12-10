@@ -13,7 +13,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// PrepareCreate 准备下单
+// CreatePrepare 下单准备
 //
 // 参数:
 //   - ctx: 上下文
@@ -40,7 +40,7 @@ import (
 //   - out.PassengerName: 乘车人名称
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - err: 错误
-func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn) (out *dto.OrderPrepareCreateOut, err error) {
+func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn) (out *dto.OrderCreatePrepareOut, err error) {
 	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
 		UserID: in.UserID,
 	})
@@ -78,7 +78,6 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 	passengerPhoneNumber := ordererPhoneNumber
 	passengerName := ordererName
 	paymentType := constant.PaymentTypeOrderer
-	date := in.Now.Format("Y-m-d")
 
 	if in.OrderType == constant.OrderTypeFriend {
 		if userInfoOut.PhoneNumber == in.PassengerPhoneNumber {
@@ -88,7 +87,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 
 		userOrderFriendOut, svcErr := service.User().OrderFriend(ctx, &dto.UserOrderFriendIn{
 			UserID: userID,
-			Date:   date,
+			Date:   in.Now.Format("Y-m-d"),
 		})
 		if svcErr != nil {
 			err = svcErr
@@ -159,7 +158,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 
 	userOrderCancelOut, err := service.User().OrderCancel(ctx, &dto.UserOrderCancelIn{
 		UserID: userID,
-		Date:   date,
+		Date:   in.Now.Format("Y-m-d"),
 	})
 	if err != nil {
 		return
@@ -173,7 +172,7 @@ func (o *Order) PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn)
 		return
 	}
 
-	return &dto.OrderPrepareCreateOut{
+	return &dto.OrderCreatePrepareOut{
 		UserID:               userID,
 		OrdererID:            ordererID,
 		OrdererPhoneNumber:   ordererPhoneNumber,
