@@ -39,7 +39,10 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 	orderBillingScheduleInfoOut, err := service.Order().BillingScheduleInfoOrNil(ctx, &dto.OrderBillingScheduleInfoIn{
 		OrderID: in.OrderID,
 	})
-	if err != nil || orderBillingScheduleInfoOut == nil || orderBillingScheduleInfoOut.NextAt.After(now) {
+	if err != nil || orderBillingScheduleInfoOut == nil {
+		return
+	}
+	if orderBillingScheduleInfoOut.NextAt.After(now) {
 		return
 	}
 
