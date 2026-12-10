@@ -31,12 +31,6 @@ import (
 //   - out: 无
 //   - err: 错误
 func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverIn) (out *dto.OrderAcceptByDriverOut, err error) {
-	defer func() {
-		if err == nil && out == nil {
-			out = &dto.OrderAcceptByDriverOut{}
-		}
-	}()
-
 	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
@@ -189,29 +183,27 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
 				OrderID: in.OrderID,
 			})
-			if err != nil {
-				return
-			}
-			switch orderInfoOut.Status {
-			case constant.OrderStatusAccepted:
-				if orderInfoOut.DriverID == in.DriverID {
-					err = errcode.New(errcode.ErrValidationFailed, "已接单")
-				} else {
-					err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusAccepted:
+					if orderInfoOut.DriverID == in.DriverID {
+						err = errcode.New(errcode.ErrValidationFailed, "已接单")
+					} else {
+						err = errcode.New(errcode.ErrValidationFailed, "已被其他司机接单")
+					}
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+				default:
+					err = errcode.New(errcode.ErrOperationFailed, "接单失败")
 				}
-			case constant.OrderStatusCancelled:
-				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
-			default:
-				err = errcode.New(errcode.ErrOperationFailed, "接单失败")
 			}
 		}
 		return
 	}
 
-	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
-		UserID:  orderInfoOut.UserID,
-		OrderID: in.OrderID,
-		Status:  constant.OrderStatusAccepted,
+	if _, svcErr := service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
+		DriverID: in.DriverID,
+		RegionID: driverWorkInfoOut.RegionID,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
 	}
@@ -219,6 +211,14 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
 		OrderID: in.OrderID,
 		Delay:   now.Add(constant.OrderBillingInterval).Sub(gtime.Now()).Milliseconds(),
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
+	}
+
+	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
+		UserID:  orderInfoOut.UserID,
+		OrderID: in.OrderID,
+		Status:  constant.OrderStatusAccepted,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
 	}
