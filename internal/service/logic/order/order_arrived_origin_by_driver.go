@@ -87,14 +87,6 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 			return
 		}
 
-		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-			Version: model.Increment(dao.OrderBilling.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.OrderBilling.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
 		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 			OrderId:      in.OrderID,
 			OperatorId:   in.DriverID,
@@ -124,15 +116,14 @@ func (o *Order) ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedO
 				DriverID: in.DriverID,
 				OrderID:  in.OrderID,
 			})
-			if err != nil {
-				return
-			}
-			switch orderInfoOut.Status {
-			case constant.OrderStatusArrivedOrigin:
-			case constant.OrderStatusCancelled:
-				err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
-			default:
-				err = errcode.ErrOperationFailed
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusArrivedOrigin:
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
+				default:
+					err = errcode.ErrOperationFailed
+				}
 			}
 		}
 		return
