@@ -30,7 +30,9 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 			dao.OrderDispatchDriver.DriverId, dao.OrderDispatchDriver.Status, dao.OrderDispatchDriver.Version,
 		), model.WithCondition(gdb.Map{
 			dao.OrderDispatchDriver.OrderId: in.OrderID,
-		}), model.WithOrder(dao.OrderDispatchDriver.DriverId, model.Asc))
+		}), model.WithOrder(
+			dao.OrderDispatchDriver.DriverId, model.Asc,
+		))
 		if err != nil {
 			return
 		}
