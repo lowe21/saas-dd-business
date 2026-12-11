@@ -48,9 +48,9 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 		dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
 		model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
 	}), model.WithOrder(
-		dao.OrderDispatchDriver.ExpiredAt, model.Asc,
+		dao.OrderDispatchDriver.ExpiredAt, model.Desc,
 	), model.WithOrder(
-		dao.OrderDispatchDriver.OrderId, model.Asc,
+		dao.OrderDispatchDriver.OrderId, model.Desc,
 	))
 	if err != nil {
 		return
