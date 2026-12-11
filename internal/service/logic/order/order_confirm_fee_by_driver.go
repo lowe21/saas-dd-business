@@ -207,13 +207,12 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		return
 	}
 
-	if status == constant.OrderStatusUnpaid {
-		if _, svcErr := service.Notice().UserOrderPay(ctx, &dto.NoticeUserOrderPayIn{
-			UserID:  orderInfoOut.UserID,
-			OrderID: in.OrderID,
-		}); svcErr != nil {
-			g.Log().Error(ctx, svcErr)
-		}
+	if _, svcErr := service.Notice().UserOrderStatusChanged(ctx, &dto.NoticeUserOrderStatusChangedIn{
+		UserID:  orderInfoOut.UserID,
+		OrderID: in.OrderID,
+		Status:  status,
+	}); svcErr != nil {
+		g.Log().Error(ctx, svcErr)
 	}
 
 	return &dto.OrderConfirmFeeByDriverOut{}, nil
