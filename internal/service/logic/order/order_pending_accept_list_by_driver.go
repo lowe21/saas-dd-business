@@ -34,12 +34,15 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 	driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
 		DriverID: in.DriverID,
 	})
-	if err != nil || driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept {
+	if err != nil {
+		return
+	}
+	if driverWorkInfoOut.OrderID != "" || !driverWorkInfoOut.IsListening || (driverWorkInfoOut.Status != constant.DriverWorkStatusIdle && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept) {
 		return
 	}
 
 	entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
-		dao.OrderDispatchDriver.OrderId, dao.OrderDispatchDriver.ExpiredAt,
+		dao.OrderDispatchDriver.Id, dao.OrderDispatchDriver.OrderId, dao.OrderDispatchDriver.ExpiredAt,
 	), model.WithCondition(gdb.Map{
 		dao.OrderDispatchDriver.DriverId:                 in.DriverID,
 		dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
@@ -70,15 +73,19 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 		isGrab := orderInfoOut.DispatchPolicy == constant.OrderDispatchPolicyGRAB
 		if orderInfoOut.DispatchPolicy == constant.OrderDispatchPolicyMIXED {
 			isGrab, err = model.Exist[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithCondition(gdb.Map{
-				dao.OrderDispatchDriver.OrderId:                       entity.OrderId,
-				model.WhereNotEqual(dao.OrderDispatchDriver.DriverId): in.DriverID,
+				dao.OrderDispatchDriver.OrderId:           entity.OrderId,
+				model.WhereLT(dao.OrderDispatchDriver.Id): entity.Id,
 			}))
 			if err != nil {
 				return
 			}
 		}
 
-		if entity.ExpiredAt.After(gtime.Now()) {
+		status := constant.DriverWorkStatusPendingAccept
+		if isGrab {
+			status = constant.DriverWorkStatusIdle
+		}
+		if driverWorkInfoOut.Status == status && entity.ExpiredAt.After(gtime.Now()) {
 			list = append(list, &dto.OrderPendingAcceptItem{
 				OrderID:            entity.OrderId,
 				OriginAddress:      orderInfoOut.OriginAddress,
