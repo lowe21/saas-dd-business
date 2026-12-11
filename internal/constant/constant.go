@@ -33,6 +33,7 @@ const (
 	OrderDispatchTimeout        = 15 * time.Minute
 	OrderDispatchRetryDelay     = 3 * time.Second
 	OrderDispatchFallbackDelay  = 30 * time.Second
+	OrderDispatchNoticeMaxCount = 3
 	OrderBillingLimit           = 100
 	OrderBillingInterval        = time.Minute
 	OrderBillingFallbackDelay   = 30 * time.Second
@@ -165,6 +166,7 @@ const (
 	FeeCodeMileageFee  = "MILEAGE_FEE"  // 里程费
 	FeeCodeDurationFee = "DURATION_FEE" // 时长费
 	FeeCodeWaitingFee  = "WAITING_FEE"  // 等候费
+	FeeCodeOtherFee    = "OTHER_FEE"    // 其他费用
 )
 
 // 支付类型
