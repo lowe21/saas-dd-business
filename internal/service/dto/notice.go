@@ -58,6 +58,14 @@ type (
 )
 
 type (
+	NoticeUserOrderPayIn struct {
+		UserID  string `json:"userID"`  // 用户编号
+		OrderID string `json:"orderID"` // 订单编号
+	}
+	NoticeUserOrderPayOut struct{}
+)
+
+type (
 	NoticeUserOrderStatusChangedIn struct {
 		UserID       string `json:"userID"`                 // 用户编号
 		OrderID      string `json:"orderID"`                // 订单编号
