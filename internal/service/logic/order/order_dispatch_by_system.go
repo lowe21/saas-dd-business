@@ -98,19 +98,20 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 
 	availableList := make([]*dto.DriverAvailableItem, 0)
 	if !hadActive {
-		driverAvailableListOut, svcErr := service.Driver().AvailableList(ctx, &dto.DriverAvailableListIn{
+		driverAcceptListOut, svcErr := service.Driver().AvailableList(ctx, &dto.DriverAvailableListIn{
 			RegionID:  orderInfoOut.RegionID,
 			Longitude: orderInfoOut.OriginLongitude,
 			Latitude:  orderInfoOut.OriginLatitude,
 		})
 		if svcErr != nil {
-			err = svcErr
-			return
+			g.Log().Error(ctx, svcErr)
 		}
-		availableList = make([]*dto.DriverAvailableItem, 0, len(driverAvailableListOut.List))
-		for _, item := range driverAvailableListOut.List {
-			if _, ok := dispatchList[item.DriverID]; !ok {
-				availableList = append(availableList, item)
+		if driverAcceptListOut != nil {
+			availableList = make([]*dto.DriverAvailableItem, 0, len(driverAcceptListOut.List))
+			for _, item := range driverAcceptListOut.List {
+				if _, ok := dispatchList[item.DriverID]; !ok {
+					availableList = append(availableList, item)
+				}
 			}
 		}
 	}
@@ -149,12 +150,12 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 		driverIDs = driverIDs[:0]
 		nextAt = gtime.New()
 
-		for _, entity := range entities {
-			if entity.Status != constant.OrderDispatchDriverStatusNotified {
+		for _, dispatchItem := range dispatchList {
+			if dispatchItem.Status != constant.OrderDispatchDriverStatusNotified {
 				continue
 			}
-			if !entity.ExpiredAt.After(now) {
-				if entity.NoticeCount < constant.OrderDispatchNoticeMaxCount {
+			if !dispatchItem.ExpiredAt.After(now) {
+				if dispatchItem.NoticeCount < constant.OrderDispatchNoticeMaxCount {
 					expiredAt := now.Add(constant.OrderDispatchLease)
 
 					if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
@@ -163,15 +164,15 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 						Version:     model.Increment(dao.OrderDispatchDriver.Version, 1),
 					}, model.WithUK(gdb.Map{
 						dao.OrderDispatchDriver.OrderId:  in.OrderID,
-						dao.OrderDispatchDriver.DriverId: entity.DriverId,
+						dao.OrderDispatchDriver.DriverId: dispatchItem.DriverId,
 					}), model.WithCondition(gdb.Map{
-						dao.OrderDispatchDriver.Status:  entity.Status,
-						dao.OrderDispatchDriver.Version: entity.Version,
+						dao.OrderDispatchDriver.Status:  dispatchItem.Status,
+						dao.OrderDispatchDriver.Version: dispatchItem.Version,
 					})); err != nil {
 						return
 					}
 
-					driverIDs = append(driverIDs, entity.DriverId)
+					driverIDs = append(driverIDs, dispatchItem.DriverId)
 					if nextAt.IsZero() || expiredAt.Before(nextAt) {
 						nextAt = expiredAt
 					}
@@ -181,10 +182,10 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 						Version: model.Increment(dao.OrderDispatchDriver.Version, 1),
 					}, model.WithUK(gdb.Map{
 						dao.OrderDispatchDriver.OrderId:  in.OrderID,
-						dao.OrderDispatchDriver.DriverId: entity.DriverId,
+						dao.OrderDispatchDriver.DriverId: dispatchItem.DriverId,
 					}), model.WithCondition(gdb.Map{
-						dao.OrderDispatchDriver.Status:  entity.Status,
-						dao.OrderDispatchDriver.Version: entity.Version,
+						dao.OrderDispatchDriver.Status:  dispatchItem.Status,
+						dao.OrderDispatchDriver.Version: dispatchItem.Version,
 					})); err != nil {
 						return
 					}
@@ -193,7 +194,7 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 						Status:  constant.DriverWorkStatusIdle,
 						Version: model.Increment(dao.DriverWork.Version, 1),
 					}, model.WithUK(gdb.Map{
-						dao.DriverWork.DriverId: entity.DriverId,
+						dao.DriverWork.DriverId: dispatchItem.DriverId,
 					}), model.WithCondition(gdb.Map{
 						dao.DriverWork.OrderId: "",
 						dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
@@ -203,8 +204,8 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 				}
 				continue
 			}
-			if nextAt.IsZero() || entity.ExpiredAt.Before(nextAt) {
-				nextAt = entity.ExpiredAt
+			if nextAt.IsZero() || dispatchItem.ExpiredAt.Before(nextAt) {
+				nextAt = dispatchItem.ExpiredAt
 			}
 		}
 
