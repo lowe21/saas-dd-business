@@ -25,6 +25,7 @@ type IDriverV1 interface {
 	OrderBillingInfo(ctx context.Context, req *v1.OrderBillingInfoReq) (res *v1.OrderBillingInfoRes, err error)
 	OrderCancel(ctx context.Context, req *v1.OrderCancelReq) (res *v1.OrderCancelRes, err error)
 	OrderCancelInfo(ctx context.Context, req *v1.OrderCancelInfoReq) (res *v1.OrderCancelInfoRes, err error)
+	OrderConfirmFee(ctx context.Context, req *v1.OrderConfirmFeeReq) (res *v1.OrderConfirmFeeRes, err error)
 	OrderDriving(ctx context.Context, req *v1.OrderDrivingReq) (res *v1.OrderDrivingRes, err error)
 	OrderGoingOrigin(ctx context.Context, req *v1.OrderGoingOriginReq) (res *v1.OrderGoingOriginRes, err error)
 	OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error)
