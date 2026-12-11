@@ -3,6 +3,8 @@ package order
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/frame/g"
+
 	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
@@ -65,12 +67,11 @@ func (o *Order) RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInf
 
 			switch orderInfoOut.Status {
 			case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving, constant.OrderStatusArrivedDestination:
-				driverLocationInfoOut, svcErr := service.Driver().LocationInfo(ctx, &dto.DriverLocationInfoIn{
+				driverLocationInfoOut, svcErr := service.Driver().LocationInfoOrNil(ctx, &dto.DriverLocationInfoIn{
 					DriverID: orderInfoOut.DriverID,
 				})
 				if svcErr != nil {
-					err = svcErr
-					return
+					g.Log().Error(ctx, svcErr)
 				}
 				if driverLocationInfoOut != nil {
 					driverLocation = &dto.OrderDriverLocation{
