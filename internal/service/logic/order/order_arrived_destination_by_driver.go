@@ -92,9 +92,9 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			EndLongitude:         orderTrackFinishOut.Longitude,
 			EndLatitude:          orderTrackFinishOut.Latitude,
+			TotalAmount:          orderBillingCalculateOut.TotalAmount,
 			Status:               constant.OrderStatusArrivedDestination,
 			ArrivedDestinationAt: now,
-			TotalAmount:          orderBillingCalculateOut.TotalAmount,
 			Version:              model.Increment(dao.Order.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
