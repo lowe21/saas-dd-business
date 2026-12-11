@@ -4,9 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/os/gtime"
 
-	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
 	"saas-dd-business/internal/constant"
@@ -47,24 +45,10 @@ func (o *Order) DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishI
 		}
 
 		for _, entity := range entities {
-			condition := gdb.Map{
-				dao.OrderDispatchDriver.Status:  entity.Status,
-				dao.OrderDispatchDriver.Version: entity.Version,
-			}
-			isAccepted := entity.DriverId == orderInfoOut.DriverID && orderInfoOut.Status == constant.OrderStatusAccepted
-			if isAccepted {
-				condition[model.WhereGT(dao.OrderDispatchDriver.ExpiredAt)] = gtime.Now()
-			}
-
-			if err = model.DeleteOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
+			if _, err = model.DeleteOne[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
 				dao.OrderDispatchDriver.OrderId:  in.OrderID,
 				dao.OrderDispatchDriver.DriverId: entity.DriverId,
-			}), model.WithCondition(condition)); err != nil {
-				if errcode.Is(err, errcode.ErrOperationFailed) {
-					if !isAccepted {
-						continue
-					}
-				}
+			})); err != nil {
 				return
 			}
 

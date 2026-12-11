@@ -82,12 +82,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		err = errcode.New(errcode.ErrValidationFailed, "未开启听单")
 		return
 	}
-
-	isGrab := orderInfoOut.DispatchPolicy == constant.OrderDispatchPolicyGRAB
-	if orderInfoOut.DispatchPolicy == constant.OrderDispatchPolicyMIXED {
-		isGrab = driverWorkInfoOut.Status == constant.DriverWorkStatusIdle
-	}
-	if (isGrab && driverWorkInfoOut.Status != constant.DriverWorkStatusIdle) || (!isGrab && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept) {
+	if driverWorkInfoOut.Status != constant.DriverWorkStatusIdle && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept {
 		err = errcode.New(errcode.ErrValidationFailed, "当前状态不允许接单")
 		return
 	}
