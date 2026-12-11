@@ -15,6 +15,16 @@ type (
 )
 
 type (
+	OrderArrivedDestinationByDriverIn struct {
+		DriverID  string  // 司机编号
+		OrderID   string  // 订单编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+	}
+	OrderArrivedDestinationByDriverOut struct{}
+)
+
+type (
 	OrderArrivedOriginByDriverIn struct {
 		DriverID  string  // 司机编号
 		OrderID   string  // 订单编号
@@ -33,8 +43,9 @@ type (
 
 type (
 	OrderBillingCalculateIn struct {
-		OrderID string      // 订单编号
-		Now     *gtime.Time // 当前时间
+		OrderID        string      // 订单编号
+		DrivingMileage float64     // 行驶里程；单位：米
+		Now            *gtime.Time // 当前时间
 	}
 	OrderBillingCalculateOut struct {
 		DrivingMileage  float64                // 行驶里程；单位：米
@@ -202,6 +213,17 @@ type (
 )
 
 type (
+	OrderConfirmFeeByDriverIn struct {
+		DriverID      string  // 司机编号
+		OrderID       string  // 订单编号
+		OtherFee      float64 // 其他费用；单位：元
+		FeeDescribe   string  // 费用描述
+		PaymentMethod string  // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
+	}
+	OrderConfirmFeeByDriverOut struct{}
+)
+
+type (
 	OrderCreateByUserIn struct {
 		UserID               string  // 用户编号
 		OrderType            string  // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
@@ -217,6 +239,33 @@ type (
 	}
 	OrderCreateByUserOut struct {
 		OrderID string // 订单编号
+	}
+)
+
+type (
+	OrderCreatePrepareIn struct {
+		UserID               string      // 用户编号
+		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		PassengerPhoneNumber string      // 乘车人手机号码
+		OriginAddress        string      // 出发地
+		OriginLongitude      float64     // 出发地经度
+		OriginLatitude       float64     // 出发地纬度
+		DestinationAddress   string      // 目的地
+		DestinationLongitude float64     // 目的地经度
+		DestinationLatitude  float64     // 目的地纬度
+		EstimateID           string      // 预估编号
+		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		Now                  *gtime.Time // 当前时间
+	}
+	OrderCreatePrepareOut struct {
+		UserID               string // 用户编号
+		OrdererID            string // 下单人编号
+		OrdererPhoneNumber   string // 下单人手机号码
+		OrdererName          string // 下单人名称
+		PassengerID          string // 乘车人编号
+		PassengerPhoneNumber string // 乘车人手机号码
+		PassengerName        string // 乘车人名称
+		PaymentType          string // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 	}
 )
 
@@ -579,33 +628,6 @@ type (
 )
 
 type (
-	OrderPrepareCreateIn struct {
-		UserID               string      // 用户编号
-		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
-		PassengerPhoneNumber string      // 乘车人手机号码
-		OriginAddress        string      // 出发地
-		OriginLongitude      float64     // 出发地经度
-		OriginLatitude       float64     // 出发地纬度
-		DestinationAddress   string      // 目的地
-		DestinationLongitude float64     // 目的地经度
-		DestinationLatitude  float64     // 目的地纬度
-		EstimateID           string      // 预估编号
-		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-		Now                  *gtime.Time // 当前时间
-	}
-	OrderPrepareCreateOut struct {
-		UserID               string // 用户编号
-		OrdererID            string // 下单人编号
-		OrdererPhoneNumber   string // 下单人手机号码
-		OrdererName          string // 下单人名称
-		PassengerID          string // 乘车人编号
-		PassengerPhoneNumber string // 乘车人手机号码
-		PassengerName        string // 乘车人名称
-		PaymentType          string // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-	}
-)
-
-type (
 	OrderRealtimeInfoByDriverIn struct {
 		DriverID string // 司机编号
 		OrderID  string // 订单编号
@@ -664,6 +686,38 @@ type (
 )
 
 type (
+	OrderTrackArchiveIn  struct{}
+	OrderTrackArchiveOut struct{}
+)
+
+type (
+	OrderTrackCheckpointIn struct {
+		OrderID        string  // 订单编号
+		DrivingMileage float64 // 行驶里程；单位：米
+		Longitude      float64 // 经度
+		Latitude       float64 // 纬度
+		Timestamp      int64   // 时间戳；单位：毫秒
+	}
+	OrderTrackCheckpointOut struct{}
+)
+
+type (
+	OrderTrackFinishIn struct {
+		OrderID   string  // 订单编号
+		DriverID  string  // 司机编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Timestamp int64   // 时间戳；单位：毫秒
+	}
+	OrderTrackFinishOut struct {
+		DrivingMileage float64 // 行驶里程；单位：米
+		Longitude      float64 // 经度
+		Latitude       float64 // 纬度
+		Timestamp      int64   // 时间戳；单位：毫秒
+	}
+)
+
+type (
 	OrderTrackMileageIn struct {
 		OrderID   string      // 订单编号
 		DrivingAt *gtime.Time // 行驶时间
@@ -675,11 +729,54 @@ type (
 )
 
 type (
+	OrderTrackRecoveryIn struct {
+		OrderID    string      // 订单编号
+		DriverID   string      // 司机编号
+		Longitude  float64     // 经度
+		Latitude   float64     // 纬度
+		Timestamp  int64       // 时间戳；单位：毫秒
+		RecoveryAt *gtime.Time // 恢复时间
+	}
+	OrderTrackRecoveryOut struct {
+		IsReady bool // 是否就绪；true=是，false=否
+	}
+)
+
+type (
+	OrderTrackSaveIn struct {
+		OrderID   string  // 订单编号
+		DriverID  string  // 司机编号
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Timestamp int64   // 时间戳；单位：毫秒
+		Finish    bool    // 是否结束；true=是，false=否
+	}
+	OrderTrackSaveOut struct {
+		Status            int                 // 状态
+		RecoveryTimestamp int64               // 恢复时间戳；单位：毫秒
+		FinalizedSnapshot *OrderTrackSnapshot // 最终快照
+	}
+	OrderTrackSnapshot struct {
+		DrivingMileage float64 // 行驶里程；单位：米
+		Longitude      float64 // 经度
+		Latitude       float64 // 纬度
+		Timestamp      int64   // 时间戳；单位：毫秒
+	}
+)
+
+type (
 	OrderTrackSyncIn struct {
 		OrderID string // 订单编号
 	}
 	OrderTrackSyncOut struct {
-		HasMore bool // 更多
+		Status bool // 状态；true=同步完成，false=同步未完成
+	}
+	OrderTrackSyncPoint struct {
+		DrivingMileage float64 // 行驶里程；单位：米
+		Longitude      float64 // 经度
+		Latitude       float64 // 纬度
+		Distance       float64 // 距离；单位：米
+		Timestamp      int64   // 时间戳；单位：毫秒
 	}
 )
 

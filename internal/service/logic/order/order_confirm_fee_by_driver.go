@@ -1,0 +1,220 @@
+package order
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
+
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
+	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
+	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
+)
+
+// ConfirmFeeByDriver 司机确认订单费用
+//
+// 参数:
+//   - ctx: 上下文
+//   - in.DriverID: 司机编号
+//   - in.OrderID: 订单编号
+//   - in.OtherFee: 其他费用；单位：元
+//   - in.FeeDescribe: 费用描述
+//   - in.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
+//
+// 返回:
+//   - out: 无
+//   - err: 错误
+func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeByDriverIn) (out *dto.OrderConfirmFeeByDriverOut, err error) {
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.OrderConfirmFeeByDriverOut{}
+		}
+	}()
+
+	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
+		OrderID: in.OrderID,
+	})
+	if err != nil {
+		return
+	}
+	if orderInfoOut.DriverID != in.DriverID {
+		err = errcode.New(errcode.ErrNotFound, "订单不存在")
+		return
+	}
+	if orderInfoOut.Status != constant.OrderStatusArrivedDestination {
+		switch orderInfoOut.Status {
+		case constant.OrderStatusUnpaid:
+			err = errcode.New(errcode.ErrValidationFailed, "订单费用已确认")
+		case constant.OrderStatusPaid:
+			err = errcode.New(errcode.ErrValidationFailed, "订单已完成")
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
+		}
+		return
+	}
+
+	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
+		OrderID: in.OrderID,
+	})
+	if err != nil {
+		return
+	}
+
+	feeDetails := orderBillingInfoOut.FeeDetails
+	totalAmount := orderBillingInfoOut.TotalAmount
+	if in.OtherFee > 0 {
+		feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
+			FeeCode:     constant.FeeCodeOtherFee,
+			FeeName:     "其他费用",
+			FeeAmount:   in.OtherFee,
+			FeeDescribe: in.FeeDescribe,
+		})
+		totalAmount = util.DecimalAdd(totalAmount, in.OtherFee)
+	}
+	totalAmount = max(totalAmount, 0)
+
+	now := gtime.Now()
+	paymentMethod := "线上"
+	paymentAmount := 0.00
+	status := constant.OrderStatusUnpaid
+	paidAt := gtime.New()
+	if totalAmount <= 0 || in.PaymentMethod == constant.PaymentMethodOffline {
+		if in.PaymentMethod == constant.PaymentMethodOffline {
+			paymentMethod = "线下"
+		}
+		paymentAmount = totalAmount
+		status = constant.OrderStatusPaid
+		paidAt = now
+	}
+
+	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
+			PaymentMethod: in.PaymentMethod,
+			PaymentAmount: paymentAmount,
+			TotalAmount:   totalAmount,
+			Status:        status,
+			PaidAt:        paidAt,
+			Version:       model.Increment(dao.Order.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.Order.OrderId: in.OrderID,
+		}), model.WithCondition(gdb.Map{
+			dao.Order.DriverId: orderInfoOut.DriverID,
+			dao.Order.Status:   orderInfoOut.Status,
+			dao.Order.Version:  orderInfoOut.Version,
+		})); err != nil {
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			Status:  constant.DriverWorkStatusIdle,
+			Version: model.Increment(dao.DriverWork.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId: in.OrderID,
+			dao.DriverWork.Status:  constant.DriverWorkStatusArrivedDestination,
+		})); err != nil {
+			return
+		}
+
+		if status == constant.OrderStatusPaid {
+			if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
+				OrderId: "",
+				Version: model.Increment(dao.UserOrderCurrent.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
+			}), model.WithCondition(gdb.Map{
+				dao.UserOrderCurrent.OrderId: in.OrderID,
+			})); err != nil {
+				return
+			}
+
+			if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
+				dao.OrderActive.OrderId: in.OrderID,
+			})); err != nil {
+				return
+			}
+		} else {
+			if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+				Status: status,
+			}, model.WithUK(gdb.Map{
+				dao.OrderActive.OrderId: in.OrderID,
+			})); err != nil {
+				return
+			}
+		}
+
+		if in.OtherFee > 0 {
+			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+				FeeDetails:  feeDetails,
+				TotalAmount: totalAmount,
+				Version:     model.Increment(dao.OrderBilling.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.OrderBilling.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderBilling.Version: orderBillingInfoOut.Version,
+			})); err != nil {
+				return
+			}
+		}
+
+		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      in.OrderID,
+			OperatorId:   in.DriverID,
+			OperatorType: constant.IdentityTypeDriver,
+			OperatorName: orderInfoOut.DriverName,
+			Content:      fmt.Sprintf("确认订单费用，总金额：%.2f，支付方式：%s", totalAmount, paymentMethod),
+			CreatedAt:    now,
+		}); err != nil {
+			return
+		}
+
+		if status == constant.OrderStatusPaid {
+			_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+				OrderId:      in.OrderID,
+				OperatorType: constant.IdentityTypeSystem,
+				OperatorName: "系统",
+				Content:      "订单完成",
+				CreatedAt:    gtime.Now(),
+			})
+		}
+		return
+	}, model.WithTXRetries(1)); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			orderInfoOut, err = service.Order().Info(ctx, &dto.OrderInfoIn{
+				OrderID: in.OrderID,
+			})
+			if err == nil {
+				switch orderInfoOut.Status {
+				case constant.OrderStatusUnpaid:
+					err = errcode.New(errcode.ErrValidationFailed, "订单费用已确认")
+				case constant.OrderStatusPaid:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已完成")
+				default:
+					err = errcode.ErrOperationFailed
+				}
+			}
+		}
+		return
+	}
+
+	if status == constant.OrderStatusUnpaid {
+		if _, svcErr := service.Notice().UserOrderPay(ctx, &dto.NoticeUserOrderPayIn{
+			UserID:  orderInfoOut.UserID,
+			OrderID: in.OrderID,
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
+		}
+	}
+
+	return &dto.OrderConfirmFeeByDriverOut{}, nil
+}

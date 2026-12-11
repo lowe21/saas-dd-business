@@ -22,9 +22,22 @@ type (
 		//   - in.Latitude: 纬度
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out: 无
+		//   - err: 错误
 		AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverIn) (out *dto.OrderAcceptByDriverOut, err error)
+		// ArrivedDestinationByDriver 司机到达目的地
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArrivedDestinationByDriverIn) (out *dto.OrderArrivedDestinationByDriverOut, err error)
 		// ArrivedOriginByDriver 司机到达出发地
 		//
 		// 参数:
@@ -35,8 +48,8 @@ type (
 		//   - in.Latitude: 纬度
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out: 无
+		//   - err: 错误
 		ArrivedOriginByDriver(ctx context.Context, in *dto.OrderArrivedOriginByDriverIn) (out *dto.OrderArrivedOriginByDriverOut, err error)
 		// Billing 订单计费
 		//
@@ -45,24 +58,25 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out: 无
+		//   - err: 错误
 		Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.OrderBillingOut, err error)
 		// BillingCalculate 订单计费计算
 		//
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
+		//   - in.DrivingMileage: 行驶里程；单位：米
 		//   - in.Now: 当前时间
 		//
 		// 返回:
-		// - out.DrivingMileage: 行驶里程；单位：米
-		// - out.DrivingDuration: 行驶时长；单位：秒
-		// - out.WaitingDuration: 等候时长；单位：秒
-		// - out.FeeDetails: 费用明细
-		// - out.TotalAmount: 总金额；单位：元
-		// - out.Version: 版本
-		// - err: 错误
+		//   - out.DrivingMileage: 行驶里程；单位：米
+		//   - out.DrivingDuration: 行驶时长；单位：秒
+		//   - out.WaitingDuration: 等候时长；单位：秒
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.Version: 版本
+		//   - err: 错误
 		BillingCalculate(ctx context.Context, in *dto.OrderBillingCalculateIn) (out *dto.OrderBillingCalculateOut, err error)
 		// BillingInfo 订单计费信息
 		//
@@ -71,15 +85,15 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		// - out.RuleDetails: 规则明细
-		// - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		// - out.DrivingMileage: 行驶里程；单位：米
-		// - out.DrivingDuration: 行驶时长；单位：秒
-		// - out.WaitingDuration: 等候时长；单位：秒
-		// - out.FeeDetails: 费用明细
-		// - out.TotalAmount: 总金额；单位：元
-		// - out.Version: 版本
-		// - err: 错误
+		//   - out.RuleDetails: 规则明细
+		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		//   - out.DrivingMileage: 行驶里程；单位：米
+		//   - out.DrivingDuration: 行驶时长；单位：秒
+		//   - out.WaitingDuration: 等候时长；单位：秒
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.Version: 版本
+		//   - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
 		// BillingInfoByDriver 司机订单计费信息
 		//
@@ -225,6 +239,20 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		CheckCancelByUser(_ context.Context, in *dto.OrderCheckCancelByUserIn) (out *dto.OrderCheckCancelByUserOut, err error)
+		// ConfirmFeeByDriver 司机确认订单费用
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.OtherFee: 其他费用；单位：元
+		//   - in.FeeDescribe: 费用描述
+		//   - in.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeByDriverIn) (out *dto.OrderConfirmFeeByDriverOut, err error)
 		// CreateByUser 用户下单
 		//
 		// 参数:
@@ -245,6 +273,34 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error)
+		// CreatePrepare 下单准备
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		//   - in.PassengerPhoneNumber: 乘车人手机号码
+		//   - in.OriginAddress: 出发地
+		//   - in.OriginLongitude: 出发地经度
+		//   - in.OriginLatitude: 出发地纬度
+		//   - in.DestinationAddress: 目的地
+		//   - in.DestinationLongitude: 目的地经度
+		//   - in.DestinationLatitude: 目的地纬度
+		//   - in.EstimateID: 预估编号
+		//   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		//   - in.Now: 当前时间
+		//
+		// 返回:
+		//   - out.UserID: 用户编号
+		//   - out.OrdererID: 下单人编号
+		//   - out.OrdererPhoneNumber: 下单人手机号码
+		//   - out.OrdererName: 下单人名称
+		//   - out.PassengerID: 乘车人编号
+		//   - out.PassengerPhoneNumber: 乘车人手机号码
+		//   - out.PassengerName: 乘车人名称
+		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		//   - err: 错误
+		CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn) (out *dto.OrderCreatePrepareOut, err error)
 		// DispatchByGrab 抢单
 		//
 		// 参数:
@@ -299,7 +355,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		DispatchFinish(ctx context.Context, in *dto.OrderDispatchFinishIn) (out *dto.OrderDispatchFinishOut, err error)
-		// DispatchSchedule 订单派单调度
+		// DispatchSchedule 派单调度
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -347,8 +403,8 @@ type (
 		//   - in.Latitude: 纬度
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out: 无
+		//   - err: 错误
 		DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDriverIn) (out *dto.OrderDrivingByDriverOut, err error)
 		// Estimate 订单预估
 		//
@@ -697,8 +753,8 @@ type (
 		//   - in.DriverID: 司机编号
 		//
 		// 返回:
-		// - out.List: 列表
-		// - err: 错误
+		//   - out.List: 列表
+		//   - err: 错误
 		PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPendingAcceptListByDriverIn) (out *dto.OrderPendingAcceptListByDriverOut, err error)
 		// PendingAcceptNoticeByDriver 通知司机待接订单
 		//
@@ -707,37 +763,9 @@ type (
 		//   - in.DriverID: 司机编号
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
-		PendingAcceptNoticeByDriver(ctx context.Context, in *dto.OrderPendingAcceptNoticeByDriverIn) (out *dto.OrderPendingAcceptNoticeByDriverOut, err error)
-		// PrepareCreate 准备下单
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.UserID: 用户编号
-		//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
-		//   - in.PassengerPhoneNumber: 乘车人手机号码
-		//   - in.OriginAddress: 出发地
-		//   - in.OriginLongitude: 出发地经度
-		//   - in.OriginLatitude: 出发地纬度
-		//   - in.DestinationAddress: 目的地
-		//   - in.DestinationLongitude: 目的地经度
-		//   - in.DestinationLatitude: 目的地纬度
-		//   - in.EstimateID: 预估编号
-		//   - in.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
-		//   - in.Now: 当前时间
-		//
-		// 返回:
-		//   - out.UserID: 用户编号
-		//   - out.OrdererID: 下单人编号
-		//   - out.OrdererPhoneNumber: 下单人手机号码
-		//   - out.OrdererName: 下单人名称
-		//   - out.PassengerID: 乘车人编号
-		//   - out.PassengerPhoneNumber: 乘车人手机号码
-		//   - out.PassengerName: 乘车人名称
-		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		//   - out: 无
 		//   - err: 错误
-		PrepareCreate(ctx context.Context, in *dto.OrderPrepareCreateIn) (out *dto.OrderPrepareCreateOut, err error)
+		PendingAcceptNoticeByDriver(ctx context.Context, in *dto.OrderPendingAcceptNoticeByDriverIn) (out *dto.OrderPendingAcceptNoticeByDriverOut, err error)
 		// RealTimeInfoByDriver 司机订单实时信息
 		//
 		// 参数:
@@ -787,9 +815,50 @@ type (
 		//   - in.Timestamp: 时间戳；单位：毫秒
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out: 无
+		//   - err: 错误
 		Track(ctx context.Context, in *dto.OrderTrackIn) (out *dto.OrderTrackOut, err error)
+		// TrackArchive 订单轨迹归档
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in: 无
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		TrackArchive(ctx context.Context, _ *dto.OrderTrackArchiveIn) (out *dto.OrderTrackArchiveOut, err error)
+		// TrackCheckpoint 订单轨迹检查点
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.DrivingMileage: 行驶里程；单位：米
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Timestamp: 时间戳；单位：毫秒
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		TrackCheckpoint(ctx context.Context, in *dto.OrderTrackCheckpointIn) (out *dto.OrderTrackCheckpointOut, err error)
+		// TrackFinish 订单轨迹结束
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.DriverID: 司机编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Timestamp: 时间戳；单位：毫秒
+		//
+		// 返回:
+		//   - out.DrivingMileage: 行驶里程；单位：米
+		//   - out.Longitude: 经度
+		//   - out.Latitude: 纬度
+		//   - out.Timestamp: 时间戳；单位：毫秒
+		//   - err: 错误
+		TrackFinish(ctx context.Context, in *dto.OrderTrackFinishIn) (out *dto.OrderTrackFinishOut, err error)
 		// TrackMileage 订单轨迹里程
 		//
 		// 参数:
@@ -802,6 +871,38 @@ type (
 		//   - out.DrivingMileage: 行驶里程；单位：米
 		//   - err: 错误
 		TrackMileage(ctx context.Context, in *dto.OrderTrackMileageIn) (out *dto.OrderTrackMileageOut, err error)
+		// TrackRecovery 恢复订单轨迹
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.DriverID: 司机编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Timestamp: 时间戳；单位：毫秒
+		//   - in.RecoveryAt: 恢复时间
+		//
+		// 返回:
+		//   - out.IsReady: 是否就绪；true=是，false=否
+		//   - err: 错误
+		TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn) (out *dto.OrderTrackRecoveryOut, err error)
+		// TrackSave 保存订单轨迹
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.DriverID: 司机编号
+		//   - in.Longitude: 经度
+		//   - in.Latitude: 纬度
+		//   - in.Timestamp: 时间戳；单位：毫秒
+		//   - in.Finish: 是否结束轨迹；true=是，false=否
+		//
+		// 返回:
+		//   - out.Status: 状态
+		//   - out.RecoveryTimestamp: 恢复时间戳；单位：毫秒
+		//   - out.FinalizedSnapshot: 最终快照
+		//   - err: 错误
+		TrackSave(ctx context.Context, in *dto.OrderTrackSaveIn) (out *dto.OrderTrackSaveOut, err error)
 		// TrackSync 同步订单轨迹
 		//
 		// 参数:
@@ -809,8 +910,8 @@ type (
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out.Status: 状态；true=同步完成，false=同步未完成
+		//   - err: 错误
 		TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error)
 		// WaitingByDriver 司机等候
 		//
@@ -822,8 +923,8 @@ type (
 		//   - in.Latitude: 纬度
 		//
 		// 返回:
-		// - out: 无
-		// - err: 错误
+		//   - out: 无
+		//   - err: 错误
 		WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDriverIn) (out *dto.OrderWaitingByDriverOut, err error)
 	}
 )
