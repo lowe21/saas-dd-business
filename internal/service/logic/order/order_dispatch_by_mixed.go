@@ -103,32 +103,34 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 		}
 	}
 	isDispatched := len(dispatchList) > 0
+	isGrab := len(dispatchList) > 1
 
 	availableList := make([]*dto.DriverAvailableItem, 0)
-	if !hadActive {
+	if !hadActive || isGrab {
 		driverAcceptListOut, svcErr := service.Driver().AvailableList(ctx, &dto.DriverAvailableListIn{
 			RegionID:  orderInfoOut.RegionID,
 			Longitude: orderInfoOut.OriginLongitude,
 			Latitude:  orderInfoOut.OriginLatitude,
 		})
 		if svcErr != nil {
-			err = svcErr
-			return
+			g.Log().Error(ctx, svcErr)
 		}
-		availableList = make([]*dto.DriverAvailableItem, 0, len(driverAcceptListOut.List))
-		for _, item := range driverAcceptListOut.List {
-			if _, ok := dispatchList[item.DriverID]; !ok {
-				availableList = append(availableList, item)
+		if driverAcceptListOut != nil {
+			availableList = make([]*dto.DriverAvailableItem, 0, len(driverAcceptListOut.List))
+			for _, item := range driverAcceptListOut.List {
+				if _, ok := dispatchList[item.DriverID]; !ok {
+					availableList = append(availableList, item)
+				}
 			}
-		}
-		if isDispatched {
-			sort.Slice(availableList, func(i, j int) bool {
-				return availableList[i].DriverID < availableList[j].DriverID
-			})
+			if isDispatched {
+				sort.Slice(availableList, func(i, j int) bool {
+					return availableList[i].DriverID < availableList[j].DriverID
+				})
+			}
 		}
 	}
 
-	poolList := make([]*dto.DriverAvailableItem, 0, len(availableList))
+	shortList := make([]*dto.DriverAvailableItem, 0, len(availableList))
 	acceptDriverIDs := make([]string, 0, 1)
 	grabDriverIDs := make([]string, 0, len(availableList))
 	nextAt := (*gtime.Time)(nil)
@@ -165,12 +167,12 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 		grabDriverIDs = grabDriverIDs[:0]
 		nextAt = gtime.New()
 
-		for _, entity := range entities {
-			if entity.Status != constant.OrderDispatchDriverStatusNotified {
+		for _, dispatchItem := range dispatchList {
+			if dispatchItem.Status != constant.OrderDispatchDriverStatusNotified {
 				continue
 			}
-			if !entity.ExpiredAt.After(now) {
-				if entity.NoticeCount < constant.OrderDispatchNoticeMaxCount {
+			if !dispatchItem.ExpiredAt.After(now) {
+				if dispatchItem.NoticeCount < constant.OrderDispatchNoticeMaxCount {
 					expiredAt := now.Add(constant.OrderDispatchLease)
 
 					if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
@@ -179,18 +181,18 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 						Version:     model.Increment(dao.OrderDispatchDriver.Version, 1),
 					}, model.WithUK(gdb.Map{
 						dao.OrderDispatchDriver.OrderId:  in.OrderID,
-						dao.OrderDispatchDriver.DriverId: entity.DriverId,
+						dao.OrderDispatchDriver.DriverId: dispatchItem.DriverId,
 					}), model.WithCondition(gdb.Map{
-						dao.OrderDispatchDriver.Status:  entity.Status,
-						dao.OrderDispatchDriver.Version: entity.Version,
+						dao.OrderDispatchDriver.Status:  dispatchItem.Status,
+						dao.OrderDispatchDriver.Version: dispatchItem.Version,
 					})); err != nil {
 						return
 					}
 
-					if entity.Id == dispatchID {
-						acceptDriverIDs = append(acceptDriverIDs, entity.DriverId)
+					if dispatchItem.Id == dispatchID {
+						acceptDriverIDs = append(acceptDriverIDs, dispatchItem.DriverId)
 					} else {
-						grabDriverIDs = append(grabDriverIDs, entity.DriverId)
+						grabDriverIDs = append(grabDriverIDs, dispatchItem.DriverId)
 					}
 					if nextAt.IsZero() || expiredAt.Before(nextAt) {
 						nextAt = expiredAt
@@ -201,20 +203,20 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 						Version: model.Increment(dao.OrderDispatchDriver.Version, 1),
 					}, model.WithUK(gdb.Map{
 						dao.OrderDispatchDriver.OrderId:  in.OrderID,
-						dao.OrderDispatchDriver.DriverId: entity.DriverId,
+						dao.OrderDispatchDriver.DriverId: dispatchItem.DriverId,
 					}), model.WithCondition(gdb.Map{
-						dao.OrderDispatchDriver.Status:  entity.Status,
-						dao.OrderDispatchDriver.Version: entity.Version,
+						dao.OrderDispatchDriver.Status:  dispatchItem.Status,
+						dao.OrderDispatchDriver.Version: dispatchItem.Version,
 					})); err != nil {
 						return
 					}
 
-					if entity.Id == dispatchID {
+					if dispatchItem.Id == dispatchID {
 						if _, err = model.UpdateOne[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 							Status:  constant.DriverWorkStatusIdle,
 							Version: model.Increment(dao.DriverWork.Version, 1),
 						}, model.WithUK(gdb.Map{
-							dao.DriverWork.DriverId: entity.DriverId,
+							dao.DriverWork.DriverId: dispatchItem.DriverId,
 						}), model.WithCondition(gdb.Map{
 							dao.DriverWork.OrderId: "",
 							dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
@@ -225,16 +227,16 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				}
 				continue
 			}
-			if nextAt.IsZero() || entity.ExpiredAt.Before(nextAt) {
-				nextAt = entity.ExpiredAt
+			if nextAt.IsZero() || dispatchItem.ExpiredAt.Before(nextAt) {
+				nextAt = dispatchItem.ExpiredAt
 			}
 		}
 
-		poolList = poolList[:0]
+		shortList = shortList[:0]
 
-		if nextAt.IsZero() {
+		if nextAt.IsZero() || isGrab {
 			for _, availableItem := range availableList {
-				if !isDispatched && len(poolList) > 0 {
+				if !isDispatched && len(shortList) > 0 {
 					break
 				}
 				if !isDispatched {
@@ -256,11 +258,11 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 						return
 					}
 				}
-				poolList = append(poolList, availableItem)
+				shortList = append(shortList, availableItem)
 			}
 		}
 
-		for _, poolItem := range poolList {
+		for _, shortItem := range shortList {
 			now = gtime.Now()
 			expiredAt := now.Add(constant.OrderDispatchLease)
 			if nextAt.IsZero() || expiredAt.Before(nextAt) {
@@ -269,7 +271,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 
 			if _, err = model.Insert[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
 				OrderId:     in.OrderID,
-				DriverId:    poolItem.DriverID,
+				DriverId:    shortItem.DriverID,
 				NoticeCount: 1,
 				Status:      constant.OrderDispatchDriverStatusNotified,
 				ExpiredAt:   expiredAt,
@@ -282,22 +284,26 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				OrderId:      in.OrderID,
 				OperatorType: constant.IdentityTypeSystem,
 				OperatorName: "系统",
-				Content:      "派单给司机：" + poolItem.Name,
+				Content:      "派单给司机：" + shortItem.Name,
 				CreatedAt:    now,
 			}); err != nil {
 				return
 			}
 
 			if !isDispatched {
-				acceptDriverIDs = append(acceptDriverIDs, poolItem.DriverID)
+				acceptDriverIDs = append(acceptDriverIDs, shortItem.DriverID)
 			} else {
-				grabDriverIDs = append(grabDriverIDs, poolItem.DriverID)
+				grabDriverIDs = append(grabDriverIDs, shortItem.DriverID)
 			}
 		}
 
 		now = gtime.Now()
 		if nextAt.IsZero() {
-			nextAt = now.Add(constant.OrderDispatchLease)
+			if !hadActive {
+				nextAt = now.Add(constant.OrderDispatchLease)
+			} else {
+				nextAt = now.Add(constant.OrderDispatchRetryDelay)
+			}
 		} else if !nextAt.After(now) {
 			nextAt = now.Add(constant.OrderDispatchRetryDelay)
 		}
@@ -351,24 +357,24 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 		eg.SetLimit(10)
 		for _, driverID := range grabDriverIDs {
 			eg.Go(func() (err error) {
-				driverWorkInfoOut, svcErr := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
+				driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
 					DriverID: driverID,
 				})
-				if svcErr != nil {
-					g.Log().Error(ctx, svcErr)
+				if err != nil {
+					g.Log().Error(ctx, err)
 					return
 				}
 				if driverWorkInfoOut.OrderID != "" || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
 					return
 				}
 
-				if _, svcErr = service.Notice().DriverOrderGrab(ctx, &dto.NoticeDriverOrderGrabIn{
+				if _, err = service.Notice().DriverOrderGrab(ctx, &dto.NoticeDriverOrderGrabIn{
 					DriverID:           driverID,
 					OrderID:            in.OrderID,
 					OriginAddress:      orderInfoOut.OriginAddress,
 					DestinationAddress: orderInfoOut.DestinationAddress,
-				}); svcErr != nil {
-					g.Log().Error(ctx, svcErr)
+				}); err != nil {
+					g.Log().Error(ctx, err)
 				}
 				return
 			})
