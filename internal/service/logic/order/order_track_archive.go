@@ -69,7 +69,7 @@ func (o *Order) TrackArchive(ctx context.Context, _ *dto.OrderTrackArchiveIn) (o
 					g.Log().Error(ctx, svcErr)
 					break
 				}
-				if orderTrackSyncOut.IsHasMore {
+				if !orderTrackSyncOut.Status {
 					continue
 				}
 
