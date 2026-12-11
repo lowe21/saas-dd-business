@@ -60,7 +60,7 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 	if driverInfoOut.Status != constant.DriverStatusNormal {
-		err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
+		err = errcode.New(errcode.ErrValidationFailed, "当前状态禁止接单")
 		return
 	}
 
@@ -82,8 +82,13 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		err = errcode.New(errcode.ErrValidationFailed, "未开启听单")
 		return
 	}
-	if driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept {
-		err = errcode.New(errcode.ErrValidationFailed, "当前状态无法接单")
+
+	isGrab := orderInfoOut.DispatchPolicy == constant.OrderDispatchPolicyGRAB
+	if orderInfoOut.DispatchPolicy == constant.OrderDispatchPolicyMIXED {
+		isGrab = driverWorkInfoOut.Status == constant.DriverWorkStatusIdle
+	}
+	if (isGrab && driverWorkInfoOut.Status != constant.DriverWorkStatusIdle) || (!isGrab && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept) {
+		err = errcode.New(errcode.ErrValidationFailed, "当前状态不允许接单")
 		return
 	}
 
@@ -122,16 +127,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			dao.OrderBilling.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
 			dao.OrderBilling.Status: constant.OrderBillingStatusNotStarted,
-		})); err != nil {
-			return
-		}
-
-		if err = model.DeleteOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithUK(gdb.Map{
-			dao.OrderDispatchDriver.OrderId:  in.OrderID,
-			dao.OrderDispatchDriver.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
-			model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
 		})); err != nil {
 			return
 		}
