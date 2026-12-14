@@ -35,9 +35,8 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 	}
 
 	list := make([]*dto.DriverAvailableItem, 0, len(geoSearchIdleDriverOut.List))
-	mutex := sync.Mutex{}
-
-	eg, ctx := errgroup.WithContext(ctx)
+	mutex := &sync.Mutex{}
+	eg := &errgroup.Group{}
 	eg.SetLimit(10)
 	for _, item := range geoSearchIdleDriverOut.List {
 		eg.Go(func() (err error) {
