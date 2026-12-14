@@ -128,6 +128,15 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		}
 
 		if status == constant.OrderStatusPaid {
+			if err = model.UpdateOneOrFail[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
+				TotalOrderCount:    model.Increment(dao.UserAccount.TotalOrderCount, 1),
+				TotalPaymentAmount: model.Increment(dao.UserAccount.TotalPaymentAmount, paymentAmount),
+			}, model.WithUK(gdb.Map{
+				dao.UserAccount.UserId: orderInfoOut.UserID,
+			})); err != nil {
+				return
+			}
+
 			if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 				OrderId: "",
 				Version: model.Increment(dao.UserOrderCurrent.Version, 1),
