@@ -98,10 +98,9 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		}, model.WithUK(gdb.Map{
 			dao.Order.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			dao.Order.UserId:   in.UserID,
-			dao.Order.DriverId: orderInfoOut.DriverID,
-			dao.Order.Status:   orderInfoOut.Status,
-			dao.Order.Version:  orderInfoOut.Version,
+			dao.Order.UserId:  in.UserID,
+			dao.Order.Status:  orderInfoOut.Status,
+			dao.Order.Version: orderInfoOut.Version,
 		})); err != nil {
 			return
 		}
@@ -126,6 +125,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 				dao.DriverWork.DriverId: orderInfoOut.DriverID,
 			}), model.WithCondition(gdb.Map{
 				dao.DriverWork.OrderId: in.OrderID,
+				dao.DriverWork.Status:  []string{constant.DriverWorkStatusAccepted, constant.DriverWorkStatusGoingOrigin, constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting},
 			})); err != nil {
 				return
 			}

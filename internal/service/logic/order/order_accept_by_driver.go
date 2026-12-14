@@ -70,10 +70,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 	if err != nil {
 		return
 	}
-	if driverWorkInfoOut.OrderID != "" {
-		err = errcode.New(errcode.ErrValidationFailed, "已接单")
-		return
-	}
 	if driverWorkInfoOut.RegionID != orderInfoOut.RegionID {
 		err = errcode.New(errcode.ErrNotFound, "订单不存在")
 		return
@@ -83,7 +79,11 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 	if driverWorkInfoOut.Status != constant.DriverWorkStatusIdle && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept {
-		err = errcode.New(errcode.ErrValidationFailed, "当前状态不允许接单")
+		if driverWorkInfoOut.Status == constant.DriverWorkStatusAccepted {
+			err = errcode.New(errcode.ErrValidationFailed, "已接单")
+		} else {
+			err = errcode.New(errcode.ErrValidationFailed, "当前状态不允许接单")
+		}
 		return
 	}
 
@@ -155,7 +155,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		}, model.WithUK(gdb.Map{
 			dao.DriverWork.DriverId: in.DriverID,
 		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.OrderId:     driverWorkInfoOut.OrderID,
 			dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
 			dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
 			dao.DriverWork.Status:      driverWorkInfoOut.Status,

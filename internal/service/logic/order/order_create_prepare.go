@@ -60,11 +60,11 @@ func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn)
 			err = errcode.New(errcode.ErrNotFound, "预估不存在或已过期")
 			return
 		}
-		if fmt.Sprintf("%.6f,%.6f", orderEstimateInfoOut.OriginLongitude, orderEstimateInfoOut.OriginLatitude) != fmt.Sprintf("%.6f,%.6f", in.OriginLongitude, in.OriginLatitude) {
+		if fmt.Sprintf(constant.OrderEstimatePointFormat, orderEstimateInfoOut.OriginLongitude, orderEstimateInfoOut.OriginLatitude) != fmt.Sprintf(constant.OrderEstimatePointFormat, in.OriginLongitude, in.OriginLatitude) {
 			err = errcode.New(errcode.ErrValidationFailed, "预估出发地与下单出发地不一致")
 			return
 		}
-		if fmt.Sprintf("%.6f,%.6f", orderEstimateInfoOut.DestinationLongitude, orderEstimateInfoOut.DestinationLatitude) != fmt.Sprintf("%.6f,%.6f", in.DestinationLongitude, in.DestinationLatitude) {
+		if fmt.Sprintf(constant.OrderEstimatePointFormat, orderEstimateInfoOut.DestinationLongitude, orderEstimateInfoOut.DestinationLatitude) != fmt.Sprintf(constant.OrderEstimatePointFormat, in.DestinationLongitude, in.DestinationLatitude) {
 			err = errcode.New(errcode.ErrValidationFailed, "预估目的地与下单目的地不一致")
 			return
 		}

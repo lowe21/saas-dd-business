@@ -196,8 +196,7 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 					}, model.WithUK(gdb.Map{
 						dao.DriverWork.DriverId: dispatchItem.DriverId,
 					}), model.WithCondition(gdb.Map{
-						dao.DriverWork.OrderId: "",
-						dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
+						dao.DriverWork.Status: constant.DriverWorkStatusPendingAccept,
 					})); err != nil {
 						return
 					}
@@ -218,7 +217,6 @@ func (o *Order) DispatchBySystem(ctx context.Context, in *dto.OrderDispatchBySys
 					dao.DriverWork.DriverId: availableItem.DriverID,
 				}), model.WithCondition(gdb.Map{
 					dao.DriverWork.RegionId:    orderInfoOut.RegionID,
-					dao.DriverWork.OrderId:     "",
 					dao.DriverWork.IsListening: true,
 					dao.DriverWork.Status:      constant.DriverWorkStatusIdle,
 					dao.DriverWork.Version:     availableItem.Version,

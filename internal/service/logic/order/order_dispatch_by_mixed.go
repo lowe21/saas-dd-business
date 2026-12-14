@@ -218,8 +218,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 						}, model.WithUK(gdb.Map{
 							dao.DriverWork.DriverId: dispatchItem.DriverId,
 						}), model.WithCondition(gdb.Map{
-							dao.DriverWork.OrderId: "",
-							dao.DriverWork.Status:  constant.DriverWorkStatusPendingAccept,
+							dao.DriverWork.Status: constant.DriverWorkStatusPendingAccept,
 						})); err != nil {
 							return
 						}
@@ -247,7 +246,6 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 						dao.DriverWork.DriverId: availableItem.DriverID,
 					}), model.WithCondition(gdb.Map{
 						dao.DriverWork.RegionId:    orderInfoOut.RegionID,
-						dao.DriverWork.OrderId:     "",
 						dao.DriverWork.IsListening: true,
 						dao.DriverWork.Status:      constant.DriverWorkStatusIdle,
 						dao.DriverWork.Version:     availableItem.Version,
@@ -353,7 +351,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 	}
 
 	if len(grabDriverIDs) > 0 {
-		eg := errgroup.Group{}
+		eg := &errgroup.Group{}
 		eg.SetLimit(10)
 		for _, driverID := range grabDriverIDs {
 			eg.Go(func() (err error) {
@@ -364,7 +362,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 					g.Log().Error(ctx, err)
 					return
 				}
-				if driverWorkInfoOut.OrderID != "" || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
+				if !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
 					return
 				}
 

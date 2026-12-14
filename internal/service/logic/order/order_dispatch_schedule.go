@@ -53,9 +53,6 @@ func (o *Order) DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchSchedu
 		}
 
 		for _, entity := range entities {
-			id = entity.Id
-			nextAt = entity.NextAt
-
 			if _, svcErr := service.MQ().OrderDispatch(ctx, &dto.MQOrderDispatchIn{
 				OrderID:        entity.OrderId,
 				DispatchPolicy: entity.DispatchPolicy,
@@ -64,6 +61,9 @@ func (o *Order) DispatchSchedule(ctx context.Context, _ *dto.OrderDispatchSchedu
 				g.Log().Error(ctx, svcErr)
 			}
 		}
+
+		id = entities[len(entities)-1].Id
+		nextAt = entities[len(entities)-1].NextAt
 	}
 
 	return &dto.OrderDispatchScheduleOut{}, nil

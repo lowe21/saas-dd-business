@@ -28,6 +28,7 @@ const (
 )
 
 const (
+	OrderEstimatePointFormat    = "%.6f,%.6f"
 	OrderEstimateTTL            = 10 * time.Minute
 	OrderDispatchLimit          = 100
 	OrderDispatchLease          = 10 * time.Second

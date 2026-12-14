@@ -287,7 +287,7 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 	}
 
 	if len(driverIDs) > 0 {
-		eg := errgroup.Group{}
+		eg := &errgroup.Group{}
 		eg.SetLimit(10)
 		for _, driverID := range driverIDs {
 			eg.Go(func() (err error) {
@@ -298,7 +298,7 @@ func (o *Order) DispatchByGrab(ctx context.Context, in *dto.OrderDispatchByGrabI
 					g.Log().Error(ctx, err)
 					return
 				}
-				if driverWorkInfoOut.OrderID != "" || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
+				if !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
 					return
 				}
 

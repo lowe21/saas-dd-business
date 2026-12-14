@@ -194,7 +194,6 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 				OperatorType: constant.IdentityTypeSystem,
 				OperatorName: "系统",
 				Content:      "订单完成",
-				CreatedAt:    gtime.Now(),
 			})
 		}
 		return

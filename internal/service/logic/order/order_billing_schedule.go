@@ -53,15 +53,15 @@ func (o *Order) BillingSchedule(ctx context.Context, _ *dto.OrderBillingSchedule
 		}
 
 		for _, entity := range entities {
-			id = entity.Id
-			nextAt = entity.NextAt
-
 			if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
 				OrderID: entity.OrderId,
 			}); svcErr != nil {
 				g.Log().Error(ctx, svcErr)
 			}
 		}
+
+		id = entities[len(entities)-1].Id
+		nextAt = entities[len(entities)-1].NextAt
 	}
 
 	return &dto.OrderBillingScheduleOut{}, nil

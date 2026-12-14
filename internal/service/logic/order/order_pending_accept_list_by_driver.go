@@ -37,7 +37,7 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 	if err != nil {
 		return
 	}
-	if driverWorkInfoOut.OrderID != "" || !driverWorkInfoOut.IsListening || (driverWorkInfoOut.Status != constant.DriverWorkStatusIdle && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept) {
+	if !driverWorkInfoOut.IsListening || (driverWorkInfoOut.Status != constant.DriverWorkStatusIdle && driverWorkInfoOut.Status != constant.DriverWorkStatusPendingAccept) {
 		return
 	}
 
@@ -57,7 +57,6 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 	}
 
 	list := make([]*dto.OrderPendingAcceptItem, 0, len(entities))
-
 	for _, entity := range entities {
 		orderInfoOut, svcErr := service.Order().InfoOrNil(ctx, &dto.OrderInfoIn{
 			OrderID: entity.OrderId,
@@ -85,6 +84,7 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 		if isGrab {
 			status = constant.DriverWorkStatusIdle
 		}
+
 		if driverWorkInfoOut.Status == status && entity.ExpiredAt.After(gtime.Now()) {
 			list = append(list, &dto.OrderPendingAcceptItem{
 				OrderID:            entity.OrderId,

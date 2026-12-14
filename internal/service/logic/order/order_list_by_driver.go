@@ -135,7 +135,6 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	}
 
 	list := make([]*dto.OrderItemByDriver, len(entities))
-
 	for i, entity := range entities {
 		list[i] = &dto.OrderItemByDriver{
 			OrderID:            entity.OrderId,
