@@ -70,31 +70,34 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 	sessionKey := guid.S()
 
 	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
-		if _, err = model.Insert[po.User](ctx, dao.User, &do.User{
-			UserId:       userID,
-			PhoneNumber:  result.PhoneNumber,
-			Name:         "代驾用户" + gstr.SubStr(result.PhoneNumber, -4),
-			Status:       constant.UserStatusNormal,
-			CreateReason: "小程序登录",
-			CreatedAt:    now,
-		}, model.WithInvalidateUK(gdb.Map{
-			dao.User.UserId: userID,
-		}), model.WithInvalidateUK(gdb.Map{
-			dao.User.PhoneNumber: result.PhoneNumber,
-		}), model.WithDuplicate(gdb.Map{
-			dao.User.UserId: gdb.Raw(dao.User.UserId),
-		})); err != nil {
-			return
-		}
+		if userInfoOut == nil {
+			if _, err = model.Insert[po.User](ctx, dao.User, &do.User{
+				UserId:       userID,
+				PhoneNumber:  result.PhoneNumber,
+				Name:         "代驾用户" + gstr.SubStr(result.PhoneNumber, -4),
+				Status:       constant.UserStatusNormal,
+				CreateReason: "小程序登录",
+				CreatedAt:    now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.User.UserId: userID,
+			}), model.WithInvalidateUK(gdb.Map{
+				dao.User.PhoneNumber: result.PhoneNumber,
+			}), model.WithDuplicate(gdb.Map{
+				dao.User.UserId: gdb.Raw(dao.User.UserId),
+			})); err != nil {
+				return
+			}
 
-		entity, err := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
-			dao.User.PhoneNumber: result.PhoneNumber,
-		}))
-		if err != nil {
-			return
-		}
+			entity, modErr := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
+				dao.User.PhoneNumber: result.PhoneNumber,
+			}))
+			if modErr != nil {
+				err = modErr
+				return
+			}
 
-		userID = entity.UserId
+			userID = entity.UserId
+		}
 
 		if err = model.UpdateOneOrFail[po.User](ctx, dao.User, &do.User{
 			TokenId:    tokenID,
@@ -109,38 +112,40 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 			return
 		}
 
-		if _, err = model.Insert[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
-			UserId:    userID,
-			CreatedAt: now,
-		}, model.WithInvalidateUK(gdb.Map{
-			dao.UserAccount.UserId: userID,
-		}), model.WithDuplicate(gdb.Map{
-			dao.UserAccount.UserId: gdb.Raw(dao.UserAccount.UserId),
-		})); err != nil {
-			return
-		}
+		if userInfoOut == nil {
+			if _, err = model.Insert[po.UserAccount](ctx, dao.UserAccount, &do.UserAccount{
+				UserId:    userID,
+				CreatedAt: now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.UserAccount.UserId: userID,
+			}), model.WithDuplicate(gdb.Map{
+				dao.UserAccount.UserId: gdb.Raw(dao.UserAccount.UserId),
+			})); err != nil {
+				return
+			}
 
-		if _, err = model.Insert[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
-			UserId:    userID,
-			CreatedAt: now,
-		}, model.WithInvalidateUK(gdb.Map{
-			dao.UserOrderCurrent.UserId: userID,
-		}), model.WithDuplicate(gdb.Map{
-			dao.UserOrderCurrent.UserId: gdb.Raw(dao.UserOrderCurrent.UserId),
-		})); err != nil {
-			return
-		}
+			if _, err = model.Insert[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
+				UserId:    userID,
+				CreatedAt: now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.UserOrderCurrent.UserId: userID,
+			}), model.WithDuplicate(gdb.Map{
+				dao.UserOrderCurrent.UserId: gdb.Raw(dao.UserOrderCurrent.UserId),
+			})); err != nil {
+				return
+			}
 
-		if _, err = model.Insert[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
-			UserId:         userID,
-			FriendHelpCall: true,
-			CreatedAt:      now,
-		}, model.WithInvalidateUK(gdb.Map{
-			dao.UserSetting.UserId: userID,
-		}), model.WithDuplicate(gdb.Map{
-			dao.UserSetting.UserId: gdb.Raw(dao.UserSetting.UserId),
-		})); err != nil {
-			return
+			if _, err = model.Insert[po.UserSetting](ctx, dao.UserSetting, &do.UserSetting{
+				UserId:         userID,
+				FriendHelpCall: true,
+				CreatedAt:      now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.UserSetting.UserId: userID,
+			}), model.WithDuplicate(gdb.Map{
+				dao.UserSetting.UserId: gdb.Raw(dao.UserSetting.UserId),
+			})); err != nil {
+				return
+			}
 		}
 
 		_, err = model.Insert[po.UserWechat](ctx, dao.UserWechat, &do.UserWechat{
