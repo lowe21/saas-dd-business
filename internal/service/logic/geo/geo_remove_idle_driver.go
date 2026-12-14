@@ -2,6 +2,7 @@ package geo
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/frame/g"
 
@@ -20,9 +21,9 @@ import (
 //   - out: 无
 //   - err: 错误
 func (*Geo) RemoveIdleDriver(ctx context.Context, in *dto.GeoRemoveIdleDriverIn) (out *dto.GeoRemoveIdleDriverOut, err error) {
-	key := g.Server().GetName() + ":" + constant.GeoIdleDriverKey + ":" + in.RegionID
+	key := fmt.Sprintf(constant.GeoIdleDriverKeyFormat, g.Server().GetName(), in.RegionID)
 
-	if _, err = g.Redis().ZRem(ctx, key, in.DriverID); err != nil {
+	if _, err = g.Redis().GetAdapter().GroupSortedSet().ZRem(ctx, key, in.DriverID); err != nil {
 		return
 	}
 

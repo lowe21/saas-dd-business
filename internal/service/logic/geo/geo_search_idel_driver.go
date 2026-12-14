@@ -2,6 +2,7 @@ package geo
 
 import (
 	"context"
+	"fmt"
 	"math"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -33,7 +34,7 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 		return
 	}
 
-	key := g.Server().GetName() + ":" + constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
+	key := fmt.Sprintf(constant.GeoIdleDriverKeyFormat, g.Server().GetName(), regionLocationOut.RegionID)
 
 	value, err := g.Redis().Do(ctx, "GEOSEARCH", key, "FROMLONLAT", in.Longitude, in.Latitude, "BYRADIUS", in.Radius, "KM", "ASC", "WITHDIST", "WITHCOORD")
 	if err != nil {
@@ -41,16 +42,16 @@ func (*Geo) SearchIdleDriver(ctx context.Context, in *dto.GeoSearchIdleDriverIn)
 	}
 
 	data := value.Vars()
-	list := make([]*dto.GeoSearchIdleDriverItem, len(data))
 
+	list := make([]*dto.GeoSearchIdleDriverItem, len(data))
 	for i, item := range data {
-		fields := item.Vars()
-		coordinates := fields[2].Vars()
+		values := item.Vars()
+		coordinate := values[2].Vars()
 		list[i] = &dto.GeoSearchIdleDriverItem{
-			DriverID:  fields[0].String(),
-			Distance:  math.Ceil(fields[1].Float64()*10) / 10,
-			Longitude: coordinates[0].Float64(),
-			Latitude:  coordinates[1].Float64(),
+			DriverID:  values[0].String(),
+			Distance:  math.Ceil(values[1].Float64()*10) / 10,
+			Longitude: coordinate[0].Float64(),
+			Latitude:  coordinate[1].Float64(),
 		}
 	}
 
