@@ -33,7 +33,7 @@ import (
 //   - out.Steps: 路段
 //   - err: 错误
 func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingIn) (out *dto.LBSDirectionDrivingOut, err error) {
-	key := fmt.Sprintf("%s:%s:%.5f,%.5f;%.5f,%.5f#%s", g.Server().GetName(), constant.LbsDirectionDrivingKey, in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude, in.Policy)
+	key := fmt.Sprintf(constant.LbsDirectionDrivingKeyFormat, g.Server().GetName(), in.OriginLongitude, in.OriginLatitude, in.DestinationLongitude, in.DestinationLatitude, in.Policy)
 
 	value, err := model.Cache[po.Cache](ctx, dao.Cache).GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		instance, err := lbs.Instance()
@@ -66,8 +66,8 @@ func (l *LBS) DirectionDriving(ctx context.Context, in *dto.LBSDirectionDrivingI
 	if err = value.Scan(route); err != nil {
 		return
 	}
-	steps := make([]*dto.LBSDirectionDrivingStep, len(route.Steps))
 
+	steps := make([]*dto.LBSDirectionDrivingStep, len(route.Steps))
 	for i, step := range route.Steps {
 		polyline := make([]*dto.LBSDirectionDrivingPoint, len(step.Polyline))
 		for j, point := range step.Polyline {
