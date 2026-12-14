@@ -8,7 +8,7 @@ const (
 	LbsDirectionCyclingKey = "lbs:direction:cycling"
 	LbsDirectionDrivingKey = "lbs:direction:driving"
 	LbsParseCoordinatesKey = "lbs:parse:coordinates"
-	GeoIdleDriverKey       = "geo:idle:driver"
+	GeoIdleDriverKeyFormat = "%s:geo:idle:driver:%s"
 	GeoIdleDriverRadius    = 5
 	RegionFenceKey         = "region:fence"
 )
