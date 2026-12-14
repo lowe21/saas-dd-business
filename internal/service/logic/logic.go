@@ -9,6 +9,7 @@ import (
 	_ "saas-dd-business/internal/service/logic/file"
 	_ "saas-dd-business/internal/service/logic/geo"
 	_ "saas-dd-business/internal/service/logic/lbs"
+	_ "saas-dd-business/internal/service/logic/lua"
 	_ "saas-dd-business/internal/service/logic/mq"
 	_ "saas-dd-business/internal/service/logic/notice"
 	_ "saas-dd-business/internal/service/logic/order"

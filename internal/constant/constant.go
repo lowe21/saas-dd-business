@@ -21,7 +21,7 @@ const (
 
 const (
 	DriverDailyOrderCancelLimit = 3
-	DriverLocationKey           = "driver:location"
+	DriverLocationKeyFormat     = "%s:driver:location:%s"
 	DriverLocationMaxFuture     = 30 * time.Second
 	DriverLocationTTL           = time.Minute
 )
