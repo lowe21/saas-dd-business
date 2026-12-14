@@ -36,7 +36,6 @@ func (u *User) SettingChange(ctx context.Context, in *dto.UserSettingChangeIn) (
 		if err = g.Validator().Rules("boolean").Data(in.Value).Run(ctx); err != nil {
 			return
 		}
-
 		switch in.Item {
 		case constant.UserSettingItemFriendHelpCall:
 			data.FriendHelpCall = gconv.Bool(in.Value)

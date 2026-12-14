@@ -32,7 +32,6 @@ func (u *User) UrgentContactList(ctx context.Context, in *dto.UserUrgentContactL
 	}
 
 	list := make([]*dto.UserUrgentContactItem, len(entities))
-
 	for i, entity := range entities {
 		list[i] = &dto.UserUrgentContactItem{
 			PhoneNumber: entity.PhoneNumber,
