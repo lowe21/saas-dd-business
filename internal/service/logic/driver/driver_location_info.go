@@ -2,6 +2,7 @@ package driver
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/frame/g"
 
@@ -45,15 +46,18 @@ func (d *Driver) LocationInfo(ctx context.Context, in *dto.DriverLocationInfoIn)
 //   - out.Latitude: 纬度
 //   - err: 错误
 func (d *Driver) LocationInfoOrNil(ctx context.Context, in *dto.DriverLocationInfoIn) (out *dto.DriverLocationInfoOut, err error) {
-	key := g.Server().GetName() + ":" + constant.DriverLocationKey + ":" + in.DriverID
-
-	values, err := g.Redis().GetAdapter().GroupHash().HMGet(ctx, key, "longitude", "latitude")
-	if err != nil || values[0].IsEmpty() || values[1].IsEmpty() {
+	luaLocationInfoOut, err := service.Lua().LocationInfo(ctx, &dto.LuaLocationInfoIn{
+		Key: fmt.Sprintf(constant.DriverLocationKeyFormat, g.Server().GetName(), in.DriverID),
+	})
+	if err != nil {
+		if errcode.Is(err, errcode.ErrNotFound) {
+			err = nil
+		}
 		return
 	}
 
 	return &dto.DriverLocationInfoOut{
-		Longitude: values[0].Float64(),
-		Latitude:  values[1].Float64(),
+		Longitude: luaLocationInfoOut.Longitude,
+		Latitude:  luaLocationInfoOut.Latitude,
 	}, nil
 }
