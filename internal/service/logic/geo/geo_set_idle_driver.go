@@ -2,11 +2,11 @@ package geo
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/frame/g"
 
 	"saas-dd-business/internal/constant"
-	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -23,16 +23,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (*Geo) SetIdleDriver(ctx context.Context, in *dto.GeoSetIdleDriverIn) (out *dto.GeoSetIdleDriverOut, err error) {
-	regionLocationOut, err := service.Region().Location(ctx, &dto.RegionLocationIn{
-		RegionID:  in.RegionID,
-		Longitude: in.Longitude,
-		Latitude:  in.Latitude,
-	})
-	if err != nil {
-		return
-	}
-
-	key := g.Server().GetName() + ":" + constant.GeoIdleDriverKey + ":" + regionLocationOut.RegionID
+	key := fmt.Sprintf(constant.GeoIdleDriverKeyFormat, g.Server().GetName(), in.RegionID)
 
 	if _, err = g.Redis().Do(ctx, "GEOADD", key, in.Longitude, in.Latitude, in.DriverID); err != nil {
 		return
