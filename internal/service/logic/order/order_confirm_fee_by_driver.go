@@ -115,6 +115,7 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		}
 
 		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			OrderId: "",
 			Status:  constant.DriverWorkStatusIdle,
 			Version: model.Increment(dao.DriverWork.Version, 1),
 		}, model.WithUK(gdb.Map{
