@@ -5,12 +5,12 @@ import (
 )
 
 const (
-	LbsDirectionCyclingKey = "lbs:direction:cycling"
-	LbsDirectionDrivingKey = "lbs:direction:driving"
-	LbsParseCoordinatesKey = "lbs:parse:coordinates"
-	GeoIdleDriverKeyFormat = "%s:geo:idle:driver:%s"
-	GeoIdleDriverRadius    = 5
-	RegionFenceKey         = "region:fence"
+	LbsDirectionCyclingKeyFormat = "%s:lbs:direction:cycling:%.5f,%.5f;%.5f,%.5f"
+	LbsDirectionDrivingKeyFormat = "%s:lbs:direction:driving:%.5f,%.5f;%.5f,%.5f#%s"
+	LbsParseCoordinatesKeyFormat = "%s:lbs:parse:coordinates:%.5f,%.5f"
+	GeoIdleDriverKeyFormat       = "%s:geo:idle:driver:%s"
+	GeoIdleDriverRadius          = 5
+	RegionFenceKey               = "region:fence"
 )
 
 const (
