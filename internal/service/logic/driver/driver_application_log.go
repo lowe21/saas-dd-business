@@ -22,7 +22,9 @@ import (
 //   - out.List: 列表
 //   - err: 错误
 func (d *Driver) ApplicationLog(ctx context.Context, in *dto.DriverApplicationLogIn) (out *dto.DriverApplicationLogOut, err error) {
-	entities, err := model.FindAll[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, model.WithCondition(gdb.Map{
+	entities, err := model.FindAll[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, model.WithFields(
+		dao.DriverApplicationLog.OperatorId, dao.DriverApplicationLog.OperatorType, dao.DriverApplicationLog.OperatorName, dao.DriverApplicationLog.Title, dao.DriverApplicationLog.Content, dao.DriverApplicationLog.CreatedAt,
+	), model.WithCondition(gdb.Map{
 		dao.DriverApplicationLog.ApplicationId: in.ApplicationID,
 	}), model.WithOrder(
 		dao.DriverApplicationLog.Id, model.Asc,
