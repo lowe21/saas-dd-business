@@ -56,7 +56,7 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 			if err != nil {
 				return
 			}
-			if driverWorkInfoOut.OrderID != "" || driverWorkInfoOut.RegionID != in.RegionID || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
+			if driverWorkInfoOut.RegionID != in.RegionID || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
 				return
 			}
 
