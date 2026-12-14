@@ -10,6 +10,7 @@ import (
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
+	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
@@ -51,7 +52,7 @@ func (r *Region) Location(ctx context.Context, in *dto.RegionLocationIn) (out *d
 		return
 	}
 
-	point := fmt.Sprintf("POINT(%.6f %.6f)", in.Longitude, in.Latitude)
+	point := fmt.Sprintf(constant.RegionLocationPointFormat, in.Longitude, in.Latitude)
 
 	entities, err := model.FindAll[po.Region](ctx, dao.Region, model.WithFields(
 		dao.Region.RegionId, dao.Region.RegionName, dao.Region.ModeId,

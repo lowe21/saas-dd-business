@@ -35,7 +35,7 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 		return
 	}
 
-	key := fmt.Sprintf("%s:%s:%s#%d", g.Server().GetName(), constant.RegionFenceKey, in.RegionID, regionInfoOut.Version)
+	key := fmt.Sprintf(constant.RegionFenceKeyFormat, g.Server().GetName(), in.RegionID, regionInfoOut.Version)
 
 	value, err := gcache.GetOrSetFuncLock(ctx, key, func(ctx context.Context) (value any, err error) {
 		if regionInfoOut.RegionFence == "" {
