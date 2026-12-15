@@ -2,8 +2,9 @@ package order
 
 import (
 	"context"
+	"fmt"
 
-	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/gogf/gf/v2/frame/g"
 
 	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/service"
@@ -24,36 +25,44 @@ import (
 //   - out: 无
 //   - err: 错误
 func (o *Order) Track(ctx context.Context, in *dto.OrderTrackIn) (out *dto.OrderTrackOut, err error) {
-	orderTrackSaveOut, err := service.Order().TrackSave(ctx, &dto.OrderTrackSaveIn{
-		OrderID:   in.OrderID,
-		DriverID:  in.DriverID,
+	luaTrackSaveOut, err := service.Lua().TrackSave(ctx, &dto.LuaTrackSaveIn{
+		Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+		GroupID:   in.DriverID,
 		Longitude: in.Longitude,
 		Latitude:  in.Latitude,
 		Timestamp: in.Timestamp,
+		MaxGap:    constant.OrderTrackMaxGap,
+		MaxFuture: constant.OrderTrackMaxFuture,
+		MaxSpeed:  constant.OrderTrackMaxSpeed,
+		TTL:       constant.OrderTrackTTL,
 	})
 	if err != nil {
 		return
 	}
-	if orderTrackSaveOut.Status == constant.OrderTrackStatusNeedRecovery {
+	if luaTrackSaveOut.Status == constant.TrackStatusNeedRecovery {
 		orderTrackRecoveryOut, svcErr := service.Order().TrackRecovery(ctx, &dto.OrderTrackRecoveryIn{
 			OrderID:    in.OrderID,
 			DriverID:   in.DriverID,
 			Longitude:  in.Longitude,
 			Latitude:   in.Latitude,
 			Timestamp:  in.Timestamp,
-			RecoveryAt: gtime.NewFromTimeStamp(orderTrackSaveOut.RecoveryTimestamp),
+			RecoveryAt: luaTrackSaveOut.RecoveryAt,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
 		if orderTrackRecoveryOut.IsReady {
-			if _, err = service.Order().TrackSave(ctx, &dto.OrderTrackSaveIn{
-				OrderID:   in.OrderID,
-				DriverID:  in.DriverID,
+			if _, err = service.Lua().TrackSave(ctx, &dto.LuaTrackSaveIn{
+				Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+				GroupID:   in.DriverID,
 				Longitude: in.Longitude,
 				Latitude:  in.Latitude,
 				Timestamp: in.Timestamp,
+				MaxGap:    constant.OrderTrackMaxGap,
+				MaxFuture: constant.OrderTrackMaxFuture,
+				MaxSpeed:  constant.OrderTrackMaxSpeed,
+				TTL:       constant.OrderTrackTTL,
 			}); err != nil {
 				return
 			}

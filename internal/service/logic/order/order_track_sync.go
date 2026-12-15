@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
@@ -81,12 +82,13 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	}
 
 	if checkpoint != nil {
-		if _, err = service.Order().TrackCheckpoint(ctx, &dto.OrderTrackCheckpointIn{
-			OrderID:        in.OrderID,
-			DrivingMileage: checkpoint.DrivingMileage,
-			Longitude:      checkpoint.Longitude,
-			Latitude:       checkpoint.Latitude,
-			Timestamp:      checkpoint.Timestamp,
+		if _, err = service.Lua().TrackCheckpoint(ctx, &dto.LuaTraceCheckpointIn{
+			Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+			Mileage:   checkpoint.DrivingMileage,
+			Longitude: checkpoint.Longitude,
+			Latitude:  checkpoint.Latitude,
+			Timestamp: checkpoint.Timestamp,
+			TTL:       constant.OrderTrackTTL,
 		}); err != nil {
 			return
 		}

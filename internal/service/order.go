@@ -828,20 +828,6 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		TrackArchive(ctx context.Context, _ *dto.OrderTrackArchiveIn) (out *dto.OrderTrackArchiveOut, err error)
-		// TrackCheckpoint 订单轨迹检查点
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.OrderID: 订单编号
-		//   - in.DrivingMileage: 行驶里程；单位：米
-		//   - in.Longitude: 经度
-		//   - in.Latitude: 纬度
-		//   - in.Timestamp: 时间戳；单位：毫秒
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		TrackCheckpoint(ctx context.Context, in *dto.OrderTrackCheckpointIn) (out *dto.OrderTrackCheckpointOut, err error)
 		// TrackFinish 订单轨迹结束
 		//
 		// 参数:
@@ -886,23 +872,6 @@ type (
 		//   - out.IsReady: 是否就绪；true=是，false=否
 		//   - err: 错误
 		TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn) (out *dto.OrderTrackRecoveryOut, err error)
-		// TrackSave 保存订单轨迹
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.OrderID: 订单编号
-		//   - in.DriverID: 司机编号
-		//   - in.Longitude: 经度
-		//   - in.Latitude: 纬度
-		//   - in.Timestamp: 时间戳；单位：毫秒
-		//   - in.Finish: 是否结束轨迹；true=是，false=否
-		//
-		// 返回:
-		//   - out.Status: 状态
-		//   - out.RecoveryTimestamp: 恢复时间戳；单位：毫秒
-		//   - out.FinalizedSnapshot: 最终快照
-		//   - err: 错误
-		TrackSave(ctx context.Context, in *dto.OrderTrackSaveIn) (out *dto.OrderTrackSaveOut, err error)
 		// TrackSync 同步订单轨迹
 		//
 		// 参数:

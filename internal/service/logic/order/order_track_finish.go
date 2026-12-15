@@ -2,8 +2,9 @@ package order
 
 import (
 	"context"
+	"fmt"
 
-	"github.com/gogf/gf/v2/os/gtime"
+	"github.com/gogf/gf/v2/frame/g"
 
 	"github.com/lowe21/lxv/pkg/errcode"
 
@@ -29,25 +30,29 @@ import (
 //   - out.Timestamp: 时间戳；单位：毫秒
 //   - err: 错误
 func (o *Order) TrackFinish(ctx context.Context, in *dto.OrderTrackFinishIn) (out *dto.OrderTrackFinishOut, err error) {
-	orderTrackSaveOut, err := service.Order().TrackSave(ctx, &dto.OrderTrackSaveIn{
-		OrderID:   in.OrderID,
-		DriverID:  in.DriverID,
+	luaTrackSaveOut, err := service.Lua().TrackSave(ctx, &dto.LuaTrackSaveIn{
+		Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+		GroupID:   in.DriverID,
 		Longitude: in.Longitude,
 		Latitude:  in.Latitude,
 		Timestamp: in.Timestamp,
-		Finish:    true,
+		MaxGap:    constant.OrderTrackMaxGap,
+		MaxFuture: constant.OrderTrackMaxFuture,
+		MaxSpeed:  constant.OrderTrackMaxSpeed,
+		TTL:       constant.OrderTrackTTL,
+		Finished:  true,
 	})
 	if err != nil {
 		return
 	}
-	if orderTrackSaveOut.Status == constant.OrderTrackStatusNeedRecovery {
+	if luaTrackSaveOut.Status == constant.TrackStatusNeedRecovery {
 		orderTrackRecoveryOut, svcErr := service.Order().TrackRecovery(ctx, &dto.OrderTrackRecoveryIn{
 			OrderID:    in.OrderID,
 			DriverID:   in.DriverID,
 			Longitude:  in.Longitude,
 			Latitude:   in.Latitude,
 			Timestamp:  in.Timestamp,
-			RecoveryAt: gtime.NewFromTimeStamp(orderTrackSaveOut.RecoveryTimestamp),
+			RecoveryAt: luaTrackSaveOut.RecoveryAt,
 		})
 		if svcErr != nil {
 			err = svcErr
@@ -58,28 +63,31 @@ func (o *Order) TrackFinish(ctx context.Context, in *dto.OrderTrackFinishIn) (ou
 			return
 		}
 
-		orderTrackSaveOut, err = service.Order().TrackSave(ctx, &dto.OrderTrackSaveIn{
-			OrderID:   in.OrderID,
-			DriverID:  in.DriverID,
+		luaTrackSaveOut, err = service.Lua().TrackSave(ctx, &dto.LuaTrackSaveIn{
+			Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+			GroupID:   in.DriverID,
 			Longitude: in.Longitude,
 			Latitude:  in.Latitude,
 			Timestamp: in.Timestamp,
-			Finish:    true,
+			MaxGap:    constant.OrderTrackMaxGap,
+			MaxFuture: constant.OrderTrackMaxFuture,
+			MaxSpeed:  constant.OrderTrackMaxSpeed,
+			TTL:       constant.OrderTrackTTL,
+			Finished:  true,
 		})
 		if err != nil {
 			return
 		}
 	}
-
-	if orderTrackSaveOut.FinalizedSnapshot == nil {
+	if luaTrackSaveOut.FinishedSnapshot == nil {
 		err = errcode.ErrOperationFailed
 		return
 	}
 
 	return &dto.OrderTrackFinishOut{
-		DrivingMileage: orderTrackSaveOut.FinalizedSnapshot.DrivingMileage,
-		Longitude:      orderTrackSaveOut.FinalizedSnapshot.Longitude,
-		Latitude:       orderTrackSaveOut.FinalizedSnapshot.Latitude,
-		Timestamp:      orderTrackSaveOut.FinalizedSnapshot.Timestamp,
+		DrivingMileage: luaTrackSaveOut.FinishedSnapshot.Mileage,
+		Longitude:      luaTrackSaveOut.FinishedSnapshot.Longitude,
+		Latitude:       luaTrackSaveOut.FinishedSnapshot.Latitude,
+		Timestamp:      luaTrackSaveOut.FinishedSnapshot.Timestamp,
 	}, nil
 }

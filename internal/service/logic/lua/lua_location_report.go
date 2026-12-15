@@ -47,13 +47,9 @@ var locationReportScript = redis.NewScript(`
 //   - out: 无
 //   - err: 错误
 func (l *Lua) LocationReport(ctx context.Context, in *dto.LuaLocationReportIn) (out *dto.LuaLocationReportOut, err error) {
-	value, err := locationReportScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{in.Key}, []any{
-		in.Longitude,
-		in.Latitude,
-		in.Timestamp,
-		in.MaxFuture.Milliseconds(),
-		in.TTL.Seconds(),
-	}).Bool()
+	value, err := locationReportScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{
+		in.Key,
+	}, in.Longitude, in.Latitude, in.Timestamp, in.MaxFuture.Milliseconds(), in.TTL.Seconds()).Bool()
 	if err != nil {
 		return
 	}

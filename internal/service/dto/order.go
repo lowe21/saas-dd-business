@@ -691,17 +691,6 @@ type (
 )
 
 type (
-	OrderTrackCheckpointIn struct {
-		OrderID        string  // 订单编号
-		DrivingMileage float64 // 行驶里程；单位：米
-		Longitude      float64 // 经度
-		Latitude       float64 // 纬度
-		Timestamp      int64   // 时间戳；单位：毫秒
-	}
-	OrderTrackCheckpointOut struct{}
-)
-
-type (
 	OrderTrackFinishIn struct {
 		OrderID   string  // 订单编号
 		DriverID  string  // 司机编号
@@ -739,28 +728,6 @@ type (
 	}
 	OrderTrackRecoveryOut struct {
 		IsReady bool // 是否就绪；true=是，false=否
-	}
-)
-
-type (
-	OrderTrackSaveIn struct {
-		OrderID   string  // 订单编号
-		DriverID  string  // 司机编号
-		Longitude float64 // 经度
-		Latitude  float64 // 纬度
-		Timestamp int64   // 时间戳；单位：毫秒
-		Finish    bool    // 是否结束；true=是，false=否
-	}
-	OrderTrackSaveOut struct {
-		Status            int                 // 状态
-		RecoveryTimestamp int64               // 恢复时间戳；单位：毫秒
-		FinalizedSnapshot *OrderTrackSnapshot // 最终快照
-	}
-	OrderTrackSnapshot struct {
-		DrivingMileage float64 // 行驶里程；单位：米
-		Longitude      float64 // 经度
-		Latitude       float64 // 纬度
-		Timestamp      int64   // 时间戳；单位：毫秒
 	}
 )
 

@@ -2,11 +2,11 @@ package order
 
 import (
 	"context"
-
-	"github.com/redis/go-redis/v9"
+	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -16,54 +16,6 @@ import (
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
-
-var orderTrackRecoverScript = redis.NewScript(`
-if redis.call('EXISTS', KEYS[1]) == 1 then
-    return 0
-end
-
-local drivingMileage = ARGV[3] or '0'
-local lastLongitude = ARGV[4] or '0'
-local lastLatitude = ARGV[5] or '0'
-local lastTimestamp = tonumber(ARGV[6] or '0')
-local recoveryTimestamp = tonumber(ARGV[7])
-
-local checkpoint = redis.call('HMGET', KEYS[3], 'driving_mileage', 'last_longitude', 'last_latitude', 'last_timestamp')
-local checkpointTimestamp = tonumber(checkpoint[4] or '0')
-if checkpointTimestamp > lastTimestamp and checkpointTimestamp <= recoveryTimestamp then
-	drivingMileage = checkpoint[1] or drivingMileage
-	lastLongitude = checkpoint[2] or lastLongitude
-	lastLatitude = checkpoint[3] or lastLatitude
-    lastTimestamp = checkpointTimestamp
-end
-
-local points = redis.call('ZREVRANGEBYSCORE', KEYS[2], recoveryTimestamp, '(' .. lastTimestamp, 'LIMIT', 0, 100)
-for _, item in ipairs(points) do
-    local ok, point = pcall(cjson.decode, item)
-    if ok and type(point) == 'table' then
-		local pointMileage = tonumber(point.driving_mileage)
-		local pointLongitude = tonumber(point.longitude)
-		local pointLatitude = tonumber(point.latitude)
-        local pointTimestamp = tonumber(point.timestamp)
-		if pointMileage and pointTimestamp and pointLongitude and pointLatitude and pointTimestamp > lastTimestamp and pointTimestamp <= recoveryTimestamp then
-			drivingMileage = pointMileage
-			lastLongitude = pointLongitude
-			lastLatitude = pointLatitude
-			lastTimestamp = pointTimestamp
-			break
-		end
-    end
-end
-
-redis.call('HSET', KEYS[1], 'driver_id', ARGV[1], 'driving_timestamp', ARGV[2], 'driving_mileage', drivingMileage, 'last_longitude', lastLongitude, 'last_latitude', lastLatitude, 'last_timestamp', lastTimestamp, 'finalized', 0)
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[8]))
-
-if lastTimestamp > tonumber(redis.call('HGET', KEYS[3], 'last_timestamp') or '0') then
-	redis.call('HSET', KEYS[3], 'driving_mileage', drivingMileage, 'last_longitude', lastLongitude, 'last_latitude', lastLatitude, 'last_timestamp', lastTimestamp)
-end
-redis.call('EXPIRE', KEYS[3], tonumber(ARGV[8]))
-return 1
-`)
 
 // TrackRecovery 恢复订单轨迹
 //
@@ -139,13 +91,17 @@ func (o *Order) TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn)
 		return
 	}
 
-	key := g.Server().GetName() + ":" + constant.OrderTrackKey + ":{" + in.OrderID + "}"
-
-	if err = orderTrackRecoverScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{
-		key + ":state",
-		key + ":points",
-		key + ":checkpoint",
-	}, in.DriverID, drivingTimestamp, drivingMileage, lastLongitude, lastLatitude, lastTimestamp, recoveryTimestamp, int64(constant.OrderTrackTTL.Seconds())).Err(); err != nil {
+	if _, err = service.Lua().TrackRecovery(ctx, &dto.LuaTrackRecoveryIn{
+		Key:           fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+		GroupID:       in.DriverID,
+		Mileage:       drivingMileage,
+		FirstAt:       orderInfoOut.DrivingAt,
+		LastLongitude: lastLongitude,
+		LastLatitude:  lastLatitude,
+		LastAt:        gtime.NewFromTimeStamp(lastTimestamp),
+		RecoveryAt:    in.RecoveryAt,
+		TTL:           constant.OrderTrackTTL,
+	}); err != nil {
 		return
 	}
 

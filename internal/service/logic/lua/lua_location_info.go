@@ -34,7 +34,9 @@ var locationInfoScript = redis.NewScript(`
 //   - out.Latitude: 纬度
 //   - err: 错误
 func (l *Lua) LocationInfo(ctx context.Context, in *dto.LuaLocationInfoIn) (out *dto.LuaLocationInfoOut, err error) {
-	values, err := locationInfoScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{in.Key}).Slice()
+	values, err := locationInfoScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{
+		in.Key,
+	}).Slice()
 	if err != nil {
 		return
 	}
