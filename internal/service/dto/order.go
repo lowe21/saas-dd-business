@@ -721,13 +721,10 @@ type (
 	OrderTrackRecoveryIn struct {
 		OrderID    string      // 订单编号
 		DriverID   string      // 司机编号
-		Longitude  float64     // 经度
-		Latitude   float64     // 纬度
-		Timestamp  int64       // 时间戳；单位：毫秒
 		RecoveryAt *gtime.Time // 恢复时间
 	}
 	OrderTrackRecoveryOut struct {
-		IsReady bool // 是否就绪；true=是，false=否
+		Status bool // 状态
 	}
 )
 

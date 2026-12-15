@@ -863,13 +863,10 @@ type (
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
 		//   - in.DriverID: 司机编号
-		//   - in.Longitude: 经度
-		//   - in.Latitude: 纬度
-		//   - in.Timestamp: 时间戳；单位：毫秒
 		//   - in.RecoveryAt: 恢复时间
 		//
 		// 返回:
-		//   - out.IsReady: 是否就绪；true=是，false=否
+		//   - out.Status: 状态
 		//   - err: 错误
 		TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn) (out *dto.OrderTrackRecoveryOut, err error)
 		// TrackSync 同步订单轨迹
