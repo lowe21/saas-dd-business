@@ -40,15 +40,14 @@ const (
 	OrderBillingInterval        = time.Minute
 	OrderBillingFallbackDelay   = 30 * time.Second
 	OrderTrackKeyFormat         = "%s:order:track:{%s}"
-	OrderTrackKey               = "order:track"
 	OrderTrackMaxGap            = 2 * time.Minute
 	OrderTrackMaxFuture         = 30 * time.Second
 	OrderTrackMaxSpeed          = 200.0 / 3.6
 	OrderTrackTTL               = 7 * 24 * time.Hour
-	OrderTrackSyncLimit         = 100
+	OrderTrackSyncLimit         = 10
 	OrderTrackArchiveLimit      = 10
 	OrderTrackArchiveRetryDelay = time.Minute
-	OrderTrackArchiveMaxBatches = 10
+	OrderTrackArchiveMaxBatches = 3
 )
 
 // 身份类型
