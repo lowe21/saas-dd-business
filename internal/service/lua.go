@@ -75,10 +75,20 @@ type (
 		//   - in.Limit: 限制
 		//
 		// 返回:
-		//   - out.Key: 键
 		//   - out.Points: 轨迹点
 		//   - err: 错误
 		TrackPoints(ctx context.Context, in *dto.LuaTrackPointsIn) (out *dto.LuaTrackPointsOut, err error)
+		// TrackPointsRemove 移除轨迹点
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Key: 键
+		//   - in.Raws: 未解析数据
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		TrackPointsRemove(ctx context.Context, in *dto.LuaTrackPointsRemoveIn) (out *dto.LuaTrackPointsRemoveOut, err error)
 		// TrackRecovery 轨迹恢复
 		//
 		// 参数:

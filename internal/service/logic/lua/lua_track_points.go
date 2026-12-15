@@ -42,7 +42,6 @@ var trackPointsScript = redis.NewScript(`
 //   - in.Limit: 限制
 //
 // 返回:
-//   - out.Key: 键
 //   - out.Points: 轨迹点
 //   - err: 错误
 func (l *Lua) TrackPoints(ctx context.Context, in *dto.LuaTrackPointsIn) (out *dto.LuaTrackPointsOut, err error) {
@@ -68,7 +67,6 @@ func (l *Lua) TrackPoints(ctx context.Context, in *dto.LuaTrackPointsIn) (out *d
 	}
 
 	return &dto.LuaTrackPointsOut{
-		Key:    in.Key + ":points",
 		Points: points,
 	}, nil
 }

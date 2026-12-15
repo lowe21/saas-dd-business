@@ -59,7 +59,6 @@ type (
 		Limit int    // 限制
 	}
 	LuaTrackPointsOut struct {
-		Key    string           // 键
 		Points []*LuaTrackPoint // 轨迹点
 	}
 	LuaTrackPoint struct {
@@ -71,6 +70,14 @@ type (
 		Timestamp int64   // 时间戳；单位：毫秒
 		Parsed    bool    // 是否已解析
 	}
+)
+
+type (
+	LuaTrackPointsRemoveIn struct {
+		Key  string   // 键
+		Raws []string // 未解析数据
+	}
+	LuaTrackPointsRemoveOut struct{}
 )
 
 type (

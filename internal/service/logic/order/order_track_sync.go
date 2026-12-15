@@ -48,7 +48,7 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	}
 	checkpoint := (*dto.LuaTrackPoint)(nil)
 	rows := make([]*do.OrderTrack, 0, len(points))
-	raws := make([]any, len(points))
+	raws := make([]string, len(points))
 
 	for i, point := range points {
 		if !point.Parsed || point.Timestamp <= 0 {
@@ -91,7 +91,10 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	}
 
 	if len(raws) > 0 {
-		if _, err = g.Redis().Do(ctx, "ZREM", append([]any{luaTrackPointsOut.Key}, raws...)...); err != nil {
+		if _, err = service.Lua().TrackPointsRemove(ctx, &dto.LuaTrackPointsRemoveIn{
+			Key:  fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+			Raws: raws,
+		}); err != nil {
 			return
 		}
 	}
