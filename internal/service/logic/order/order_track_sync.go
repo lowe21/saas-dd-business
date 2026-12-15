@@ -29,7 +29,7 @@ import (
 //   - err: 错误
 func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error) {
 	if gdb.TXFromCtx(ctx, dao.OrderTrack.Group()) != nil {
-		err = errcode.New(errcode.ErrOperationFailed, "同步订单轨迹不能在事务中进行")
+		err = errcode.New(errcode.ErrOperationFailed, "订单轨迹同步不能在事务中进行")
 		return
 	}
 
@@ -47,8 +47,8 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		points = points[:constant.OrderTrackSyncLimit]
 	}
 	data := make([]*do.OrderTrack, 0, len(points))
-	checkpoint := (*dto.LuaTrackPoint)(nil)
 	raws := make([]string, len(points))
+	checkpoint := (*dto.LuaTrackPoint)(nil)
 
 	for i, point := range points {
 		if !point.Parsed || point.Timestamp <= 0 {
@@ -77,23 +77,12 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		}
 	}
 
-	if checkpoint != nil {
-		if _, err = service.Lua().TrackCheckpoint(ctx, &dto.LuaTraceCheckpointIn{
-			Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
-			Mileage:   checkpoint.Mileage,
-			Longitude: checkpoint.Longitude,
-			Latitude:  checkpoint.Latitude,
-			Timestamp: checkpoint.Timestamp,
-			TTL:       constant.OrderTrackTTL,
-		}); err != nil {
-			return
-		}
-	}
-
 	if len(raws) > 0 {
-		if _, err = service.Lua().TrackPointsRemove(ctx, &dto.LuaTrackPointsRemoveIn{
-			Key:  fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
-			Raws: raws,
+		if _, err = service.Lua().TrackSync(ctx, &dto.LuaTrackSyncIn{
+			Key:        fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+			Raws:       raws,
+			Checkpoint: checkpoint,
+			TTL:        constant.OrderTrackTTL,
 		}); err != nil {
 			return
 		}

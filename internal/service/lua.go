@@ -78,17 +78,6 @@ type (
 		//   - out.Points: 轨迹点
 		//   - err: 错误
 		TrackPoints(ctx context.Context, in *dto.LuaTrackPointsIn) (out *dto.LuaTrackPointsOut, err error)
-		// TrackPointsRemove 移除轨迹点
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.Key: 键
-		//   - in.Raws: 未解析数据
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		TrackPointsRemove(ctx context.Context, in *dto.LuaTrackPointsRemoveIn) (out *dto.LuaTrackPointsRemoveOut, err error)
 		// TrackRecovery 轨迹恢复
 		//
 		// 参数:
@@ -128,6 +117,19 @@ type (
 		//   - out.RecoveryAt: 恢复时间
 		//   - err: 错误
 		TrackSave(ctx context.Context, in *dto.LuaTrackSaveIn) (out *dto.LuaTrackSaveOut, err error)
+		// TrackSync 轨迹同步
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Key: 键
+		//   - in.Raws: 原始数据
+		//   - in.Checkpoint: 检查点
+		//   - in.TTL: 有效期
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		TrackSync(ctx context.Context, in *dto.LuaTrackSyncIn) (out *dto.LuaTrackSyncOut, err error)
 	}
 )
 

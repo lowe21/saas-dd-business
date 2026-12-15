@@ -62,7 +62,7 @@ type (
 		Points []*LuaTrackPoint // 轨迹点
 	}
 	LuaTrackPoint struct {
-		Raw       string  // 未解析数据
+		Raw       string  // 原始数据
 		Mileage   float64 // 里程；单位：米
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
@@ -70,14 +70,6 @@ type (
 		Timestamp int64   // 时间戳；单位：毫秒
 		Parsed    bool    // 是否已解析
 	}
-)
-
-type (
-	LuaTrackPointsRemoveIn struct {
-		Key  string   // 键
-		Raws []string // 未解析数据
-	}
-	LuaTrackPointsRemoveOut struct{}
 )
 
 type (
@@ -119,4 +111,14 @@ type (
 		Latitude  float64 // 纬度
 		Timestamp int64   // 时间戳；单位：毫秒
 	}
+)
+
+type (
+	LuaTrackSyncIn struct {
+		Key        string         // 键
+		Raws       []string       // 原始数据
+		Checkpoint *LuaTrackPoint // 检查点
+		TTL        time.Duration  // 有效期
+	}
+	LuaTrackSyncOut struct{}
 )
