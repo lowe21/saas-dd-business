@@ -23,13 +23,10 @@ import (
 //   - ctx: 上下文
 //   - in.OrderID: 订单编号
 //   - in.DriverID: 司机编号
-//   - in.Longitude: 经度
-//   - in.Latitude: 纬度
-//   - in.Timestamp: 时间戳；单位：毫秒
 //   - in.RecoveryAt: 恢复时间
 //
 // 返回:
-//   - out.IsReady: 是否就绪；true=是，false=否
+//   - out.Status: 状态
 //   - err: 错误
 func (o *Order) TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn) (out *dto.OrderTrackRecoveryOut, err error) {
 	defer func() {
@@ -44,38 +41,30 @@ func (o *Order) TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn)
 	if err != nil || orderInfoOut == nil {
 		return
 	}
-	if orderInfoOut.DriverID != in.DriverID || orderInfoOut.Status != constant.OrderStatusDriving || orderInfoOut.DrivingAt.IsZero() {
+	if orderInfoOut.DriverID != in.DriverID || orderInfoOut.Status != constant.OrderStatusDriving || orderInfoOut.DrivingAt.IsZero() || orderInfoOut.DrivingAt.After(in.RecoveryAt) {
 		return
 	}
 
-	drivingTimestamp := orderInfoOut.DrivingAt.TimestampMilli()
-	recoveryTimestamp := in.RecoveryAt.TimestampMilli()
-	if recoveryTimestamp < drivingTimestamp {
-		return
-	}
-
-	drivingMileage := float64(0)
-	lastLongitude := float64(0)
-	lastLatitude := float64(0)
+	drivingMileage := 0.00
+	lastLongitude := 0.0
+	lastLatitude := 0.0
 	lastTimestamp := int64(0)
 
 	if err = model.Transaction[po.OrderTrack](ctx, dao.OrderTrack, func(ctx context.Context, _ gdb.TX) (err error) {
-		drivingMileage, err = model.Sum[po.OrderTrack](ctx, dao.OrderTrack, model.WithCondition(gdb.Map{
+		condition := gdb.Map{
 			dao.OrderTrack.OrderId:                   in.OrderID,
-			model.WhereGTE(dao.OrderTrack.Timestamp): drivingTimestamp,
-			model.WhereLTE(dao.OrderTrack.Timestamp): recoveryTimestamp,
-		}), model.WithColumn(dao.OrderTrack.Distance))
+			model.WhereGTE(dao.OrderTrack.Timestamp): orderInfoOut.DrivingAt.TimestampMilli(),
+			model.WhereLTE(dao.OrderTrack.Timestamp): in.RecoveryAt.TimestampMilli(),
+		}
+
+		drivingMileage, err = model.Sum[po.OrderTrack](ctx, dao.OrderTrack, model.WithCondition(condition), model.WithColumn(dao.OrderTrack.Distance))
 		if err != nil {
 			return
 		}
 
 		entities, err := model.FindAll[po.OrderTrack](ctx, dao.OrderTrack, model.WithFields(
 			dao.OrderTrack.Longitude, dao.OrderTrack.Latitude, dao.OrderTrack.Timestamp,
-		), model.WithCondition(gdb.Map{
-			dao.OrderTrack.OrderId:                   in.OrderID,
-			model.WhereGTE(dao.OrderTrack.Timestamp): drivingTimestamp,
-			model.WhereLTE(dao.OrderTrack.Timestamp): recoveryTimestamp,
-		}), model.WithOrder(
+		), model.WithCondition(condition), model.WithOrder(
 			dao.OrderTrack.Timestamp, model.Desc,
 		), model.WithLimit(1))
 		if err != nil {
@@ -106,6 +95,6 @@ func (o *Order) TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn)
 	}
 
 	return &dto.OrderTrackRecoveryOut{
-		IsReady: true,
+		Status: true,
 	}, nil
 }
