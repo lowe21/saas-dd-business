@@ -37,7 +37,7 @@ var trackSaveScript = redis.NewScript(`
 	timestamp = math.min(timestamp, nowMilliseconds)
 
 	if redis.call('EXISTS', KEYS[1]) == 0 then
-		return {statusNeedRecovery, timestamp}
+		return {statusNeedRecovery, nowMilliseconds}
 	end
 	local state = redis.call('HMGET', KEYS[1], 'group_id', 'mileage', 'timestamp', 'last_longitude', 'last_latitude', 'last_timestamp', 'finished')
 	if state[1] ~= ARGV[1] then
@@ -59,8 +59,13 @@ var trackSaveScript = redis.NewScript(`
 		end
 		return finishedSnapshot()
 	end
-	if finish and tonumber(state[6] or '0') > nowMilliseconds then
-		return {statusTimeNotSynced}
+
+	local prevTimestamp = tonumber(state[6] or '0')
+	if finish then
+		if prevTimestamp > nowMilliseconds then
+			return {statusTimeNotSynced}
+		end
+		timestamp = math.max(timestamp, prevTimestamp)
 	end
 
 	local function saveCheckpoint(mileage, lastLongitude, lastLatitude, lastTimestamp)
@@ -89,7 +94,6 @@ var trackSaveScript = redis.NewScript(`
 		return {statusFinished, finishedMileage, longitude, latitude, timestamp}
 	end
 
-	local prevTimestamp = tonumber(state[6] or '0')
 	if timestamp < tonumber(state[3]) or timestamp <= prevTimestamp then
 		return finishTrack()
 	end
@@ -111,6 +115,7 @@ var trackSaveScript = redis.NewScript(`
 		end
 	end
 
+	distance = tonumber(string.format('%.2f', distance))
 	local mileage = string.format('%.2f', tonumber(state[2] or '0') + distance)
 	redis.call('HSET', KEYS[1], 'mileage', mileage, 'last_longitude', longitude, 'last_latitude', latitude, 'last_timestamp', timestamp)
 	redis.call('ZADD', KEYS[2], timestamp, cjson.encode({mileage = tonumber(mileage), distance = distance, longitude = tonumber(longitude), latitude = tonumber(latitude), timestamp = timestamp}))

@@ -14,7 +14,7 @@ import (
 var trackMileageScript = redis.NewScript(`
 	local startTimestamp = tonumber(ARGV[1])
 	local endTimestamp = tonumber(ARGV[2])
-	local state = redis.call('HMGET', KEYS[1], 'mileage', 'last_timestamp', 'start_timestamp')
+	local state = redis.call('HMGET', KEYS[1], 'mileage', 'last_timestamp', 'timestamp')
 	local stateMileage = tonumber(state[1])
 	local stateTimestamp = tonumber(state[2])
 	if stateMileage and tonumber(state[3]) == startTimestamp and stateTimestamp and stateTimestamp >= startTimestamp and stateTimestamp <= endTimestamp then

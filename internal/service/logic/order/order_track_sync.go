@@ -46,26 +46,35 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 	if !status {
 		points = points[:constant.OrderTrackSyncLimit]
 	}
+	data := make([]*do.OrderTrack, 0, len(points))
 	checkpoint := (*dto.LuaTrackPoint)(nil)
-	rows := make([]*do.OrderTrack, 0, len(points))
 	raws := make([]string, len(points))
 
 	for i, point := range points {
 		if !point.Parsed || point.Timestamp <= 0 {
 			g.Log().Errorf(ctx, "order track point unparsable or timestamp invalid, order id: %s", in.OrderID)
 		} else {
-			if checkpoint == nil || point.Timestamp > checkpoint.Timestamp {
-				checkpoint = point
-			}
-			rows = append(rows, &do.OrderTrack{
+			data = append(data, &do.OrderTrack{
 				OrderId:   in.OrderID,
 				Longitude: point.Longitude,
 				Latitude:  point.Latitude,
 				Distance:  point.Distance,
 				Timestamp: point.Timestamp,
 			})
+			if checkpoint == nil || point.Timestamp > checkpoint.Timestamp {
+				checkpoint = point
+			}
 		}
 		raws[i] = point.Raw
+	}
+
+	if len(data) > 0 {
+		if err = model.Transaction[po.OrderTrack](ctx, dao.OrderTrack, func(ctx context.Context, tx gdb.TX) (err error) {
+			_, err = tx.InsertIgnore(dao.OrderTrack.Table(), data, constant.OrderTrackSyncLimit)
+			return
+		}); err != nil {
+			return
+		}
 	}
 
 	if checkpoint != nil {
@@ -76,15 +85,6 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 			Latitude:  checkpoint.Latitude,
 			Timestamp: checkpoint.Timestamp,
 			TTL:       constant.OrderTrackTTL,
-		}); err != nil {
-			return
-		}
-	}
-
-	if len(rows) > 0 {
-		if err = model.Transaction[po.OrderTrack](ctx, dao.OrderTrack, func(ctx context.Context, tx gdb.TX) (err error) {
-			_, err = tx.InsertIgnore(dao.OrderTrack.Table(), rows, constant.OrderTrackSyncLimit)
-			return
 		}); err != nil {
 			return
 		}
