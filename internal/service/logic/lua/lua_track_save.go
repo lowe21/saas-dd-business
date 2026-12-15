@@ -36,10 +36,10 @@ var trackSaveScript = redis.NewScript(`
 	end
 	timestamp = math.min(timestamp, nowMilliseconds)
 
-	if redis.call('EXISTS', KEYS[1]) == 0 then
+	local state = redis.call('HMGET', KEYS[1], 'group_id', 'mileage', 'timestamp', 'last_longitude', 'last_latitude', 'last_timestamp', 'finished')
+	if not state[1] then
 		return {statusNeedRecovery, nowMilliseconds}
 	end
-	local state = redis.call('HMGET', KEYS[1], 'group_id', 'mileage', 'timestamp', 'last_longitude', 'last_latitude', 'last_timestamp', 'finished')
 	if state[1] ~= ARGV[1] then
 		return {statusIgnored}
 	end
@@ -83,10 +83,10 @@ var trackSaveScript = redis.NewScript(`
 		if not finish then
 			return {statusProcessed}
 		end
-		local finishedMileage = redis.call('HGET', KEYS[1], 'mileage') or '0'
-		local finishedLongitude = redis.call('HGET', KEYS[1], 'last_longitude') or longitude
-		local finishedLatitude = redis.call('HGET', KEYS[1], 'last_latitude') or latitude
-		local lastTimestamp = redis.call('HGET', KEYS[1], 'last_timestamp') or '0'
+		local finishedMileage = state[2] or '0'
+		local finishedLongitude = state[4] or longitude
+		local finishedLatitude = state[5] or latitude
+		local lastTimestamp = state[6] or '0'
 		saveCheckpoint(finishedMileage, finishedLongitude, finishedLatitude, lastTimestamp)
 		redis.call('HSET', KEYS[1], 'finished', 1, 'finished_longitude', longitude, 'finished_latitude', latitude, 'finished_timestamp', timestamp)
 		redis.call('EXPIRE', KEYS[1], ttl)
@@ -122,6 +122,8 @@ var trackSaveScript = redis.NewScript(`
 	redis.call('EXPIRE', KEYS[1], ttl)
 	redis.call('EXPIRE', KEYS[2], ttl)
 	saveCheckpoint(mileage, longitude, latitude, timestamp)
+
+	state[2], state[4], state[5], state[6] = mileage, longitude, latitude, timestamp
 	return finishTrack()
 `)
 
