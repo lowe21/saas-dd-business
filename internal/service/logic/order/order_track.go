@@ -43,16 +43,13 @@ func (o *Order) Track(ctx context.Context, in *dto.OrderTrackIn) (out *dto.Order
 		orderTrackRecoveryOut, svcErr := service.Order().TrackRecovery(ctx, &dto.OrderTrackRecoveryIn{
 			OrderID:    in.OrderID,
 			DriverID:   in.DriverID,
-			Longitude:  in.Longitude,
-			Latitude:   in.Latitude,
-			Timestamp:  in.Timestamp,
 			RecoveryAt: luaTrackSaveOut.RecoveryAt,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
-		if orderTrackRecoveryOut.IsReady {
+		if orderTrackRecoveryOut.Status {
 			if _, err = service.Lua().TrackSave(ctx, &dto.LuaTrackSaveIn{
 				Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
 				GroupID:   in.DriverID,

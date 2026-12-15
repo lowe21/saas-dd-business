@@ -14,7 +14,9 @@ var trackCheckpointScript = redis.NewScript(`
 	local timestamp = tonumber(ARGV[4])
 	local prevTimestamp = tonumber(redis.call('HGET', KEYS[1], 'last_timestamp') or '0')
 	if timestamp > prevTimestamp then
-		redis.call('HSET', KEYS[1], 'mileage', ARGV[1], 'last_longitude', ARGV[2], 'last_latitude', ARGV[3], 'last_timestamp', ARGV[4])
+		local longitude = string.format('%.6f', tonumber(ARGV[2]))
+		local latitude = string.format('%.6f', tonumber(ARGV[3]))
+		redis.call('HSET', KEYS[1], 'mileage', ARGV[1], 'last_longitude', longitude, 'last_latitude', latitude, 'last_timestamp', ARGV[4])
 	end
 	redis.call('EXPIRE', KEYS[1], tonumber(ARGV[5]))
 	return 1

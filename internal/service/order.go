@@ -828,7 +828,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		TrackArchive(ctx context.Context, _ *dto.OrderTrackArchiveIn) (out *dto.OrderTrackArchiveOut, err error)
-		// TrackFinish 订单轨迹结束
+		// TrackFinish 订单轨迹完成
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -857,7 +857,7 @@ type (
 		//   - out.DrivingMileage: 行驶里程；单位：米
 		//   - err: 错误
 		TrackMileage(ctx context.Context, in *dto.OrderTrackMileageIn) (out *dto.OrderTrackMileageOut, err error)
-		// TrackRecovery 恢复订单轨迹
+		// TrackRecovery 订单轨迹恢复
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -869,14 +869,14 @@ type (
 		//   - out.Status: 状态
 		//   - err: 错误
 		TrackRecovery(ctx context.Context, in *dto.OrderTrackRecoveryIn) (out *dto.OrderTrackRecoveryOut, err error)
-		// TrackSync 同步订单轨迹
+		// TrackSync 订单轨迹同步
 		//
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.OrderID: 订单编号
 		//
 		// 返回:
-		//   - out.Status: 状态；true=同步完成，false=同步未完成
+		//   - out.Status: 状态
 		//   - err: 错误
 		TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error)
 		// WaitingByDriver 司机等候

@@ -54,6 +54,26 @@ type (
 )
 
 type (
+	LuaTrackPointsIn struct {
+		Key   string // 键
+		Limit int    // 限制
+	}
+	LuaTrackPointsOut struct {
+		Key    string           // 键
+		Points []*LuaTrackPoint // 轨迹点
+	}
+	LuaTrackPoint struct {
+		Raw       string  // 未解析数据
+		Mileage   float64 // 里程；单位：米
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Distance  float64 // 距离；单位：米
+		Timestamp int64   // 时间戳；单位：毫秒
+		Parsed    bool    // 是否已解析
+	}
+)
+
+type (
 	LuaTrackRecoveryIn struct {
 		Key           string        // 键
 		GroupID       string        // 分组编号

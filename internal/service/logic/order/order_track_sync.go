@@ -18,14 +18,14 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// TrackSync 同步订单轨迹
+// TrackSync 订单轨迹同步
 //
 // 参数:
 //   - ctx: 上下文
 //   - in.OrderID: 订单编号
 //
 // 返回:
-//   - out.Status: 状态；true=同步完成，false=同步未完成
+//   - out.Status: 状态
 //   - err: 错误
 func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error) {
 	if gdb.TXFromCtx(ctx, dao.OrderTrack.Group()) != nil {
@@ -33,43 +33,52 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		return
 	}
 
-	key := g.Server().GetName() + ":" + constant.OrderTrackKey + ":{" + in.OrderID + "}:points"
-
-	value, err := g.Redis().Do(ctx, "ZRANGE", key, "-inf", "+inf", "BYSCORE", "LIMIT", 0, constant.OrderTrackSyncLimit+1)
+	luaTrackPointsOut, err := service.Lua().TrackPoints(ctx, &dto.LuaTrackPointsIn{
+		Key:   fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+		Limit: constant.OrderTrackSyncLimit + 1,
+	})
 	if err != nil {
 		return
 	}
 
-	list := value.Vars()
-	status := len(list) <= constant.OrderTrackSyncLimit
+	points := luaTrackPointsOut.Points
+	status := len(points) <= constant.OrderTrackSyncLimit
 	if !status {
-		list = list[:constant.OrderTrackSyncLimit]
+		points = points[:constant.OrderTrackSyncLimit]
 	}
-	rows := make([]*do.OrderTrack, 0, len(list))
-	checkpoint := (*dto.OrderTrackSyncPoint)(nil)
-	points := make([]any, len(list))
+	checkpoint := (*dto.LuaTrackPoint)(nil)
+	rows := make([]*do.OrderTrack, 0, len(points))
+	raws := make([]any, len(points))
 
-	for i, item := range list {
-		points[i] = item.Val()
-		point := &dto.OrderTrackSyncPoint{}
-		if item.Scan(point) != nil {
-			g.Log().Errorf(ctx, "order track point unparsable, order id: %s", in.OrderID)
-			continue
+	for i, point := range points {
+		if !point.Parsed || point.Timestamp <= 0 {
+			g.Log().Errorf(ctx, "order track point unparsable or timestamp invalid, order id: %s", in.OrderID)
+		} else {
+			if checkpoint == nil || point.Timestamp > checkpoint.Timestamp {
+				checkpoint = point
+			}
+			rows = append(rows, &do.OrderTrack{
+				OrderId:   in.OrderID,
+				Longitude: point.Longitude,
+				Latitude:  point.Latitude,
+				Distance:  point.Distance,
+				Timestamp: point.Timestamp,
+			})
 		}
-		if point.Timestamp <= 0 {
-			g.Log().Errorf(ctx, "order track point timestamp invalid, order id: %s", in.OrderID)
-			continue
+		raws[i] = point.Raw
+	}
+
+	if checkpoint != nil {
+		if _, err = service.Lua().TrackCheckpoint(ctx, &dto.LuaTraceCheckpointIn{
+			Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
+			Mileage:   checkpoint.Mileage,
+			Longitude: checkpoint.Longitude,
+			Latitude:  checkpoint.Latitude,
+			Timestamp: checkpoint.Timestamp,
+			TTL:       constant.OrderTrackTTL,
+		}); err != nil {
+			return
 		}
-		if checkpoint == nil || point.Timestamp > checkpoint.Timestamp {
-			checkpoint = point
-		}
-		rows = append(rows, &do.OrderTrack{
-			OrderId:   in.OrderID,
-			Longitude: point.Longitude,
-			Latitude:  point.Latitude,
-			Distance:  point.Distance,
-			Timestamp: point.Timestamp,
-		})
 	}
 
 	if len(rows) > 0 {
@@ -81,21 +90,8 @@ func (o *Order) TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *d
 		}
 	}
 
-	if checkpoint != nil {
-		if _, err = service.Lua().TrackCheckpoint(ctx, &dto.LuaTraceCheckpointIn{
-			Key:       fmt.Sprintf(constant.OrderTrackKeyFormat, g.Server().GetName(), in.OrderID),
-			Mileage:   checkpoint.DrivingMileage,
-			Longitude: checkpoint.Longitude,
-			Latitude:  checkpoint.Latitude,
-			Timestamp: checkpoint.Timestamp,
-			TTL:       constant.OrderTrackTTL,
-		}); err != nil {
-			return
-		}
-	}
-
-	if len(points) > 0 {
-		if _, err = g.Redis().Do(ctx, "ZREM", append([]any{key}, points...)...); err != nil {
+	if len(raws) > 0 {
+		if _, err = g.Redis().Do(ctx, "ZREM", append([]any{luaTrackPointsOut.Key}, raws...)...); err != nil {
 			return
 		}
 	}

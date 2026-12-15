@@ -67,6 +67,18 @@ type (
 		//   - out.Status: 状态
 		//   - err: 错误
 		TrackMileage(ctx context.Context, in *dto.LuaTrackMileageIn) (out *dto.LuaTrackMileageOut, err error)
+		// TrackPoints 轨迹点
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Key: 键
+		//   - in.Limit: 限制
+		//
+		// 返回:
+		//   - out.Key: 键
+		//   - out.Points: 轨迹点
+		//   - err: 错误
+		TrackPoints(ctx context.Context, in *dto.LuaTrackPointsIn) (out *dto.LuaTrackPointsOut, err error)
 		// TrackRecovery 轨迹恢复
 		//
 		// 参数:

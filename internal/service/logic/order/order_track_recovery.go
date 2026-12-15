@@ -17,7 +17,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// TrackRecovery 恢复订单轨迹
+// TrackRecovery 订单轨迹恢复
 //
 // 参数:
 //   - ctx: 上下文

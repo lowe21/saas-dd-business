@@ -47,6 +47,8 @@ var trackRecoverScript = redis.NewScript(`
 		end
 	end
 
+	lastLongitude = string.format('%.6f', tonumber(lastLongitude))
+	lastLatitude = string.format('%.6f', tonumber(lastLatitude))
 	redis.call('HSET', KEYS[1], 'group_id', ARGV[1], 'mileage', mileage, 'timestamp', ARGV[3], 'last_longitude', lastLongitude, 'last_latitude', lastLatitude, 'last_timestamp', lastTimestamp, 'finished', 0)
 	redis.call('EXPIRE', KEYS[1], tonumber(ARGV[8]))
 	if lastTimestamp > tonumber(redis.call('HGET', KEYS[3], 'last_timestamp') or '0') then

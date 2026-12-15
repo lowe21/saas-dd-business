@@ -13,7 +13,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// TrackFinish 订单轨迹结束
+// TrackFinish 订单轨迹完成
 //
 // 参数:
 //   - ctx: 上下文
@@ -49,16 +49,13 @@ func (o *Order) TrackFinish(ctx context.Context, in *dto.OrderTrackFinishIn) (ou
 		orderTrackRecoveryOut, svcErr := service.Order().TrackRecovery(ctx, &dto.OrderTrackRecoveryIn{
 			OrderID:    in.OrderID,
 			DriverID:   in.DriverID,
-			Longitude:  in.Longitude,
-			Latitude:   in.Latitude,
-			Timestamp:  in.Timestamp,
 			RecoveryAt: luaTrackSaveOut.RecoveryAt,
 		})
 		if svcErr != nil {
 			err = svcErr
 			return
 		}
-		if !orderTrackRecoveryOut.IsReady {
+		if !orderTrackRecoveryOut.Status {
 			err = errcode.ErrOperationFailed
 			return
 		}

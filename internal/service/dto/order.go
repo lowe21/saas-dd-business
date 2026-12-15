@@ -733,7 +733,7 @@ type (
 		OrderID string // 订单编号
 	}
 	OrderTrackSyncOut struct {
-		Status bool // 状态；true=同步完成，false=同步未完成
+		Status bool // 状态
 	}
 	OrderTrackSyncPoint struct {
 		DrivingMileage float64 // 行驶里程；单位：米
