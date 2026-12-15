@@ -48,8 +48,6 @@ func (o *Order) TrackArchive(ctx context.Context, _ *dto.OrderTrackArchiveIn) (o
 		}
 
 		for _, entity := range entities {
-			id = entity.Id
-
 			if modErr = model.UpdateOneOrFail[po.OrderTrackArchive](ctx, dao.OrderTrackArchive, &do.OrderTrackArchive{
 				NextAt: gtime.Now().Add(constant.OrderTrackArchiveRetryDelay),
 			}, model.WithUK(gdb.Map{
@@ -81,6 +79,8 @@ func (o *Order) TrackArchive(ctx context.Context, _ *dto.OrderTrackArchiveIn) (o
 				break
 			}
 		}
+
+		id = entities[len(entities)-1].Id
 	}
 
 	return &dto.OrderTrackArchiveOut{}, nil
