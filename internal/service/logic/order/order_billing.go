@@ -56,17 +56,10 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 	switch orderInfoOut.Status {
 	case constant.OrderStatusAccepted, constant.OrderStatusGoingOrigin, constant.OrderStatusArrivedOrigin, constant.OrderStatusWaiting, constant.OrderStatusDriving:
 		if orderInfoOut.Status == constant.OrderStatusDriving {
-			for {
-				orderTrackSyncOut, svcErr := service.Order().TrackSync(ctx, &dto.OrderTrackSyncIn{
-					OrderID: in.OrderID,
-				})
-				if svcErr != nil {
-					err = svcErr
-					return
-				}
-				if orderTrackSyncOut.Status {
-					break
-				}
+			if _, err = service.Order().TrackSync(ctx, &dto.OrderTrackSyncIn{
+				OrderID: in.OrderID,
+			}); err != nil {
+				return
 			}
 		}
 
@@ -109,12 +102,13 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 				return
 			}
 
-			err = model.UpdateOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, gdb.Map{
-				dao.OrderBillingSchedule.NextAt: nextAt,
+			err = model.UpdateOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, &do.OrderBillingSchedule{
+				NextAt:  nextAt,
+				Version: model.Increment(dao.OrderBillingSchedule.Version, 1),
 			}, model.WithUK(gdb.Map{
 				dao.OrderBillingSchedule.OrderId: in.OrderID,
 			}), model.WithCondition(gdb.Map{
-				dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
+				dao.OrderBillingSchedule.Version: orderBillingScheduleInfoOut.Version,
 			}))
 			return
 		}, model.WithTXRetries(1)); err != nil {
@@ -161,7 +155,7 @@ func (o *Order) Billing(ctx context.Context, in *dto.OrderBillingIn) (out *dto.O
 		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		}), model.WithCondition(gdb.Map{
-			dao.OrderBillingSchedule.NextAt: orderBillingScheduleInfoOut.NextAt,
+			dao.OrderBillingSchedule.Version: orderBillingScheduleInfoOut.Version,
 		})); err != nil {
 			return
 		}
