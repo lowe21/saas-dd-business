@@ -87,11 +87,11 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			return
 		}
 		if orderModeInfoOut.IsUploadAroundPhoto && in.LeftPhoto == "" {
-			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆左侧照片")
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆左面照片")
 			return
 		}
 		if orderModeInfoOut.IsUploadAroundPhoto && in.RightPhoto == "" {
-			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆右侧照片")
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆右面照片")
 			return
 		}
 		if orderModeInfoOut.IsUploadPlatePhoto && in.PlatePhoto == "" {

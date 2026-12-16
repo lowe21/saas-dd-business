@@ -653,6 +653,49 @@ type (
 )
 
 type (
+	OrderPhotoInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderPhotoInfoOut struct {
+		Before *OrderPhotoInfo // 服务前
+		After  *OrderPhotoInfo // 服务后
+	}
+	OrderPhotoInfo struct {
+		FrontPhoto     string // 车辆前面照片
+		BackPhoto      string // 车辆后面照片
+		LeftPhoto      string // 车辆左面照片
+		RightPhoto     string // 车辆右面照片
+		PlatePhoto     string // 车牌照片
+		VinPhoto       string // 车架号照片
+		DashboardPhoto string // 仪表照片
+		InteriorPhoto  string // 内饰照片
+		TrunkPhoto     string // 后备箱照片
+	}
+)
+
+type (
+	OrderPhotoInfoByDriverIn struct {
+		DriverID string // 司机编号
+		OrderID  string // 订单编号
+	}
+	OrderPhotoInfoByDriverOut struct {
+		Before *OrderPhotoInfo // 服务前
+		After  *OrderPhotoInfo // 服务后
+	}
+)
+
+type (
+	OrderPhotoInfoByUserIn struct {
+		UserID  string // 用户编号
+		OrderID string // 订单编号
+	}
+	OrderPhotoInfoByUserOut struct {
+		Before *OrderPhotoInfo // 服务前
+		After  *OrderPhotoInfo // 服务后
+	}
+)
+
+type (
 	OrderRealtimeInfoByDriverIn struct {
 		DriverID string // 司机编号
 		OrderID  string // 订单编号

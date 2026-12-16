@@ -23,8 +23,8 @@ type OrderPhoto struct {
 	BeforeTrunkPhoto     string      `json:"before_trunk_photo"     orm:"before_trunk_photo"     ` // 服务前后备箱照片
 	AfterFrontPhoto      string      `json:"after_front_photo"      orm:"after_front_photo"      ` // 服务后车辆前面照片
 	AfterBackPhoto       string      `json:"after_back_photo"       orm:"after_back_photo"       ` // 服务后车辆后面照片
-	AfterLeftPhoto       string      `json:"after_left_photo"       orm:"after_left_photo"       ` // 服务后车辆左侧照片
-	AfterRightPhoto      string      `json:"after_right_photo"      orm:"after_right_photo"      ` // 服务后车辆右侧照片
+	AfterLeftPhoto       string      `json:"after_left_photo"       orm:"after_left_photo"       ` // 服务后车辆左面照片
+	AfterRightPhoto      string      `json:"after_right_photo"      orm:"after_right_photo"      ` // 服务后车辆右面照片
 	AfterPlatePhoto      string      `json:"after_plate_photo"      orm:"after_plate_photo"      ` // 服务后车牌照片
 	AfterVinPhoto        string      `json:"after_vin_photo"        orm:"after_vin_photo"        ` // 服务后车架号照片
 	AfterDashboardPhoto  string      `json:"after_dashboard_photo"  orm:"after_dashboard_photo"  ` // 服务后仪表照片

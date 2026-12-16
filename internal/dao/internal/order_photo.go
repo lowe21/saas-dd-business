@@ -34,8 +34,8 @@ type OrderPhotoColumns struct {
 	BeforeTrunkPhoto     string // 服务前后备箱照片
 	AfterFrontPhoto      string // 服务后车辆前面照片
 	AfterBackPhoto       string // 服务后车辆后面照片
-	AfterLeftPhoto       string // 服务后车辆左侧照片
-	AfterRightPhoto      string // 服务后车辆右侧照片
+	AfterLeftPhoto       string // 服务后车辆左面照片
+	AfterRightPhoto      string // 服务后车辆右面照片
 	AfterPlatePhoto      string // 服务后车牌照片
 	AfterVinPhoto        string // 服务后车架号照片
 	AfterDashboardPhoto  string // 服务后仪表照片

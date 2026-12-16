@@ -797,6 +797,41 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		PendingAcceptNoticeByDriver(ctx context.Context, in *dto.OrderPendingAcceptNoticeByDriverIn) (out *dto.OrderPendingAcceptNoticeByDriverOut, err error)
+		// PhotoInfo 订单照片信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.Before: 服务前
+		//   - out.After: 服务后
+		//   - err: 错误
+		PhotoInfo(ctx context.Context, in *dto.OrderPhotoInfoIn) (out *dto.OrderPhotoInfoOut, err error)
+		// PhotoInfoByDriver 订单照片信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.Before: 服务前
+		//   - out.After: 服务后
+		//   - err: 错误
+		PhotoInfoByDriver(ctx context.Context, in *dto.OrderPhotoInfoByDriverIn) (out *dto.OrderPhotoInfoByDriverOut, err error)
+		// PhotoInfoByUser 订单照片信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.Before: 服务前
+		//   - out.After: 服务后
+		//   - err: 错误
+		PhotoInfoByUser(ctx context.Context, in *dto.OrderPhotoInfoByUserIn) (out *dto.OrderPhotoInfoByUserOut, err error)
 		// RealTimeInfoByDriver 司机订单实时信息
 		//
 		// 参数:
