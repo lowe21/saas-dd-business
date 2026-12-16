@@ -20,7 +20,7 @@ var locationInfoScript = redis.NewScript(`
 	if not longitude or not latitude then
 		return {0, 0, 0}
 	end
-	return {1, longitude, latitude}
+	return {1, values[1], values[2]}
 `)
 
 // LocationInfo 位置信息
