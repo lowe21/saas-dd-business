@@ -146,7 +146,8 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		}
 
 		if err = model.UpdateOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, &do.OrderBillingSchedule{
-			NextAt: now,
+			NextAt:  now,
+			Version: model.Increment(dao.OrderBillingSchedule.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		})); err != nil {
