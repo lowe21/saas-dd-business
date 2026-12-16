@@ -19,6 +19,7 @@ type File struct {
 	OriginalName string      `json:"original_name" orm:"original_name" ` // 原文件名
 	Size         int64       `json:"size"          orm:"size"          ` // 大小；单位：字节
 	MimeType     string      `json:"mime_type"     orm:"mime_type"     ` // MIME类型
+	IsUsed       int         `json:"is_used"       orm:"is_used"       ` // 是否已使用；0=否，1=是
 	CreatedAt    *gtime.Time `json:"created_at"    orm:"created_at"    ` // 创建时间
 	UpdatedAt    *gtime.Time `json:"updated_at"    orm:"updated_at"    ` // 更新时间
 	Version      int         `json:"version"       orm:"version"       ` // 版本

@@ -24,6 +24,15 @@ import (
 //   - ctx: 上下文
 //   - in.DriverID: 司机编号
 //   - in.OrderID: 订单编号
+//   - in.FrontPhoto: 车辆前面照片
+//   - in.BackPhoto: 车辆后面照片
+//   - in.LeftPhoto: 车辆左侧照片
+//   - in.RightPhoto: 车辆右侧照片
+//   - in.PlatePhoto: 车牌照片
+//   - in.VinPhoto: 车架号照片
+//   - in.DashboardPhoto: 仪表照片
+//   - in.InteriorPhoto: 内饰照片
+//   - in.TrunkPhoto: 后备箱照片
 //   - in.Longitude: 经度
 //   - in.Latitude: 纬度
 //
@@ -56,6 +65,51 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
 		}
 		return
+	}
+
+	orderModeInfoOut, err := service.Order().ModeInfoOrNil(ctx, &dto.OrderModeInfoIn{
+		ModeID: orderInfoOut.ModeID,
+	})
+	if err != nil {
+		return
+	}
+	if orderModeInfoOut != nil {
+		if orderModeInfoOut.IsUploadAroundPhoto && in.FrontPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆前面照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadAroundPhoto && in.BackPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆后面照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadAroundPhoto && in.LeftPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆左侧照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadAroundPhoto && in.RightPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆右侧照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadPlatePhoto && in.PlatePhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车牌照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadVinPhoto && in.VinPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车架号照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadDashboardPhoto && in.DashboardPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传仪表照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadInteriorPhoto && in.InteriorPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传内饰照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadTrunkPhoto && in.TrunkPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传后备箱照片")
+			return
+		}
 	}
 
 	now := gtime.Now()
@@ -112,6 +166,24 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			return
 		}
 
+		if _, err = model.Insert[po.OrderPhoto](ctx, dao.OrderPhoto, &do.OrderPhoto{
+			OrderId:              in.OrderID,
+			BeforeFrontPhoto:     in.FrontPhoto,
+			BeforeBackPhoto:      in.BackPhoto,
+			BeforeLeftPhoto:      in.LeftPhoto,
+			BeforeRightPhoto:     in.RightPhoto,
+			BeforePlatePhoto:     in.PlatePhoto,
+			BeforeVinPhoto:       in.VinPhoto,
+			BeforeDashboardPhoto: in.DashboardPhoto,
+			BeforeInteriorPhoto:  in.InteriorPhoto,
+			BeforeTrunkPhoto:     in.TrunkPhoto,
+			CreatedAt:            now,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.OrderPhoto.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
 		if _, err = model.Insert[po.OrderTrack](ctx, dao.OrderTrack, &do.OrderTrack{
 			OrderId:   in.OrderID,
 			Longitude: in.Longitude,
@@ -124,7 +196,7 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			return
 		}
 
-		err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 			Status:  constant.DriverWorkStatusDriving,
 			Version: model.Increment(dao.DriverWork.Version, 1),
 		}, model.WithUK(gdb.Map{
@@ -132,7 +204,22 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		}), model.WithCondition(gdb.Map{
 			dao.DriverWork.OrderId: in.OrderID,
 			dao.DriverWork.Status:  []string{constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting},
-		}))
+		})); err != nil {
+			return
+		}
+
+		for _, fileID := range []string{in.FrontPhoto, in.BackPhoto, in.LeftPhoto, in.RightPhoto, in.PlatePhoto, in.VinPhoto, in.DashboardPhoto, in.InteriorPhoto, in.TrunkPhoto} {
+			if fileID == "" {
+				continue
+			}
+			if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
+				IsUsed: true,
+			}, model.WithUK(gdb.Map{
+				dao.File.FileId: fileID,
+			})); err != nil {
+				return
+			}
+		}
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {

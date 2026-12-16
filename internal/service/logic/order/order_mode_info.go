@@ -28,6 +28,12 @@ import (
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+//   - out.IsUploadAroundPhoto: 是否上传车辆四周照片
+//   - out.IsUploadPlatePhoto: 是否上传车牌照片
+//   - out.IsUploadVinPhoto: 是否上传车架号照片
+//   - out.IsUploadDashboardPhoto: 是否上传仪表照片
+//   - out.IsUploadInteriorPhoto: 是否上传内饰照片
+//   - out.IsUploadTrunkPhoto: 是否上传后备箱照片
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 版本
@@ -56,6 +62,12 @@ func (o *Order) ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+//   - out.IsUploadAroundPhoto: 是否上传车辆四周照片
+//   - out.IsUploadPlatePhoto: 是否上传车牌照片
+//   - out.IsUploadVinPhoto: 是否上传车架号照片
+//   - out.IsUploadDashboardPhoto: 是否上传仪表照片
+//   - out.IsUploadInteriorPhoto: 是否上传内饰照片
+//   - out.IsUploadTrunkPhoto: 是否上传后备箱照片
 //   - out.IsDefault: 是否默认
 //   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 版本
@@ -76,13 +88,19 @@ func (o *Order) ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out
 	}
 
 	return &dto.OrderModeInfoOut{
-		RegionID:        entity.RegionId,
-		ModeName:        entity.ModeName,
-		RuleDetails:     ruleDetails,
-		DirectionPolicy: entity.DirectionPolicy,
-		DispatchPolicy:  entity.DispatchPolicy,
-		IsDefault:       gconv.Bool(entity.IsDefault),
-		Status:          gconv.Bool(entity.Status),
-		Version:         entity.Version,
+		RegionID:               entity.RegionId,
+		ModeName:               entity.ModeName,
+		RuleDetails:            ruleDetails,
+		DirectionPolicy:        entity.DirectionPolicy,
+		DispatchPolicy:         entity.DispatchPolicy,
+		IsUploadAroundPhoto:    gconv.Bool(entity.IsUploadAroundPhoto),
+		IsUploadPlatePhoto:     gconv.Bool(entity.IsUploadPlatePhoto),
+		IsUploadVinPhoto:       gconv.Bool(entity.IsUploadVinPhoto),
+		IsUploadDashboardPhoto: gconv.Bool(entity.IsUploadDashboardPhoto),
+		IsUploadInteriorPhoto:  gconv.Bool(entity.IsUploadInteriorPhoto),
+		IsUploadTrunkPhoto:     gconv.Bool(entity.IsUploadTrunkPhoto),
+		IsDefault:              gconv.Bool(entity.IsDefault),
+		Status:                 gconv.Bool(entity.Status),
+		Version:                entity.Version,
 	}, nil
 }

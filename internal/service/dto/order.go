@@ -214,11 +214,20 @@ type (
 
 type (
 	OrderConfirmFeeByDriverIn struct {
-		DriverID      string  // 司机编号
-		OrderID       string  // 订单编号
-		OtherFee      float64 // 其他费用；单位：元
-		FeeDescribe   string  // 费用描述
-		PaymentMethod string  // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
+		DriverID       string  // 司机编号
+		OrderID        string  // 订单编号
+		FrontPhoto     string  // 车辆前面照片
+		BackPhoto      string  // 车辆后面照片
+		LeftPhoto      string  // 车辆左侧照片
+		RightPhoto     string  // 车辆右侧照片
+		PlatePhoto     string  // 车牌照片
+		VinPhoto       string  // 车架号照片
+		DashboardPhoto string  // 仪表照片
+		InteriorPhoto  string  // 内饰照片
+		TrunkPhoto     string  // 后备箱照片
+		OtherFee       float64 // 其他费用；单位：元
+		FeeDescribe    string  // 费用描述
+		PaymentMethod  string  // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 	}
 	OrderConfirmFeeByDriverOut struct{}
 )
@@ -328,10 +337,19 @@ type (
 
 type (
 	OrderDrivingByDriverIn struct {
-		DriverID  string  // 司机编号
-		OrderID   string  // 订单编号
-		Longitude float64 // 经度
-		Latitude  float64 // 纬度
+		DriverID       string  // 司机编号
+		OrderID        string  // 订单编号
+		FrontPhoto     string  // 车辆前面照片
+		BackPhoto      string  // 车辆后面照片
+		LeftPhoto      string  // 车辆左侧照片
+		RightPhoto     string  // 车辆右侧照片
+		PlatePhoto     string  // 车牌照片
+		VinPhoto       string  // 车架号照片
+		DashboardPhoto string  // 仪表照片
+		InteriorPhoto  string  // 内饰照片
+		TrunkPhoto     string  // 后备箱照片
+		Longitude      float64 // 经度
+		Latitude       float64 // 纬度
 	}
 	OrderDrivingByDriverOut struct{}
 )
@@ -463,6 +481,7 @@ type (
 		EndAddress           string      // 结束地
 		EndLongitude         float64     // 结束地经度
 		EndLatitude          float64     // 结束地纬度
+		ModeID               string      // 模式编号
 		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		PaymentAmount        float64     // 支付金额；单位：元
 		TotalAmount          float64     // 总金额；单位：元
@@ -570,14 +589,20 @@ type (
 		ModeID string // 模式编号
 	}
 	OrderModeInfoOut struct {
-		RegionID        string               // 区域编号
-		ModeName        string               // 模型名称
-		RuleDetails     []*OrderModeRuleItem // 规则明细
-		DirectionPolicy string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		DispatchPolicy  string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
-		IsDefault       bool                 // 是否默认
-		Status          bool                 // 状态；true=启用，false=禁用
-		Version         int                  // 版本
+		RegionID               string               // 区域编号
+		ModeName               string               // 模型名称
+		RuleDetails            []*OrderModeRuleItem // 规则明细
+		DirectionPolicy        string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		DispatchPolicy         string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+		IsUploadAroundPhoto    bool                 // 是否上传车辆四周照片
+		IsUploadPlatePhoto     bool                 // 是否上传车牌照片
+		IsUploadVinPhoto       bool                 // 是否上传车架号照片
+		IsUploadDashboardPhoto bool                 // 是否上传仪表照片
+		IsUploadInteriorPhoto  bool                 // 是否上传内饰照片
+		IsUploadTrunkPhoto     bool                 // 是否上传后备箱照片
+		IsDefault              bool                 // 是否默认
+		Status                 bool                 // 状态；true=启用，false=禁用
+		Version                int                  // 版本
 	}
 	OrderModeRuleItem struct {
 		StartTime                      string  // 开始时间
@@ -633,14 +658,22 @@ type (
 		OrderID  string // 订单编号
 	}
 	OrderRealtimeInfoByDriverOut struct {
-		OriginAddress        string  // 出发地
-		OriginLongitude      float64 // 出发地经度
-		OriginLatitude       float64 // 出发地纬度
-		DestinationAddress   string  // 目的地
-		DestinationLongitude float64 // 目的地经度
-		DestinationLatitude  float64 // 目的地纬度
-		TotalAmount          float64 // 总金额；单位：元
-		Status               string  // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		OriginAddress          string  // 出发地
+		OriginLongitude        float64 // 出发地经度
+		OriginLatitude         float64 // 出发地纬度
+		DestinationAddress     string  // 目的地
+		DestinationLongitude   float64 // 目的地经度
+		DestinationLatitude    float64 // 目的地纬度
+		ModeName               string  // 模式名称
+		DirectionPolicy        string  // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		IsUploadAroundPhoto    bool    // 是否上传车辆四周照片
+		IsUploadPlatePhoto     bool    // 是否上传车牌照片
+		IsUploadVinPhoto       bool    // 是否上传车架号照片
+		IsUploadDashboardPhoto bool    // 是否上传仪表照片
+		IsUploadInteriorPhoto  bool    // 是否上传内饰照片
+		IsUploadTrunkPhoto     bool    // 是否上传后备箱照片
+		TotalAmount            float64 // 总金额；单位：元
+		Status                 string  // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 	}
 )
 

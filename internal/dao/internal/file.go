@@ -30,6 +30,7 @@ type FileColumns struct {
 	OriginalName string // 原文件名
 	Size         string // 大小；单位：字节
 	MimeType     string // MIME类型
+	IsUsed       string // 是否已使用；0=否，1=是
 	CreatedAt    string // 创建时间
 	UpdatedAt    string // 更新时间
 	Version      string // 版本
@@ -46,6 +47,7 @@ var fileColumns = FileColumns{
 	OriginalName: "original_name",
 	Size:         "size",
 	MimeType:     "mime_type",
+	IsUsed:       "is_used",
 	CreatedAt:    "created_at",
 	UpdatedAt:    "updated_at",
 	Version:      "version",

@@ -21,34 +21,46 @@ type OrderModeDao struct {
 
 // OrderModeColumns defines and stores column names for the table dd_order_mode.
 type OrderModeColumns struct {
-	Id              string // 自增编号
-	ModeId          string // 模式编号
-	RegionId        string // 区域编号
-	ModeName        string // 模式名称
-	RuleDetails     string // 规则明细
-	DirectionPolicy string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-	DispatchPolicy  string // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
-	IsDefault       string // 是否默认；0=否，1=是
-	Status          string // 状态；0=禁用，1=启用
-	CreatedAt       string // 创建时间
-	UpdatedAt       string // 更新时间
-	Version         string // 版本
+	Id                     string // 自增编号
+	ModeId                 string // 模式编号
+	RegionId               string // 区域编号
+	ModeName               string // 模式名称
+	RuleDetails            string // 规则明细
+	DirectionPolicy        string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+	DispatchPolicy         string // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+	IsUploadAroundPhoto    string // 是否上传车辆四周照片；0=否，1=是
+	IsUploadPlatePhoto     string // 是否上传车牌照片；0=否，1=是
+	IsUploadVinPhoto       string // 是否上传车架号照片；0=否，1=是
+	IsUploadDashboardPhoto string // 是否上传仪表照片；0=否，1=是
+	IsUploadInteriorPhoto  string // 是否上传内饰照片；0=否，1=是
+	IsUploadTrunkPhoto     string // 是否上传后备箱照片；0=否，1=是
+	IsDefault              string // 是否默认；0=否，1=是
+	Status                 string // 状态；0=禁用，1=启用
+	CreatedAt              string // 创建时间
+	UpdatedAt              string // 更新时间
+	Version                string // 版本
 }
 
 // orderModeColumns holds the columns for the table dd_order_mode.
 var orderModeColumns = OrderModeColumns{
-	Id:              "id",
-	ModeId:          "mode_id",
-	RegionId:        "region_id",
-	ModeName:        "mode_name",
-	RuleDetails:     "rule_details",
-	DirectionPolicy: "direction_policy",
-	DispatchPolicy:  "dispatch_policy",
-	IsDefault:       "is_default",
-	Status:          "status",
-	CreatedAt:       "created_at",
-	UpdatedAt:       "updated_at",
-	Version:         "version",
+	Id:                     "id",
+	ModeId:                 "mode_id",
+	RegionId:               "region_id",
+	ModeName:               "mode_name",
+	RuleDetails:            "rule_details",
+	DirectionPolicy:        "direction_policy",
+	DispatchPolicy:         "dispatch_policy",
+	IsUploadAroundPhoto:    "is_upload_around_photo",
+	IsUploadPlatePhoto:     "is_upload_plate_photo",
+	IsUploadVinPhoto:       "is_upload_vin_photo",
+	IsUploadDashboardPhoto: "is_upload_dashboard_photo",
+	IsUploadInteriorPhoto:  "is_upload_interior_photo",
+	IsUploadTrunkPhoto:     "is_upload_trunk_photo",
+	IsDefault:              "is_default",
+	Status:                 "status",
+	CreatedAt:              "created_at",
+	UpdatedAt:              "updated_at",
+	Version:                "version",
 }
 
 // NewOrderModeDao creates and returns a new DAO object for table data access.

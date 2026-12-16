@@ -26,6 +26,15 @@ import (
 //   - ctx: 上下文
 //   - in.DriverID: 司机编号
 //   - in.OrderID: 订单编号
+//   - in.FrontPhoto: 车辆前面照片
+//   - in.BackPhoto: 车辆后面照片
+//   - in.LeftPhoto: 车辆左侧照片
+//   - in.RightPhoto: 车辆右侧照片
+//   - in.PlatePhoto: 车牌照片
+//   - in.VinPhoto: 车架号照片
+//   - in.DashboardPhoto: 仪表照片
+//   - in.InteriorPhoto: 内饰照片
+//   - in.TrunkPhoto: 后备箱照片
 //   - in.OtherFee: 其他费用；单位：元
 //   - in.FeeDescribe: 费用描述
 //   - in.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
@@ -60,6 +69,51 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
 		}
 		return
+	}
+
+	orderModeInfoOut, err := service.Order().ModeInfoOrNil(ctx, &dto.OrderModeInfoIn{
+		ModeID: orderInfoOut.ModeID,
+	})
+	if err != nil {
+		return
+	}
+	if orderModeInfoOut != nil {
+		if orderModeInfoOut.IsUploadAroundPhoto && in.FrontPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆前面照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadAroundPhoto && in.BackPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆后面照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadAroundPhoto && in.LeftPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆左侧照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadAroundPhoto && in.RightPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车辆右侧照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadPlatePhoto && in.PlatePhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车牌照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadVinPhoto && in.VinPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传车架号照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadDashboardPhoto && in.DashboardPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传仪表照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadInteriorPhoto && in.InteriorPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传内饰照片")
+			return
+		}
+		if orderModeInfoOut.IsUploadTrunkPhoto && in.TrunkPhoto == "" {
+			err = errcode.New(errcode.ErrValidationFailed, "请上传后备箱照片")
+			return
+		}
 	}
 
 	orderBillingInfoOut, err := service.Order().BillingInfo(ctx, &dto.OrderBillingInfoIn{
@@ -189,12 +243,43 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		}
 
 		if status == constant.OrderStatusPaid {
-			_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 				OrderId:      in.OrderID,
 				OperatorType: constant.IdentityTypeSystem,
 				OperatorName: "系统",
 				Content:      "订单完成",
-			})
+			}); err != nil {
+				return
+			}
+		}
+
+		if _, err = model.UpdateOne[po.OrderPhoto](ctx, dao.OrderPhoto, &do.OrderPhoto{
+			AfterFrontPhoto:     in.FrontPhoto,
+			AfterBackPhoto:      in.BackPhoto,
+			AfterLeftPhoto:      in.LeftPhoto,
+			AfterRightPhoto:     in.RightPhoto,
+			AfterPlatePhoto:     in.PlatePhoto,
+			AfterVinPhoto:       in.VinPhoto,
+			AfterDashboardPhoto: in.DashboardPhoto,
+			AfterInteriorPhoto:  in.InteriorPhoto,
+			AfterTrunkPhoto:     in.TrunkPhoto,
+		}, model.WithUK(gdb.Map{
+			dao.OrderPhoto.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
+		for _, fileID := range []string{in.FrontPhoto, in.BackPhoto, in.LeftPhoto, in.RightPhoto, in.PlatePhoto, in.VinPhoto, in.DashboardPhoto, in.InteriorPhoto, in.TrunkPhoto} {
+			if fileID == "" {
+				continue
+			}
+			if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
+				IsUsed: true,
+			}, model.WithUK(gdb.Map{
+				dao.File.FileId: fileID,
+			})); err != nil {
+				return
+			}
 		}
 		return
 	}, model.WithTXRetries(1)); err != nil {

@@ -18,13 +18,21 @@ func (c *ControllerV1) OrderRealtimeInfo(ctx context.Context, req *v1.OrderRealt
 	}
 
 	return &v1.OrderRealtimeInfoRes{
-		OriginAddress:        out.OriginAddress,
-		OriginLongitude:      out.OriginLongitude,
-		OriginLatitude:       out.OriginLatitude,
-		DestinationAddress:   out.DestinationAddress,
-		DestinationLongitude: out.DestinationLongitude,
-		DestinationLatitude:  out.DestinationLatitude,
-		TotalAmount:          out.TotalAmount,
-		Status:               out.Status,
+		OriginAddress:          out.OriginAddress,
+		OriginLongitude:        out.OriginLongitude,
+		OriginLatitude:         out.OriginLatitude,
+		DestinationAddress:     out.DestinationAddress,
+		DestinationLongitude:   out.DestinationLongitude,
+		DestinationLatitude:    out.DestinationLatitude,
+		ModeName:               out.ModeName,
+		DirectionPolicy:        out.DirectionPolicy,
+		IsUploadAroundPhoto:    out.IsUploadAroundPhoto,
+		IsUploadPlatePhoto:     out.IsUploadPlatePhoto,
+		IsUploadVinPhoto:       out.IsUploadVinPhoto,
+		IsUploadDashboardPhoto: out.IsUploadDashboardPhoto,
+		IsUploadInteriorPhoto:  out.IsUploadInteriorPhoto,
+		IsUploadTrunkPhoto:     out.IsUploadTrunkPhoto,
+		TotalAmount:            out.TotalAmount,
+		Status:                 out.Status,
 	}, nil
 }

@@ -21,6 +21,7 @@ type File struct {
 	OriginalName any         // 原文件名
 	Size         any         // 大小；单位：字节
 	MimeType     any         // MIME类型
+	IsUsed       any         // 是否已使用；0=否，1=是
 	CreatedAt    *gtime.Time // 创建时间
 	UpdatedAt    *gtime.Time // 更新时间
 	Version      any         // 版本

@@ -30,6 +30,7 @@ import (
 //   - out.EndAddress: 结束地
 //   - out.EndLongitude: 结束地经度
 //   - out.EndLatitude: 结束地纬度
+//   - out.ModeID: 模式编号
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 //   - out.PaymentAmount: 支付金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
@@ -73,6 +74,7 @@ func (o *Order) InfoByDriver(ctx context.Context, in *dto.OrderInfoByDriverIn) (
 		EndAddress:           orderInfoOut.EndAddress,
 		EndLongitude:         orderInfoOut.EndLongitude,
 		EndLatitude:          orderInfoOut.EndLatitude,
+		ModeID:               orderInfoOut.ModeID,
 		PaymentMethod:        orderInfoOut.PaymentMethod,
 		PaymentAmount:        orderInfoOut.PaymentAmount,
 		TotalAmount:          orderInfoOut.TotalAmount,
