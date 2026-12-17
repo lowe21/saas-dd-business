@@ -188,6 +188,19 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		ApplicationLog(ctx context.Context, in *dto.DriverApplicationLogIn) (out *dto.DriverApplicationLogOut, err error)
+		// ApplicationReviewByAdmin 司机入驻申请审核
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.ApplicationID: 申请编号
+		//   - in.Status: 状态；APPROVED=已通过，REJECTED=已驳回
+		//   - in.RejectReason: 驳回原因
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		ApplicationReviewByAdmin(ctx context.Context, in *dto.DriverApplicationReviewByAdminIn) (out *dto.DriverApplicationReviewByAdminOut, err error)
 		// ApplicationSubmit 司机提交入驻申请
 		//
 		// 参数:
@@ -381,7 +394,6 @@ type (
 		//   - in.RegionID: 区域编号
 		//
 		// 返回:
-		//   - out.ID: 自增编号
 		//   - out.RegionID: 区域编号
 		//   - out.Version: 版本
 		//   - err: 错误
@@ -394,7 +406,6 @@ type (
 		//   - in.RegionID: 区域编号
 		//
 		// 返回:
-		//   - out.ID: 自增编号
 		//   - out.RegionID: 区域编号
 		//   - out.Version: 版本
 		//   - err: 错误

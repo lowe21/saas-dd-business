@@ -1,0 +1,103 @@
+// ================================================================================
+// Code generated and maintained by GoFrame CLI tool. DO NOT EDIT.
+// You can delete these comments if you wish manually maintain this interface file.
+// ================================================================================
+
+package service
+
+import (
+	"context"
+	"saas-dd-business/internal/service/dto"
+)
+
+type (
+	IAdmin interface {
+		// Info 管理员信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//
+		// 返回:
+		//   - out.PhoneNumber: 手机号码
+		//   - out.Name: 名称
+		//   - out.Password: 密码
+		//   - out.TokenID: 令牌编号
+		//   - out.SessionKey: 会话密钥
+		//   - out.IsRoot: 是否为超级管理员
+		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
+		//   - out.DisableReason: 禁用原因
+		//   - out.Version: 版本
+		//   - err: 错误
+		Info(ctx context.Context, in *dto.AdminInfoIn) (out *dto.AdminInfoOut, err error)
+		// InfoOrNil 管理员信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//
+		// 返回:
+		//   - out.PhoneNumber: 手机号码
+		//   - out.Name: 名称
+		//   - out.Password: 密码
+		//   - out.TokenID: 令牌编号
+		//   - out.SessionKey: 会话密钥
+		//   - out.IsRoot: 是否为超级管理员
+		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
+		//   - out.DisableReason: 禁用原因
+		//   - out.Version: 版本
+		//   - err: 错误
+		InfoOrNil(ctx context.Context, in *dto.AdminInfoIn) (out *dto.AdminInfoOut, err error)
+		// InfoByPhoneNumber 管理员信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//
+		// 返回:
+		//   - out.AdminID: 管理员编号
+		//   - out.Name: 名称
+		//   - out.Password: 密码
+		//   - out.TokenID: 令牌编号
+		//   - out.SessionKey: 会话密钥
+		//   - out.IsRoot: 是否为超级管理员
+		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
+		//   - out.DisableReason: 禁用原因
+		//   - out.Version: 版本
+		//   - err: 错误
+		InfoByPhoneNumber(ctx context.Context, in *dto.AdminInfoByPhoneNumberIn) (out *dto.AdminInfoByPhoneNumberOut, err error)
+		// InfoByPhoneNumberOrNil 管理员信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//
+		// 返回:
+		//   - out.AdminID: 管理员编号
+		//   - out.Name: 名称
+		//   - out.Password: 密码
+		//   - out.TokenID: 令牌编号
+		//   - out.SessionKey: 会话密钥
+		//   - out.IsRoot: 是否为超级管理员
+		//   - out.Status: 状态；NORMAL=正常，DISABLED=已禁用
+		//   - out.DisableReason: 禁用原因
+		//   - out.Version: 版本
+		//   - err: 错误
+		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.AdminInfoByPhoneNumberIn) (out *dto.AdminInfoByPhoneNumberOut, err error)
+	}
+)
+
+var (
+	localAdmin IAdmin
+)
+
+func Admin() IAdmin {
+	if localAdmin == nil {
+		panic("implement not found for interface IAdmin, forgot register?")
+	}
+	return localAdmin
+}
+
+func RegisterAdmin(i IAdmin) {
+	localAdmin = i
+}

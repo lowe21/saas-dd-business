@@ -168,6 +168,16 @@ type (
 )
 
 type (
+	DriverApplicationReviewByAdminIn struct {
+		AdminID       string // 管理员编号
+		ApplicationID string // 申请编号
+		Status        string // 状态；APPROVED=已通过，REJECTED=已驳回
+		RejectReason  string // 驳回原因
+	}
+	DriverApplicationReviewByAdminOut struct{}
+)
+
+type (
 	DriverApplicationSubmitIn struct {
 		DriverID                 string      // 司机编号
 		RegionID                 string      // 区域编号
@@ -300,7 +310,6 @@ type (
 		RegionID string // 区域编号
 	}
 	DriverRegionInfoOut struct {
-		ID       uint64 // 自增编号
 		RegionID string // 区域编号
 		Version  int    // 版本
 	}
