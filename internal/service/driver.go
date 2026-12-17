@@ -127,6 +127,40 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error)
+		// ApplicationInfoByAdmin 司机入驻申请信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.ApplicationID: 申请编号
+		//
+		// 返回:
+		//   - out.RegionName: 区域名称
+		//   - out.Name: 名称
+		//   - out.Gender: 性别；MALE=男，FEMALE=女
+		//   - out.Address: 住址
+		//   - out.IDCardNumber: 身份证号码
+		//   - out.IDCardStartDate: 身份证有效期起始日期
+		//   - out.IDCardEndDate: 身份证有效期结束日期
+		//   - out.IDCardIsLongterm: 身份证是否长期
+		//   - out.IDCardPortrait: 身份证人像面照片
+		//   - out.IDCardNational: 身份证国徽面照片
+		//   - out.IDCardHandheld: 身份证手持照片
+		//   - out.DriverLicenseType: 驾驶证类型
+		//   - out.DriverLicenseIssueDate: 驾驶证领取日期
+		//   - out.DriverLicenseExpiryDate: 驾驶证到期日期
+		//   - out.DriverLicenseIsLongterm: 驾驶证是否长期
+		//   - out.DriverLicenseOriginal: 驾驶证正本照片
+		//   - out.DriverLicenseCopy: 驾驶证副本照片
+		//   - out.NoCriminalLetter: 无犯罪记录证明照片
+		//   - out.UrgentContactPhoneNumber: 紧急联系人手机号码
+		//   - out.UrgentContactName: 紧急联系人名称
+		//   - out.Status: 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
+		//   - out.RejectReason: 驳回原因
+		//   - out.ReviewerName: 审核人名称
+		//   - out.ReviewedAt: 审核时间
+		//   - out.CreatedAt: 创建时间
+		//   - err: 错误
+		ApplicationInfoByAdmin(ctx context.Context, in *dto.DriverApplicationInfoByAdminIn) (out *dto.DriverApplicationInfoByAdminOut, err error)
 		// ApplicationListByAdmin 司机入驻申请列表
 		//
 		// 参数:
