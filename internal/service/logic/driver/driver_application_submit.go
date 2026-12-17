@@ -173,7 +173,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			CreatedAt:     now,
 		})
 		return
-	}); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "提交入驻申请失败")
 		}

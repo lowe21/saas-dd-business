@@ -123,17 +123,6 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 				return
 			}
 
-			if _, err = model.Insert[po.DriverDocument](ctx, dao.DriverDocument, &do.DriverDocument{
-				DriverId:  driverID,
-				CreatedAt: now,
-			}, model.WithInvalidateUK(gdb.Map{
-				dao.DriverDocument.DriverId: driverID,
-			}), model.WithDuplicate(gdb.Map{
-				dao.DriverDocument.DriverId: gdb.Raw(dao.DriverDocument.DriverId),
-			})); err != nil {
-				return
-			}
-
 			if _, err = model.Insert[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 				DriverId:  driverID,
 				Status:    constant.DriverWorkStatusIdle,

@@ -22,7 +22,6 @@ import (
 //   - in.RegionID: 区域编号
 //
 // 返回:
-//   - out.ID: 自增编号
 //   - out.RegionID: 区域编号
 //   - out.Version: 版本
 //   - err: 错误
@@ -46,7 +45,6 @@ func (d *Driver) RegionInfo(ctx context.Context, in *dto.DriverRegionInfoIn) (ou
 //   - in.RegionID: 区域编号
 //
 // 返回:
-//   - out.ID: 自增编号
 //   - out.RegionID: 区域编号
 //   - out.Version: 版本
 //   - err: 错误
@@ -60,7 +58,6 @@ func (d *Driver) RegionInfoOrNil(ctx context.Context, in *dto.DriverRegionInfoIn
 	}
 
 	return &dto.DriverRegionInfoOut{
-		ID:       entity.Id,
 		RegionID: entity.RegionId,
 		Version:  entity.Version,
 	}, nil

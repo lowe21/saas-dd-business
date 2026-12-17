@@ -79,7 +79,9 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		}
 	}
 
-	driverRegionInfoOut := &dto.DriverRegionInfoOut{}
+	driverRegionInfoOut := &dto.DriverRegionInfoOut{
+		RegionID: driverWorkInfoOut.RegionID,
+	}
 
 	if in.Status {
 		regionLocationOut, svcErr := service.Region().Location(ctx, &dto.RegionLocationIn{
@@ -126,7 +128,6 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 				dao.DriverRegion.DriverId: in.DriverID,
 				dao.DriverRegion.RegionId: driverRegionInfoOut.RegionID,
 			}), model.WithCondition(gdb.Map{
-				dao.DriverRegion.Id:      driverRegionInfoOut.ID,
 				dao.DriverRegion.Version: driverRegionInfoOut.Version,
 			})); err != nil {
 				return
@@ -155,14 +156,14 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			Status:    in.Status,
 		})
 		return
-	}); err != nil {
+	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "听单状态变更失败")
 		}
 		return
 	}
 
-	if driverWorkInfoOut.RegionID != "" && driverWorkInfoOut.RegionID != driverRegionInfoOut.RegionID {
+	if driverWorkInfoOut.RegionID != "" && (driverWorkInfoOut.RegionID != driverRegionInfoOut.RegionID || !in.Status) {
 		if _, svcErr := service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
 			DriverID: in.DriverID,
 			RegionID: driverWorkInfoOut.RegionID,
