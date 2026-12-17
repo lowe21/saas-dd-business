@@ -127,6 +127,23 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		ApplicationInfoOrNil(ctx context.Context, in *dto.DriverApplicationInfoIn) (out *dto.DriverApplicationInfoOut, err error)
+		// ApplicationListByAdmin 司机入驻申请列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.StartAt: 开始时间
+		//   - in.EndAt: 结束时间
+		//   - in.Keyword: 申请编号/名称
+		//   - in.RegionID: 区域编号
+		//   - in.Status: 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		ApplicationListByAdmin(ctx context.Context, in *dto.DriverApplicationListByAdminIn) (out *dto.DriverApplicationListByAdminOut, err error)
 		// ApplicationLog 司机入驻申请日志
 		//
 		// 参数:

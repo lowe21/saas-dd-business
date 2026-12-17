@@ -93,6 +93,31 @@ type (
 )
 
 type (
+	DriverApplicationListByAdminIn struct {
+		StartAt  *gtime.Time // 开始时间
+		EndAt    *gtime.Time // 结束时间
+		Keyword  string      // 申请编号/名称
+		RegionID string      // 区域编号
+		Status   string      // 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
+		PageNo   int         // 页码
+		PageSize int         // 每页条数
+	}
+	DriverApplicationListByAdminOut struct {
+		List       []*DriverApplicationItemByAdmin // 列表
+		TotalCount int                             // 总数
+	}
+	DriverApplicationItemByAdmin struct {
+		ApplicationID string      // 申请编号
+		RegionName    string      // 区域名称
+		Name          string      // 名称
+		Gender        string      // 性别；MALE=男，FEMALE=女
+		Status        string      // 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
+		RejectReason  string      // 驳回原因
+		CreatedAt     *gtime.Time // 创建时间
+	}
+)
+
+type (
 	DriverApplicationLogIn struct {
 		ApplicationID string // 申请编号
 	}
