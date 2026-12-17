@@ -8,7 +8,7 @@ import (
 
 type (
 	RegionOptionReq struct {
-		g.Meta `method:"post" path:"/region/option" auth:"true" security:"jwt" tags:"司机" summary:"地区选项"`
+		g.Meta `method:"post" path:"/region/option" auth:"true" security:"jwt" tags:"司机" summary:"区域选项"`
 		*jwt.Payload
 	}
 	RegionOptionRes struct {
