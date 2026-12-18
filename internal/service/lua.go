@@ -36,7 +36,7 @@ type (
 		//   - in.TTL: 有效期
 		//
 		// 返回:
-		//   - out: 无
+		//   - out.Status: 状态
 		//   - err: 错误
 		LocationReport(ctx context.Context, in *dto.LuaLocationReportIn) (out *dto.LuaLocationReportOut, err error)
 		// TrackCheckpoint 轨迹检查点

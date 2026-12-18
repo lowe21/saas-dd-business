@@ -17,7 +17,7 @@ var locationReportScript = redis.NewScript(`
 	local nowMilliseconds = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 1000)
 	local timestamp = tonumber(ARGV[3])
 	if not timestamp or timestamp <= 0 or timestamp > nowMilliseconds + tonumber(ARGV[4]) then
-		return 0
+		return -1
 	end
 	timestamp = math.min(timestamp, nowMilliseconds)
 	
@@ -44,19 +44,21 @@ var locationReportScript = redis.NewScript(`
 //   - in.TTL: 有效期
 //
 // 返回:
-//   - out: 无
+//   - out.Status: 状态
 //   - err: 错误
 func (l *Lua) LocationReport(ctx context.Context, in *dto.LuaLocationReportIn) (out *dto.LuaLocationReportOut, err error) {
 	value, err := locationReportScript.Run(ctx, g.Redis().GetAdapter().Client().(redis.UniversalClient), []string{
 		in.Key,
-	}, in.Longitude, in.Latitude, in.Timestamp, in.MaxFuture.Milliseconds(), in.TTL.Seconds()).Bool()
+	}, in.Longitude, in.Latitude, in.Timestamp, in.MaxFuture.Milliseconds(), in.TTL.Seconds()).Int()
 	if err != nil {
 		return
 	}
-	if !value {
-		err = errcode.New(errcode.ErrValidationFailed, "时间戳无效或已过期")
+	if value < 0 {
+		err = errcode.New(errcode.ErrValidationFailed, "时间戳无效或超出最大未来时间偏差")
 		return
 	}
 
-	return &dto.LuaLocationReportOut{}, nil
+	return &dto.LuaLocationReportOut{
+		Status: value > 0,
+	}, nil
 }

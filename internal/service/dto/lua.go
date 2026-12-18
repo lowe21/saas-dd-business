@@ -26,7 +26,9 @@ type (
 		MaxFuture time.Duration // 最大未来时间偏差
 		TTL       time.Duration // 有效期
 	}
-	LuaLocationReportOut struct{}
+	LuaLocationReportOut struct {
+		Status bool // 状态
+	}
 )
 
 type (

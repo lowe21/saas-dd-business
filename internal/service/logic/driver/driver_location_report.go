@@ -24,7 +24,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationReportIn) (out *dto.DriverLocationReportOut, err error) {
-	if _, err = service.Lua().LocationReport(ctx, &dto.LuaLocationReportIn{
+	luaLocationReportOut, err := service.Lua().LocationReport(ctx, &dto.LuaLocationReportIn{
 		Key:       fmt.Sprintf(constant.DriverLocationKeyFormat, g.Server().GetName(), in.DriverID),
 		DriverID:  in.DriverID,
 		Longitude: in.Longitude,
@@ -32,7 +32,8 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 		Timestamp: in.Timestamp,
 		MaxFuture: constant.DriverLocationMaxFuture,
 		TTL:       constant.DriverLocationTTL,
-	}); err != nil {
+	})
+	if err != nil {
 		return
 	}
 
@@ -42,7 +43,7 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 	if err != nil {
 		return
 	}
-	if driverWorkInfoOut.IsListening && (driverWorkInfoOut.Status == constant.DriverWorkStatusIdle || driverWorkInfoOut.Status == constant.DriverWorkStatusPendingAccept) {
+	if driverWorkInfoOut.IsListening && (driverWorkInfoOut.Status == constant.DriverWorkStatusIdle || driverWorkInfoOut.Status == constant.DriverWorkStatusPendingAccept) && luaLocationReportOut.Status {
 		if _, svcErr := service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
 			DriverID:  in.DriverID,
 			RegionID:  driverWorkInfoOut.RegionID,
