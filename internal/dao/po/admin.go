@@ -15,6 +15,7 @@ type Admin struct {
 	PhoneNumber   string      `json:"phone_number"   orm:"phone_number"   ` // 手机号码
 	Name          string      `json:"name"           orm:"name"           ` // 名称
 	Password      string      `json:"password"       orm:"password"       ` // 密码
+	Ip            string      `json:"ip"             orm:"ip"             ` // IP地址
 	TokenId       string      `json:"token_id"       orm:"token_id"       ` // 令牌编号
 	SessionKey    string      `json:"session_key"    orm:"session_key"    ` // 会话密钥
 	IsRoot        int         `json:"is_root"        orm:"is_root"        ` // 是否为超级管理员；0=否，1=是

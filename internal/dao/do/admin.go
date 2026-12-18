@@ -17,6 +17,7 @@ type Admin struct {
 	PhoneNumber   any         // 手机号码
 	Name          any         // 名称
 	Password      any         // 密码
+	Ip            any         // IP地址
 	TokenId       any         // 令牌编号
 	SessionKey    any         // 会话密钥
 	IsRoot        any         // 是否为超级管理员；0=否，1=是

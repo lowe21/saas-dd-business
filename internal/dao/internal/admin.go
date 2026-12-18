@@ -26,6 +26,7 @@ type AdminColumns struct {
 	PhoneNumber   string // 手机号码
 	Name          string // 名称
 	Password      string // 密码
+	Ip            string // IP地址
 	TokenId       string // 令牌编号
 	SessionKey    string // 会话密钥
 	IsRoot        string // 是否为超级管理员；0=否，1=是
@@ -43,6 +44,7 @@ var adminColumns = AdminColumns{
 	PhoneNumber:   "phone_number",
 	Name:          "name",
 	Password:      "password",
+	Ip:            "ip",
 	TokenId:       "token_id",
 	SessionKey:    "session_key",
 	IsRoot:        "is_root",
