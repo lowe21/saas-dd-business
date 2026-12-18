@@ -15,6 +15,7 @@ import (
 	"github.com/gogf/gf/v2/text/gregex"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/gogf/gf/v2/util/grand"
+	"github.com/gogf/gf/v2/util/guid"
 
 	"saas-dd-business/internal/sdk/oss"
 )
@@ -153,6 +154,9 @@ func (q *QiNiu) Upload(ctx context.Context, param *oss.UploadParam) (result *oss
 		FileName:    param.File.Filename,
 		ContentType: param.File.Header.Get("Content-Type"),
 		Metadata:    param.Metadata,
+		CustomVars: map[string]string{
+			"x:key": guid.S(),
+		},
 		OnUploadingProgress: func(progress *uploader.UploadingProgress) {
 			if param.OnProgress != nil {
 				param.OnProgress(progress.Uploaded, progress.TotalSize)

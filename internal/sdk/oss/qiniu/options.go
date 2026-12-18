@@ -15,7 +15,7 @@ const (
 	uploadTokenExpires = "15m"
 	uploadReturnBody   = `{"uuid":"$(uuid)","bucketName":"$(bucket)","hash":"$(etag)","key":"$(key)","name":"$(fname)","size":$(fsize),"mimeType":"$(mimeType)"}`
 	uploadCallbackBody = "uuid=$(uuid)&bucketName=$(bucket)&hash=$(etag)&key=$(key)&name=$(fname)&size=$(fsize)&mimeType=$(mimeType)"
-	saveKey            = "$(etag)$(ext)"
+	saveKey            = "$(x:key)$(ext)"
 )
 
 type Options struct {
