@@ -2,6 +2,7 @@ SHELL := /bin/sh
 
 BUILD_PATH     ?= ./build
 CONFIG_PATH    ?= ./config
+DATA_PATH      ?= ./data
 OS             ?= linux
 ARCH           ?= amd64
 APP_NAME       ?= saas-dd-business
@@ -42,6 +43,7 @@ build: check-env
 	@rm -rf "$(BUILD_PATH)"
 	@mkdir -p "$(BUILD_PATH)/config"
 	@cp "$(DUBBO_CONFIG)" "$(BUILD_PATH)/config/dubbo.yaml"
+	@cp -R "$(DATA_PATH)" "$(BUILD_PATH)/data"
 	@CGO_ENABLED=0 GOOS="$(OS)" GOARCH="$(ARCH)" go build -mod=readonly -trimpath -ldflags="-s -w" -o "$(BUILD_PATH)/$(APP_NAME)" .
 	@printf '%s\n' '#!/bin/sh' 'for pid in $$(pidof $(APP_NAME) 2>/dev/null); do' '    kill -TERM "$$pid"' 'done' > "$(BUILD_PATH)/stop.sh"
 	@chmod +x "$(BUILD_PATH)/stop.sh"
