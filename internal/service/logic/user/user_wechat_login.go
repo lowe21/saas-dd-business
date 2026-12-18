@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"time"
 	"uuid"
 
 	"github.com/gogf/gf/v2/database/gdb"
@@ -29,7 +30,7 @@ import (
 //   - ctx: 上下文
 //   - in.Code: 凭证
 //   - in.EncryptedData: 加密数据
-//   - in.Iv: 密文
+//   - in.IV: 密文
 //
 // 返回:
 //   - out.Token: 令牌
@@ -68,6 +69,8 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 	}
 	tokenID := uuid.NewV7().String()
 	sessionKey := guid.S()
+	token := ""
+	expires := time.Time{}
 
 	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
 		if userInfoOut == nil {
@@ -97,6 +100,16 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 			}
 
 			userID = entity.UserId
+		}
+
+		token, expires, err = jwt.Generate(&jwt.Payload{
+			IdentityID:   userID,
+			IdentityType: constant.IdentityTypeUser,
+			TokenID:      tokenID,
+			SessionKey:   sessionKey,
+		})
+		if err != nil {
+			return
 		}
 
 		if err = model.UpdateOneOrFail[po.User](ctx, dao.User, &do.User{
@@ -163,16 +176,6 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "登录失败")
 		}
-		return
-	}
-
-	token, expires, err := jwt.Generate(&jwt.Payload{
-		IdentityID:   userID,
-		IdentityType: constant.IdentityTypeUser,
-		TokenID:      tokenID,
-		SessionKey:   sessionKey,
-	})
-	if err != nil {
 		return
 	}
 

@@ -2,6 +2,7 @@ package driver
 
 import (
 	"context"
+	"time"
 	"uuid"
 
 	"github.com/gogf/gf/v2/database/gdb"
@@ -29,7 +30,7 @@ import (
 //   - ctx: 上下文
 //   - in.Code: 凭证
 //   - in.EncryptedData: 加密数据
-//   - in.Iv: 密文
+//   - in.IV: 密文
 //
 // 返回:
 //   - out.Token: 令牌
@@ -68,6 +69,8 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 	}
 	tokenID := uuid.NewV7().String()
 	sessionKey := guid.S()
+	token := ""
+	expires := time.Time{}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
 		if driverInfoOut == nil {
@@ -96,6 +99,16 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 			}
 
 			driverID = entity.DriverId
+		}
+
+		token, expires, err = jwt.Generate(&jwt.Payload{
+			IdentityID:   driverID,
+			IdentityType: constant.IdentityTypeDriver,
+			TokenID:      tokenID,
+			SessionKey:   sessionKey,
+		})
+		if err != nil {
+			return
 		}
 
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
@@ -151,16 +164,6 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "登录失败")
 		}
-		return
-	}
-
-	token, expires, err := jwt.Generate(&jwt.Payload{
-		IdentityID:   driverID,
-		IdentityType: constant.IdentityTypeDriver,
-		TokenID:      tokenID,
-		SessionKey:   sessionKey,
-	})
-	if err != nil {
 		return
 	}
 

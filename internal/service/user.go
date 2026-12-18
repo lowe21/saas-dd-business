@@ -218,7 +218,7 @@ type (
 		//   - ctx: 上下文
 		//   - in.Code: 凭证
 		//   - in.EncryptedData: 加密数据
-		//   - in.Iv: 密文
+		//   - in.IV: 密文
 		//
 		// 返回:
 		//   - out.Token: 令牌
