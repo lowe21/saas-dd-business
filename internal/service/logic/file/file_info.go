@@ -27,7 +27,7 @@ import (
 //   - out.Name: 文件名
 //   - out.OriginalName: 原文件名
 //   - out.Size: 大小；单位：字节
-//   - out.MimeType: MIME类型
+//   - out.MIMEType: MIME类型
 //   - err: 错误
 func (f *File) Info(ctx context.Context, in *dto.FileInfoIn) (out *dto.FileInfoOut, err error) {
 	out, err = service.File().InfoOrNil(ctx, in)
@@ -54,7 +54,7 @@ func (f *File) Info(ctx context.Context, in *dto.FileInfoIn) (out *dto.FileInfoO
 //   - out.Name: 文件名
 //   - out.OriginalName: 原文件名
 //   - out.Size: 大小；单位：字节
-//   - out.MimeType: MIME类型
+//   - out.MIMEType: MIME类型
 //   - err: 错误
 func (f *File) InfoOrNil(ctx context.Context, in *dto.FileInfoIn) (out *dto.FileInfoOut, err error) {
 	entity, err := model.FindOne[po.File](ctx, dao.File, model.WithUK(gdb.Map{

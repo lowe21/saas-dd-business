@@ -24,7 +24,7 @@ import (
 //   - in.EndAt: 结束时间
 //   - in.Keyword: 申请编号/名称
 //   - in.RegionID: 区域编号
-//   - in.Status: 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳
+//   - in.Status: 状态；REVIEWING=审核中，APPROVED=已通过，REJECTED=已驳回
 //   - in.PageNo: 页码
 //   - in.PageSize: 每页条数
 //

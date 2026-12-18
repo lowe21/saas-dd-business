@@ -19,7 +19,7 @@ import (
 //
 // 参数:
 //   - ctx: 上下文
-//   - in.OrderID: 用户编号
+//   - in.OrderID: 订单编号
 //
 // 返回:
 //   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
@@ -82,7 +82,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //
 // 参数:
 //   - ctx: 上下文
-//   - in.OrderID: 用户编号
+//   - in.OrderID: 订单编号
 //
 // 返回:
 //   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫

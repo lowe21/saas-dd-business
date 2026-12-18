@@ -333,7 +333,7 @@ type (
 	DriverWechatLoginIn struct {
 		Code          string // 凭证
 		EncryptedData string // 加密数据
-		IV            string // 密文
+		IV            string // 初始化向量
 	}
 	DriverWechatLoginOut struct {
 		Token      string    // 令牌

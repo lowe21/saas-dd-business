@@ -163,7 +163,7 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			return
 		}
 
-		_, err = model.Insert[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, &do.DriverApplicationLog{
+		if _, err = model.Insert[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, &do.DriverApplicationLog{
 			ApplicationId: applicationID,
 			OperatorId:    in.DriverID,
 			OperatorType:  constant.IdentityTypeDriver,
@@ -171,7 +171,22 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			Title:         "入驻申请已提交",
 			Content:       "申请已进入系统审核列表，请耐心等待",
 			CreatedAt:     now,
-		})
+		}); err != nil {
+			return
+		}
+
+		for _, fileID := range []string{in.IDCardPortrait, in.IDCardNational, in.IDCardHandheld, in.DriverLicenseOriginal, in.DriverLicenseCopy, in.NoCriminalLetter} {
+			if fileID == "" {
+				continue
+			}
+			if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
+				IsUsed: true,
+			}, model.WithUK(gdb.Map{
+				dao.File.FileId: fileID,
+			})); err != nil {
+				return
+			}
+		}
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {

@@ -30,7 +30,7 @@ import (
 //   - ctx: 上下文
 //   - in.Code: 凭证
 //   - in.EncryptedData: 加密数据
-//   - in.IV: 密文
+//   - in.IV: 初始化向量
 //
 // 返回:
 //   - out.Token: 令牌

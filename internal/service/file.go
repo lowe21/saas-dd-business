@@ -25,7 +25,7 @@ type (
 		//   - out.Name: 文件名
 		//   - out.OriginalName: 原文件名
 		//   - out.Size: 大小；单位：字节
-		//   - out.MimeType: MIME类型
+		//   - out.MIMEType: MIME类型
 		//   - err: 错误
 		Info(ctx context.Context, in *dto.FileInfoIn) (out *dto.FileInfoOut, err error)
 		// InfoOrNil 文件信息，不存在则返回nil
@@ -41,7 +41,7 @@ type (
 		//   - out.Name: 文件名
 		//   - out.OriginalName: 原文件名
 		//   - out.Size: 大小；单位：字节
-		//   - out.MimeType: MIME类型
+		//   - out.MIMEType: MIME类型
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.FileInfoIn) (out *dto.FileInfoOut, err error)
 		// Upload 文件上传

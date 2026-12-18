@@ -510,7 +510,7 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.OrderID: 用户编号
+		//   - in.OrderID: 订单编号
 		//
 		// 返回:
 		//   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
@@ -562,7 +562,7 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
-		//   - in.OrderID: 用户编号
+		//   - in.OrderID: 订单编号
 		//
 		// 返回:
 		//   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
@@ -728,7 +728,7 @@ type (
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
-		//   - out.ModeName: 模型名称
+		//   - out.ModeName: 模式名称
 		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
@@ -751,7 +751,7 @@ type (
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
-		//   - out.ModeName: 模型名称
+		//   - out.ModeName: 模式名称
 		//   - out.RuleDetails: 规则明细
 		//   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单

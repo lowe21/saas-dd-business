@@ -24,7 +24,7 @@ import (
 //
 // 返回:
 //   - out.RegionID: 区域编号
-//   - out.ModeName: 模型名称
+//   - out.ModeName: 模式名称
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
@@ -58,7 +58,7 @@ func (o *Order) ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto
 //
 // 返回:
 //   - out.RegionID: 区域编号
-//   - out.ModeName: 模型名称
+//   - out.ModeName: 模式名称
 //   - out.RuleDetails: 规则明细
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单

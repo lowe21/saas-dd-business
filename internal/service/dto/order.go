@@ -590,7 +590,7 @@ type (
 	}
 	OrderModeInfoOut struct {
 		RegionID               string               // 区域编号
-		ModeName               string               // 模型名称
+		ModeName               string               // 模式名称
 		RuleDetails            []*OrderModeRuleItem // 规则明细
 		DirectionPolicy        string               // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 		DispatchPolicy         string               // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单

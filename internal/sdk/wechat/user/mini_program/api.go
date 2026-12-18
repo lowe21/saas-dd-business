@@ -4,7 +4,7 @@ type (
 	LoginParam struct {
 		Code          string // 凭证
 		EncryptedData string // 加密数据
-		IV            string // 密文
+		IV            string // 初始化向量
 	}
 	LoginResult struct {
 		OpenID      string // openid
