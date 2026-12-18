@@ -25,6 +25,7 @@ import (
 //   - out.AdminID: 管理员编号
 //   - out.Name: 名称
 //   - out.Password: 密码
+//   - out.IP: IP地址
 //   - out.TokenID: 令牌编号
 //   - out.SessionKey: 会话密钥
 //   - out.IsRoot: 是否为超级管理员
@@ -54,6 +55,7 @@ func (a *Admin) InfoByPhoneNumber(ctx context.Context, in *dto.AdminInfoByPhoneN
 //   - out.AdminID: 管理员编号
 //   - out.Name: 名称
 //   - out.Password: 密码
+//   - out.IP: IP地址
 //   - out.TokenID: 令牌编号
 //   - out.SessionKey: 会话密钥
 //   - out.IsRoot: 是否为超级管理员
@@ -73,6 +75,7 @@ func (a *Admin) InfoByPhoneNumberOrNil(ctx context.Context, in *dto.AdminInfoByP
 		AdminID:       entity.AdminId,
 		Name:          entity.Name,
 		Password:      entity.Password,
+		IP:            entity.Ip,
 		TokenID:       entity.TokenId,
 		SessionKey:    entity.SessionKey,
 		IsRoot:        gconv.Bool(entity.IsRoot),

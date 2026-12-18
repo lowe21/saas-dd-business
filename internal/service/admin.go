@@ -22,6 +22,7 @@ type (
 		//   - out.PhoneNumber: 手机号码
 		//   - out.Name: 名称
 		//   - out.Password: 密码
+		//   - out.IP: IP地址
 		//   - out.TokenID: 令牌编号
 		//   - out.SessionKey: 会话密钥
 		//   - out.IsRoot: 是否为超级管理员
@@ -40,6 +41,7 @@ type (
 		//   - out.PhoneNumber: 手机号码
 		//   - out.Name: 名称
 		//   - out.Password: 密码
+		//   - out.IP: IP地址
 		//   - out.TokenID: 令牌编号
 		//   - out.SessionKey: 会话密钥
 		//   - out.IsRoot: 是否为超级管理员
@@ -58,6 +60,7 @@ type (
 		//   - out.AdminID: 管理员编号
 		//   - out.Name: 名称
 		//   - out.Password: 密码
+		//   - out.IP: IP地址
 		//   - out.TokenID: 令牌编号
 		//   - out.SessionKey: 会话密钥
 		//   - out.IsRoot: 是否为超级管理员
@@ -76,6 +79,7 @@ type (
 		//   - out.AdminID: 管理员编号
 		//   - out.Name: 名称
 		//   - out.Password: 密码
+		//   - out.IP: IP地址
 		//   - out.TokenID: 令牌编号
 		//   - out.SessionKey: 会话密钥
 		//   - out.IsRoot: 是否为超级管理员
@@ -84,6 +88,42 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.AdminInfoByPhoneNumberIn) (out *dto.AdminInfoByPhoneNumberOut, err error)
+		// PasswordLogin 管理员密码登录
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//   - in.Password: 密码
+		//
+		// 返回:
+		//   - out.Token: 令牌
+		//   - out.Expires: 到期时间
+		//   - out.SessionKey: 会话密钥
+		//   - err: 错误
+		PasswordLogin(ctx context.Context, in *dto.AdminPasswordLoginIn) (out *dto.AdminPasswordLoginOut, err error)
+		// VerifyIP 校验IP地址
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.LoginIP: 登录IP地址
+		//   - in.LastIP: 上次IP地址
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		VerifyIP(ctx context.Context, in *dto.AdminVerifyIPIn) (out *dto.AdminVerifyIPOut, err error)
+		// VerifyPassword 校验密码
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.Password: 密码
+		//   - in.HashedPassword: 哈希密码
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordIn) (out *dto.AdminVerifyPasswordOut, err error)
 	}
 )
 

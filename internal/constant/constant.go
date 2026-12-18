@@ -15,6 +15,11 @@ const (
 )
 
 const (
+	AdminLoginFailMaxCount = 5
+	AdminLoginLockTTL      = 15 * time.Minute
+)
+
+const (
 	UserDailyOrderCancelLimit       = 5
 	UserDailyFriendOrderCreateLimit = 5
 	UserUrgentContactLimit          = 3
