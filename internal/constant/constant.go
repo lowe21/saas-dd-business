@@ -55,6 +55,12 @@ const (
 	OrderTrackArchiveMaxBatches = 3
 )
 
+const (
+	SMSLoginTemplateID      = "95363"
+	SMSLoginTemplateContent = "您的手机验证码：{code}，有效期{expires}分钟，请勿泄露。如非本人操作，请忽略此短信。谢谢！"
+	SMSLoginCodeTTL         = 15 * time.Minute
+)
+
 // 身份类型
 const (
 	IdentityTypeUser   = "USER"   // 用户

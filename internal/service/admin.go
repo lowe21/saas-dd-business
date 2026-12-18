@@ -124,6 +124,17 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordIn) (out *dto.AdminVerifyPasswordOut, err error)
+		// VerifySMSCode 校验短信验证码
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.SMSCode: 短信验证码
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn) (out *dto.AdminVerifySMSCodeOut, err error)
 	}
 )
 

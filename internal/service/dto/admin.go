@@ -68,3 +68,11 @@ type (
 	}
 	AdminVerifyPasswordOut struct{}
 )
+
+type (
+	AdminVerifySMSCodeIn struct {
+		AdminID string // 管理员编号
+		SMSCode string // 短信验证码
+	}
+	AdminVerifySMSCodeOut struct{}
+)
