@@ -12,6 +12,5 @@ type (
 		PhoneNumber string // 手机号码
 		NickName    string // 昵称
 		Gender      string // 性别；MALE=男，FEMALE=女
-		AvatarURL   string // 头像URL
 	}
 )
