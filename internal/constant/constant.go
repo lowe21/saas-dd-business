@@ -71,6 +71,12 @@ const (
 	DirectionPolicyLeastDuration = "LEAST_DURATION" // 时长最少
 )
 
+// 管理员状态
+const (
+	AdminStatusNormal   = "NORMAL"   // 正常
+	AdminStatusDisabled = "DISABLED" // 已禁用
+)
+
 // 用户状态
 const (
 	UserStatusNormal   = "NORMAL"   // 正常
