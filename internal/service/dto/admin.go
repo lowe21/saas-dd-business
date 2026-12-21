@@ -53,6 +53,15 @@ type (
 )
 
 type (
+	AdminSMSCodeIn struct {
+		PhoneNumber string // 手机号码
+	}
+	AdminSMSCodeOut struct {
+		Interval int // 间隔时间；单位：秒
+	}
+)
+
+type (
 	AdminVerifyIPIn struct {
 		LoginIP string // 登录IP地址
 		LastIP  string // 上次IP地址

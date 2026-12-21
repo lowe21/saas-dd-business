@@ -15,5 +15,6 @@ import (
 	_ "saas-dd-business/internal/service/logic/notice"
 	_ "saas-dd-business/internal/service/logic/order"
 	_ "saas-dd-business/internal/service/logic/region"
+	_ "saas-dd-business/internal/service/logic/sms"
 	_ "saas-dd-business/internal/service/logic/user"
 )

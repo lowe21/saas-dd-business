@@ -61,6 +61,19 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		OrderDispatch(ctx context.Context, in *dto.MQOrderDispatchIn) (out *dto.MQOrderDispatchOut, err error)
+		// SMSSend 发送短信
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//   - in.TemplateID: 模板编号
+		//   - in.TemplateContent: 模板内容
+		//   - in.Delay: 延迟；单位：毫秒
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		SMSSend(ctx context.Context, in *dto.MQSMSSendIn) (out *dto.MQSMSSendOut, err error)
 	}
 )
 

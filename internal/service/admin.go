@@ -101,6 +101,16 @@ type (
 		//   - out.SessionKey: 会话密钥
 		//   - err: 错误
 		PasswordLogin(ctx context.Context, in *dto.AdminPasswordLoginIn) (out *dto.AdminPasswordLoginOut, err error)
+		// SMSCode 短信验证码
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//
+		// 返回:
+		//   - out.Interval: 间隔时间；单位：秒
+		//   - err: 错误
+		SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.AdminSMSCodeOut, err error)
 		// VerifyIP 校验IP地址
 		//
 		// 参数:

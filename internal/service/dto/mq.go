@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"github.com/gogf/gf/v2/frame/g"
+
 	"github.com/lowe21/lxv/pkg/rabbitmq"
 )
 
@@ -39,4 +41,14 @@ type (
 		Delay          int64  `json:"delay"`          // 延迟；单位：毫秒
 	}
 	MQOrderDispatchOut struct{}
+)
+
+type (
+	MQSMSSendIn struct {
+		PhoneNumber     string `json:"phoneNumber"`     // 手机号码
+		TemplateID      string `json:"templateID"`      // 模板编号
+		TemplateContent g.Map  `json:"templateContent"` // 模板内容
+		Delay           int64  `json:"delay"`           // 延迟；单位：毫秒
+	}
+	MQSMSSendOut struct{}
 )
