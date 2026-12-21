@@ -83,16 +83,18 @@ func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn)
 		return
 	}
 
-	if err = model.UpdateOneOrFail[po.AdminVerify](ctx, dao.AdminVerify, &do.AdminVerify{
-		FailedCount: 0,
-		LockedAt:    gtime.New(),
-		Version:     model.Increment(dao.AdminVerify.Version, 1),
-	}, model.WithUK(gdb.Map{
-		dao.AdminVerify.AdminId: in.AdminID,
-	}), model.WithCondition(gdb.Map{
-		dao.AdminVerify.Version: entity.Version,
-	})); err != nil {
-		return
+	if entity.FailedCount > 0 {
+		if err = model.UpdateOneOrFail[po.AdminVerify](ctx, dao.AdminVerify, &do.AdminVerify{
+			FailedCount: 0,
+			LockedAt:    gtime.New(),
+			Version:     model.Increment(dao.AdminVerify.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.AdminVerify.AdminId: in.AdminID,
+		}), model.WithCondition(gdb.Map{
+			dao.AdminVerify.Version: entity.Version,
+		})); err != nil {
+			return
+		}
 	}
 
 	return &dto.AdminVerifySMSCodeOut{}, nil

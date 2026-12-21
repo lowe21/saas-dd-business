@@ -56,7 +56,6 @@ func (a *Admin) SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto
 		return
 	}
 
-	now := gtime.Now()
 	tokenID := uuid.NewV7().String()
 	sessionKey := guid.S()
 
@@ -84,6 +83,8 @@ func (a *Admin) SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto
 		})); err != nil {
 			return
 		}
+
+		now := gtime.Now()
 
 		err = model.UpdateOneOrFail[po.AdminSms](ctx, dao.AdminSms, &do.AdminSms{
 			SmsCode:   "",
