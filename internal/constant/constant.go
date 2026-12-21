@@ -10,6 +10,7 @@ const (
 	LbsParseCoordinatesKeyFormat = "%s:lbs:parse:coordinates:%.5f,%.5f"
 	GeoIdleDriverKeyFormat       = "%s:geo:idle:driver:%s"
 	GeoIdleDriverRadius          = 5
+	RegionMaxCount               = 2
 	RegionFenceKeyFormat         = "%s:region:fence:%s#%d"
 	RegionLocationPointFormat    = "POINT(%.6f %.6f)"
 )

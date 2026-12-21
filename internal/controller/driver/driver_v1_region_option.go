@@ -14,9 +14,9 @@ func (c *ControllerV1) RegionOption(ctx context.Context, _ *v1.RegionOptionReq) 
 		return
 	}
 
-	option := make([]*v1.RegionItem, len(out.Option))
+	option := make([]*v1.RegionOptionItem, len(out.Option))
 	for i, item := range out.Option {
-		option[i] = &v1.RegionItem{
+		option[i] = &v1.RegionOptionItem{
 			RegionID:   item.RegionID,
 			RegionName: item.RegionName,
 		}

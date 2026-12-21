@@ -35,9 +35,9 @@ func (r *Region) OptionByDriver(ctx context.Context, _ *dto.RegionOptionByDriver
 		return
 	}
 
-	option := make([]*dto.RegionItem, len(entities))
+	option := make([]*dto.RegionOptionItem, len(entities))
 	for i, entity := range entities {
-		option[i] = &dto.RegionItem{
+		option[i] = &dto.RegionOptionItem{
 			RegionID:   entity.RegionId,
 			RegionName: entity.RegionName,
 		}

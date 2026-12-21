@@ -12,9 +12,9 @@ type (
 		*jwt.Payload
 	}
 	RegionOptionRes struct {
-		Option []*RegionItem `json:"option" description:"选项"`
+		Option []*RegionOptionItem `json:"option" description:"选项"`
 	}
-	RegionItem struct {
+	RegionOptionItem struct {
 		RegionID   string `json:"regionID"   description:"区域编号"`
 		RegionName string `json:"regionName" description:"区域名称"`
 	}

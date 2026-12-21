@@ -11,7 +11,7 @@ import (
 )
 
 func (c *ControllerV1) AdminSMSCode(ctx context.Context, req *v1.AdminSMSCodeReq) (res *v1.AdminSMSCodeRes, err error) {
-	mutex := redsync.Mutex("sms:code:" + req.PhoneNumber)
+	mutex := redsync.Mutex("admin:sms:code:" + req.PhoneNumber)
 	if ctx, err = mutex.TryLock(ctx); err != nil {
 		return
 	}
