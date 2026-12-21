@@ -111,6 +111,19 @@ type (
 		//   - out.Interval: 间隔时间；单位：秒
 		//   - err: 错误
 		SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.AdminSMSCodeOut, err error)
+		// SMSLogin 管理员短信登录
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//   - in.SMSCode: 短信验证码
+		//
+		// 返回:
+		//   - out.Token: 令牌
+		//   - out.Expires: 到期时间
+		//   - out.SessionKey: 会话密钥
+		//   - err: 错误
+		SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto.AdminSMSLoginOut, err error)
 		// VerifyIP 校验IP地址
 		//
 		// 参数:

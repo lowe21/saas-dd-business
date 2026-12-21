@@ -62,6 +62,18 @@ type (
 )
 
 type (
+	AdminSMSLoginIn struct {
+		PhoneNumber string // 手机号码
+		SMSCode     string // 短信验证码
+	}
+	AdminSMSLoginOut struct {
+		Token      string    // 令牌
+		Expires    time.Time // 到期时间
+		SessionKey string    // 会话密钥
+	}
+)
+
+type (
 	AdminVerifyIPIn struct {
 		LoginIP string // 登录IP地址
 		LastIP  string // 上次IP地址
