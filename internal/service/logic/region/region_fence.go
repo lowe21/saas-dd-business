@@ -57,6 +57,10 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 		exterior := make([]geometry.Point, 0)
 		if len(geoJSON.Coordinates) > 0 {
 			for _, coordinate := range geoJSON.Coordinates[0] {
+				if len(coordinate) != 2 {
+					err = errcode.New(errcode.ErrValidationFailed, "当前区域围栏坐标格式错误")
+					return
+				}
 				exterior = append(exterior, geometry.Point{
 					X: coordinate[0],
 					Y: coordinate[1],
@@ -73,6 +77,10 @@ func (r *Region) Fence(ctx context.Context, in *dto.RegionFenceIn) (out *dto.Reg
 			for _, coordinates := range geoJSON.Coordinates[1:] {
 				hole := make([]geometry.Point, len(coordinates))
 				for i, coordinate := range coordinates {
+					if len(coordinate) != 2 {
+						err = errcode.New(errcode.ErrValidationFailed, "当前区域围栏坐标格式错误")
+						return
+					}
 					hole[i] = geometry.Point{
 						X: coordinate[0],
 						Y: coordinate[1],
