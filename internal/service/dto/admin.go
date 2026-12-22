@@ -8,6 +8,7 @@ import (
 
 type (
 	AdminCheckConfigIn struct {
+		Region            *AdminConfigRegion             // 区域
 		OrderMode         *AdminConfigOrderMode          // 订单模式
 		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
 	}

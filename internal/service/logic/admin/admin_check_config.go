@@ -28,6 +28,10 @@ func (a *Admin) CheckConfig(_ context.Context, in *dto.AdminCheckConfigIn) (out 
 				err = errcode.New(errcode.ErrValidationFailed, "区域围栏坐标格式错误")
 				return
 			}
+			if !(points[0] >= -180 && points[0] <= 180 && points[1] >= -90 && points[1] <= 90) {
+				err = errcode.New(errcode.ErrValidationFailed, "区域围栏经纬度超出范围")
+				return
+			}
 		}
 		if coordinate[0][0] != coordinate[len(coordinate)-1][0] || coordinate[0][1] != coordinate[len(coordinate)-1][1] {
 			err = errcode.New(errcode.ErrValidationFailed, "区域围栏收尾坐标未闭合")
