@@ -2,33 +2,6 @@ package dto
 
 import (
 	"github.com/tidwall/geojson/geometry"
-
-	"github.com/gogf/gf/v2/os/gtime"
-)
-
-type (
-	RegionAddIn struct {
-		RegionCode  string        // 区域编码
-		RegionName  string        // 区域名称
-		RegionFence [][][]float64 // 区域围栏
-		Status      bool          // 状态；true=启用，false=禁用
-		Sort        int           // 排序
-	}
-	RegionAddOut struct {
-		RegionID string // 区域编号
-	}
-)
-
-type (
-	RegionEditIn struct {
-		RegionID    string        // 区域编号
-		RegionCode  string        // 区域编码
-		RegionName  string        // 区域名称
-		RegionFence [][][]float64 // 区域围栏
-		Status      bool          // 状态；true=启用，false=禁用
-		Sort        int           // 排序
-	}
-	RegionEditOut struct{}
 )
 
 type (
@@ -71,24 +44,6 @@ type (
 		Status      bool   // 状态；true=启用，false=禁用
 		Sort        int    // 排序
 		Version     int    // 版本
-	}
-)
-
-type (
-	RegionListIn struct {
-		PageNo   int // 页码
-		PageSize int // 每页条数
-	}
-	RegionListOut struct {
-		List       []*RegionItem // 列表
-		TotalCount int           // 总数
-	}
-	RegionItem struct {
-		RegionID   string      // 区域编号
-		RegionName string      // 区域名称
-		Status     bool        // 状态；true=启用，false=禁用
-		Sort       int         // 排序
-		CreatedAt  *gtime.Time // 创建时间
 	}
 )
 

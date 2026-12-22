@@ -8,8 +8,8 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-func (c *ControllerV1) RegionList(ctx context.Context, req *v1.RegionListReq) (res *v1.RegionListRes, err error) {
-	out, err := service.Region().List(ctx, &dto.RegionListIn{
+func (c *ControllerV1) ConfigList(ctx context.Context, req *v1.ConfigListReq) (res *v1.ConfigListRes, err error) {
+	out, err := service.Admin().ConfigList(ctx, &dto.AdminConfigListIn{
 		PageNo:   req.PageNo,
 		PageSize: req.PageSize,
 	})
@@ -17,9 +17,9 @@ func (c *ControllerV1) RegionList(ctx context.Context, req *v1.RegionListReq) (r
 		return
 	}
 
-	list := make([]*v1.RegionItem, len(out.List))
+	list := make([]*v1.ConfigItem, len(out.List))
 	for i, item := range out.List {
-		list[i] = &v1.RegionItem{
+		list[i] = &v1.ConfigItem{
 			RegionID:   item.RegionID,
 			RegionName: item.RegionName,
 			Status:     item.Status,
@@ -28,7 +28,7 @@ func (c *ControllerV1) RegionList(ctx context.Context, req *v1.RegionListReq) (r
 		}
 	}
 
-	return &v1.RegionListRes{
+	return &v1.ConfigListRes{
 		List:       list,
 		TotalCount: out.TotalCount,
 	}, nil

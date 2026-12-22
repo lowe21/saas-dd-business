@@ -117,6 +117,12 @@ const (
 	DriverApplicationStatusRejected  = "REJECTED"  // 已驳回
 )
 
+// 司机用工类型
+const (
+	DriverEmploymentTypeFullTime = "FULL_TIME" // 全职
+	DriverEmploymentTypePartTime = "PART_TIME" // 兼职
+)
+
 // 司机工作状态
 const (
 	DriverWorkStatusIdle               = "IDLE"                // 空闲

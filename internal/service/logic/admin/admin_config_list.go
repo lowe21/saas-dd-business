@@ -1,4 +1,4 @@
-package region
+package admin
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// List 区域列表
+// ConfigList 配置列表
 //
 // 参数:
 //   - ctx: 上下文
@@ -23,7 +23,7 @@ import (
 //   - out.List: 列表
 //   - out.TotalCount: 总数
 //   - err: 错误
-func (r *Region) List(ctx context.Context, in *dto.RegionListIn) (out *dto.RegionListOut, err error) {
+func (a *Admin) ConfigList(ctx context.Context, in *dto.AdminConfigListIn) (out *dto.AdminConfigListOut, err error) {
 	entities, totalCount, err := model.FindList[po.Region](ctx, dao.Region, model.WithFields(
 		dao.Region.RegionId, dao.Region.RegionName, dao.Region.Status, dao.Region.Sort, dao.Region.CreatedAt,
 	), model.WithOrder(
@@ -35,9 +35,9 @@ func (r *Region) List(ctx context.Context, in *dto.RegionListIn) (out *dto.Regio
 		return
 	}
 
-	list := make([]*dto.RegionItem, len(entities))
+	list := make([]*dto.AdminConfigItem, len(entities))
 	for i, entity := range entities {
-		list[i] = &dto.RegionItem{
+		list[i] = &dto.AdminConfigItem{
 			RegionID:   entity.RegionId,
 			RegionName: entity.RegionName,
 			Status:     gconv.Bool(entity.Status),
@@ -46,7 +46,7 @@ func (r *Region) List(ctx context.Context, in *dto.RegionListIn) (out *dto.Regio
 		}
 	}
 
-	return &dto.RegionListOut{
+	return &dto.AdminConfigListOut{
 		List:       list,
 		TotalCount: totalCount,
 	}, nil

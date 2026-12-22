@@ -12,6 +12,66 @@ import (
 
 type (
 	IAdmin interface {
+		// CheckConfig 检查配置
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderMode: 订单模式
+		//   - in.DriverEmployments: 司机用工
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CheckConfig(_ context.Context, in *dto.AdminCheckConfigIn) (out *dto.AdminCheckConfigOut, err error)
+		// ConfigAdd 添加配置
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Region: 区域
+		//   - in.OrderMode: 订单模式
+		//   - in.DriverEmployments: 司机用工
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - err: 错误
+		ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *dto.AdminConfigAddOut, err error)
+		// ConfigEdit 编辑配置
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//   - in.Region: 区域
+		//   - in.OrderMode: 订单模式
+		//   - in.DriverEmployments: 司机用工
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out *dto.AdminConfigEditOut, err error)
+		// ConfigInfo 配置信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.Region: 区域
+		//   - out.OrderMode: 订单模式
+		//   - out.DriverEmployments: 司机用工
+		//   - err: 错误
+		ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out *dto.AdminConfigInfoOut, err error)
+		// ConfigList 配置列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		ConfigList(ctx context.Context, in *dto.AdminConfigListIn) (out *dto.AdminConfigListOut, err error)
 		// Info 管理员信息
 		//
 		// 参数:

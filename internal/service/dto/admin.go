@@ -2,6 +2,109 @@ package dto
 
 import (
 	"time"
+
+	"github.com/gogf/gf/v2/os/gtime"
+)
+
+type (
+	AdminCheckConfigIn struct {
+		OrderMode         *AdminConfigOrderMode          // 订单模式
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+	}
+	AdminCheckConfigOut struct{}
+)
+
+type (
+	AdminConfigAddIn struct {
+		Region            *AdminConfigRegion             // 区域
+		OrderMode         *AdminConfigOrderMode          // 订单模式
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+	}
+	AdminConfigAddOut struct {
+		RegionID string // 区域编号
+	}
+	AdminConfigRegion struct {
+		RegionCode  string                  // 区域编码
+		RegionName  string                  // 区域名称
+		RegionFence *AdminConfigRegionFence // 区域围栏
+		Status      bool                    // 状态；true=启用，false=禁用
+		Sort        int                     // 排序
+	}
+	AdminConfigRegionFence struct {
+		Type        string        // 几何类型
+		Coordinates [][][]float64 // 坐标
+	}
+	AdminConfigOrderMode struct {
+		ModeName               string                          // 模式名称
+		RuleDetails            []*AdminConfigOrderModeRuleItem // 规则明细
+		DirectionPolicy        string                          // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		DispatchPolicy         string                          // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+		IsUploadAroundPhoto    bool                            // 是否上传车辆四周照片
+		IsUploadPlatePhoto     bool                            // 是否上传车牌照片
+		IsUploadVinPhoto       bool                            // 是否上传车架号照片
+		IsUploadDashboardPhoto bool                            // 是否上传仪表照片
+		IsUploadInteriorPhoto  bool                            // 是否上传内饰照片
+		IsUploadTrunkPhoto     bool                            // 是否上传后备箱照片
+	}
+	AdminConfigOrderModeRuleItem struct {
+		StartTime                      string  // 开始时间；格式：HH:mm
+		EndTime                        string  // 结束时间；格式：HH:mm
+		StartingPriceInRegion          float64 // 区域内起步价；单位：元
+		StartingPriceInRegionMileage   float64 // 区域内起步价包含里程；单位：公里
+		StartingPriceInRegionDuration  int     // 区域内起步价包含时长；单位：分钟
+		StartingPriceOutRegion         float64 // 区域外起步价；单位：元
+		StartingPriceOutRegionMileage  float64 // 区域外起步价包含里程；单位：公里
+		StartingPriceOutRegionDuration int     // 区域外起步价包含时长；单位：分钟
+		MileagePrice                   float64 // 里程费；单位：元/公里
+		DurationPrice                  float64 // 时长费；单位：元/分钟
+		FreeWaitingDuration            int     // 免费等候时长；单位：分钟
+		WaitingPrice                   float64 // 等候费；单位：元/分钟
+	}
+	AdminConfigDriverEmployment struct {
+		EmploymentType  string  // 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		MonthlyFee      float64 // 包月费用；单位：元/月
+		CommissionRatio float64 // 抽成比例；单位：百分比/单
+		CommissionFee   float64 // 抽成费用；单位：元/单
+	}
+)
+
+type (
+	AdminConfigEditIn struct {
+		RegionID          string                         // 区域编号
+		Region            *AdminConfigRegion             // 区域
+		OrderMode         *AdminConfigOrderMode          // 订单模式
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+	}
+	AdminConfigEditOut struct{}
+)
+
+type (
+	AdminConfigInfoIn struct {
+		RegionID string // 区域编号
+	}
+	AdminConfigInfoOut struct {
+		Region            *AdminConfigRegion             // 区域
+		OrderMode         *AdminConfigOrderMode          // 订单模式
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+	}
+)
+
+type (
+	AdminConfigListIn struct {
+		PageNo   int // 页码
+		PageSize int // 每页条数
+	}
+	AdminConfigListOut struct {
+		List       []*AdminConfigItem // 列表
+		TotalCount int                // 总数
+	}
+	AdminConfigItem struct {
+		RegionID   string      // 区域编号
+		RegionName string      // 区域名称
+		Status     bool        // 状态；true=启用，false=禁用
+		Sort       int         // 排序
+		CreatedAt  *gtime.Time // 创建时间
+	}
 )
 
 type (

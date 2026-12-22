@@ -12,35 +12,6 @@ import (
 
 type (
 	IRegion interface {
-		// Add 添加区域
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.RegionCode: 区域编码
-		//   - in.RegionName: 区域名称
-		//   - in.RegionFence: 区域围栏
-		//   - in.Status: 状态；true=启用，false=禁用
-		//   - in.Sort: 排序
-		//
-		// 返回:
-		//   - out.RegionID: 区域编号
-		//   - err: 错误
-		Add(ctx context.Context, in *dto.RegionAddIn) (out *dto.RegionAddOut, err error)
-		// Edit 编辑区域
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.RegionID: 区域编号
-		//   - in.RegionCode: 区域编码
-		//   - in.RegionName: 区域名称
-		//   - in.RegionFence: 区域围栏
-		//   - in.Status: 状态；true=启用，false=禁用
-		//   - in.Sort: 排序
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		Edit(ctx context.Context, in *dto.RegionEditIn) (out *dto.RegionEditOut, err error)
 		// Fence 区域围栏
 		//
 		// 参数:
@@ -115,18 +86,6 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByRegionCodeOrNil(ctx context.Context, in *dto.RegionInfoByRegionCodeIn) (out *dto.RegionInfoByRegionCodeOut, err error)
-		// List 区域列表
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.PageNo: 页码
-		//   - in.PageSize: 每页条数
-		//
-		// 返回:
-		//   - out.List: 列表
-		//   - out.TotalCount: 总数
-		//   - err: 错误
-		List(ctx context.Context, in *dto.RegionListIn) (out *dto.RegionListOut, err error)
 		// Location 区域定位
 		//
 		// 参数:
