@@ -50,6 +50,7 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 	}
 
 	if _, err = service.Admin().CheckConfig(ctx, &dto.AdminCheckConfigIn{
+		Region:            in.Region,
 		OrderMode:         in.OrderMode,
 		DriverEmployments: in.DriverEmployments,
 	}); err != nil {

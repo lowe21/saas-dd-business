@@ -52,6 +52,7 @@ func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *d
 	}
 
 	if _, err = service.Admin().CheckConfig(ctx, &dto.AdminCheckConfigIn{
+		Region:            in.Region,
 		OrderMode:         in.OrderMode,
 		DriverEmployments: in.DriverEmployments,
 	}); err != nil {
