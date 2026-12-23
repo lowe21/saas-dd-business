@@ -17,8 +17,8 @@ func (c *ControllerV1) WorkInfo(ctx context.Context, req *v1.WorkInfoReq) (res *
 	}
 
 	return &v1.WorkInfoRes{
-		OrderID:     out.OrderID,
 		RegionID:    out.RegionID,
+		OrderID:     out.OrderID,
 		IsOnline:    out.IsOnline,
 		IsListening: out.IsListening,
 		Status:      out.Status,

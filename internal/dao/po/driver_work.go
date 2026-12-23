@@ -12,8 +12,8 @@ import (
 type DriverWork struct {
 	Id          uint64      `json:"id"           orm:"id"           ` // 自增编号
 	DriverId    string      `json:"driver_id"    orm:"driver_id"    ` // 司机编号
-	OrderId     string      `json:"order_id"     orm:"order_id"     ` // 订单编号
 	RegionId    string      `json:"region_id"    orm:"region_id"    ` // 区域编号
+	OrderId     string      `json:"order_id"     orm:"order_id"     ` // 订单编号
 	IsOnline    int         `json:"is_online"    orm:"is_online"    ` // 是否在线；0=否，1=是
 	IsListening int         `json:"is_listening" orm:"is_listening" ` // 是否听单；0=否，1=是
 	Status      string      `json:"status"       orm:"status"       ` // 状态；IDLE=空闲，PENDING_ACCEPT=待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地

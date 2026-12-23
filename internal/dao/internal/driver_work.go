@@ -23,8 +23,8 @@ type DriverWorkDao struct {
 type DriverWorkColumns struct {
 	Id          string // 自增编号
 	DriverId    string // 司机编号
-	OrderId     string // 订单编号
 	RegionId    string // 区域编号
+	OrderId     string // 订单编号
 	IsOnline    string // 是否在线；0=否，1=是
 	IsListening string // 是否听单；0=否，1=是
 	Status      string // 状态；IDLE=空闲，PENDING_ACCEPT=待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地
@@ -37,8 +37,8 @@ type DriverWorkColumns struct {
 var driverWorkColumns = DriverWorkColumns{
 	Id:          "id",
 	DriverId:    "driver_id",
-	OrderId:     "order_id",
 	RegionId:    "region_id",
+	OrderId:     "order_id",
 	IsOnline:    "is_online",
 	IsListening: "is_listening",
 	Status:      "status",

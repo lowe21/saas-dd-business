@@ -363,8 +363,8 @@ type (
 		DriverID string // 司机编号
 	}
 	DriverWorkInfoOut struct {
-		OrderID     string // 订单编号
 		RegionID    string // 区域编号
+		OrderID     string // 订单编号
 		IsOnline    bool   // 是否在线
 		IsListening bool   // 是否听单
 		Status      string // 状态；IDLE=空闲，PENDING_ACCEPT=待接单，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地
