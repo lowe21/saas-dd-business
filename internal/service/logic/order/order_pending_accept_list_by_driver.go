@@ -41,12 +41,25 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 		return
 	}
 
+	now := gtime.Now()
+
+	driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+		DriverID: in.DriverID,
+		RegionID: driverWorkInfoOut.RegionID,
+	})
+	if err != nil {
+		return
+	}
+	if !driverEmploymentSignupInfoOut.ExpiredAt.After(now) {
+		return
+	}
+
 	entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
 		dao.OrderDispatchDriver.Id, dao.OrderDispatchDriver.OrderId, dao.OrderDispatchDriver.ExpiredAt,
 	), model.WithCondition(gdb.Map{
 		dao.OrderDispatchDriver.DriverId:                 in.DriverID,
 		dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
-		model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
+		model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): now,
 	}), model.WithOrder(
 		dao.OrderDispatchDriver.ExpiredAt, model.Desc,
 	), model.WithOrder(
@@ -85,7 +98,7 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 			status = constant.DriverWorkStatusIdle
 		}
 
-		if driverWorkInfoOut.Status == status && entity.ExpiredAt.After(gtime.Now()) {
+		if driverWorkInfoOut.Status == status {
 			list = append(list, &dto.OrderPendingAcceptItem{
 				OrderID:            entity.OrderId,
 				OriginAddress:      orderInfoOut.OriginAddress,
