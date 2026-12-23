@@ -4,10 +4,17 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 
+	"github.com/lowe21/lxv/pkg/errcode"
+	"github.com/lowe21/lxv/pkg/model"
+
 	"saas-dd-business/internal/constant"
+	"saas-dd-business/internal/dao"
+	"saas-dd-business/internal/dao/do"
+	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
@@ -54,11 +61,40 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 			return
 		}
 		if !driverEmploymentSignupInfoOut.ExpiredAt.After(gtime.Now()) {
-			if _, svcErr = service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
-				DriverID: in.DriverID,
-				RegionID: driverWorkInfoOut.RegionID,
-			}); svcErr != nil {
-				g.Log().Error(ctx, svcErr)
+			if err = model.Transaction[po.DriverWork](ctx, dao.DriverWork, func(ctx context.Context, _ gdb.TX) (err error) {
+				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+					IsListening: false,
+					Status:      constant.DriverWorkStatusIdle,
+					Version:     model.Increment(dao.DriverWork.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.DriverWork.DriverId: in.DriverID,
+				}), model.WithCondition(gdb.Map{
+					dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
+					dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
+					dao.DriverWork.Status:      driverWorkInfoOut.Status,
+					dao.DriverWork.Version:     driverWorkInfoOut.Version,
+				})); err != nil {
+					return
+				}
+
+				_, err = model.Insert[po.DriverWorkLog](ctx, dao.DriverWorkLog, &do.DriverWorkLog{
+					DriverId:  in.DriverID,
+					Longitude: in.Longitude,
+					Latitude:  in.Latitude,
+					Status:    false,
+				})
+				return
+			}, model.WithTXRetries(1)); err != nil {
+				if !errcode.Is(err, errcode.ErrOperationFailed) {
+					return
+				}
+			} else {
+				if _, svcErr = service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
+					DriverID: in.DriverID,
+					RegionID: driverWorkInfoOut.RegionID,
+				}); svcErr != nil {
+					g.Log().Error(ctx, svcErr)
+				}
 			}
 		} else {
 			if _, svcErr = service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
