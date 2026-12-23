@@ -243,6 +243,16 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		AvailableList(ctx context.Context, in *dto.DriverAvailableListIn) (out *dto.DriverAvailableListOut, err error)
+		// EmploymentList 司机用工列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - err: 错误
+		EmploymentList(ctx context.Context, in *dto.DriverEmploymentListIn) (out *dto.DriverEmploymentListOut, err error)
 		// Info 司机信息
 		//
 		// 参数:
