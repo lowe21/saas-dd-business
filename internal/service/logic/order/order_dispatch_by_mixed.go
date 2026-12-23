@@ -133,6 +133,7 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 	shortList := make([]*dto.DriverAvailableItem, 0, len(availableList))
 	acceptDriverIDs := make([]string, 0, 1)
 	grabDriverIDs := make([]string, 0, len(availableList))
+	expiredDriverIDs := make([]string, 0, len(dispatchList)+len(availableList))
 	nextAt := (*gtime.Time)(nil)
 
 	if err = model.Transaction[po.OrderDispatchSchedule](ctx, dao.OrderDispatchSchedule, func(ctx context.Context, _ gdb.TX) (err error) {
@@ -165,13 +166,69 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 
 		acceptDriverIDs = acceptDriverIDs[:0]
 		grabDriverIDs = grabDriverIDs[:0]
+		expiredDriverIDs = expiredDriverIDs[:0]
 		nextAt = gtime.New()
 
 		for _, dispatchItem := range dispatchList {
 			if dispatchItem.Status != constant.OrderDispatchDriverStatusNotified {
 				continue
 			}
+
+			now = gtime.Now()
+
 			if !dispatchItem.ExpiredAt.After(now) {
+				if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
+					Version: model.Increment(dao.DriverEmploymentSignup.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.DriverEmploymentSignup.DriverId: dispatchItem.DriverId,
+					dao.DriverEmploymentSignup.RegionId: orderInfoOut.RegionID,
+				}), model.WithCondition(gdb.Map{
+					model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): now,
+				})); err != nil {
+					if errcode.Is(err, errcode.ErrOperationFailed) {
+						if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
+							Status:    constant.OrderDispatchDriverStatusExpired,
+							ExpiredAt: now,
+							Version:   model.Increment(dao.OrderDispatchDriver.Version, 1),
+						}, model.WithUK(gdb.Map{
+							dao.OrderDispatchDriver.OrderId:  in.OrderID,
+							dao.OrderDispatchDriver.DriverId: dispatchItem.DriverId,
+						}), model.WithCondition(gdb.Map{
+							dao.OrderDispatchDriver.Status:  constant.OrderDispatchDriverStatusNotified,
+							dao.OrderDispatchDriver.Version: dispatchItem.Version,
+						})); err != nil {
+							return
+						}
+
+						if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+							IsListening: false,
+							Status:      constant.DriverWorkStatusIdle,
+							Version:     model.Increment(dao.DriverWork.Version, 1),
+						}, model.WithUK(gdb.Map{
+							dao.DriverWork.DriverId: dispatchItem.DriverId,
+						}), model.WithCondition(gdb.Map{
+							dao.DriverWork.RegionId:    orderInfoOut.RegionID,
+							dao.DriverWork.IsListening: true,
+							dao.DriverWork.Status:      []string{constant.DriverWorkStatusIdle, constant.DriverWorkStatusPendingAccept},
+						})); err != nil {
+							if !errcode.Is(err, errcode.ErrOperationFailed) {
+								return
+							}
+						} else {
+							if _, err = model.Insert[po.DriverWorkLog](ctx, dao.DriverWorkLog, &do.DriverWorkLog{
+								DriverId: dispatchItem.DriverId,
+								Status:   false,
+							}); err != nil {
+								return
+							}
+						}
+
+						expiredDriverIDs = append(expiredDriverIDs, dispatchItem.DriverId)
+						continue
+					}
+					return
+				}
+
 				if dispatchItem.NoticeCount < constant.OrderDispatchNoticeMaxCount {
 					expiredAt := now.Add(constant.OrderDispatchLease)
 
@@ -238,6 +295,48 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				if !isDispatched && len(shortList) > 0 {
 					break
 				}
+
+				now = gtime.Now()
+
+				if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
+					Version: model.Increment(dao.DriverEmploymentSignup.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.DriverEmploymentSignup.DriverId: availableItem.DriverID,
+					dao.DriverEmploymentSignup.RegionId: orderInfoOut.RegionID,
+				}), model.WithCondition(gdb.Map{
+					model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): now,
+				})); err != nil {
+					if errcode.Is(err, errcode.ErrOperationFailed) {
+						if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+							IsListening: false,
+							Status:      constant.DriverWorkStatusIdle,
+							Version:     model.Increment(dao.DriverWork.Version, 1),
+						}, model.WithUK(gdb.Map{
+							dao.DriverWork.DriverId: availableItem.DriverID,
+						}), model.WithCondition(gdb.Map{
+							dao.DriverWork.RegionId:    orderInfoOut.RegionID,
+							dao.DriverWork.IsListening: true,
+							dao.DriverWork.Status:      constant.DriverWorkStatusIdle,
+							dao.DriverWork.Version:     availableItem.Version,
+						})); err != nil {
+							if !errcode.Is(err, errcode.ErrOperationFailed) {
+								return
+							}
+						} else {
+							if _, err = model.Insert[po.DriverWorkLog](ctx, dao.DriverWorkLog, &do.DriverWorkLog{
+								DriverId: availableItem.DriverID,
+								Status:   false,
+							}); err != nil {
+								return
+							}
+						}
+
+						expiredDriverIDs = append(expiredDriverIDs, availableItem.DriverID)
+						continue
+					}
+					return
+				}
+
 				if !isDispatched {
 					if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 						Status:  constant.DriverWorkStatusPendingAccept,
@@ -297,7 +396,9 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 
 		now = gtime.Now()
 		if nextAt.IsZero() {
-			if !hadActive {
+			if len(expiredDriverIDs) > 0 {
+				nextAt = now.Add(constant.OrderDispatchRetryDelay)
+			} else if !hadActive {
 				nextAt = now.Add(constant.OrderDispatchLease)
 			} else {
 				nextAt = now.Add(constant.OrderDispatchRetryDelay)
@@ -378,6 +479,15 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 			})
 		}
 		_ = eg.Wait()
+	}
+
+	for _, driverID := range expiredDriverIDs {
+		if _, svcErr := service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
+			DriverID: driverID,
+			RegionID: orderInfoOut.RegionID,
+		}); svcErr != nil {
+			g.Log().Error(ctx, svcErr)
+		}
 	}
 
 	return &dto.OrderDispatchByMixedOut{}, nil
