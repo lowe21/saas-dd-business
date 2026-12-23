@@ -88,8 +88,63 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 	}
 
 	now := gtime.Now()
+	signupExpired := false
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		now = gtime.Now()
+		signupExpired = false
+
+		if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
+			Version: model.Increment(dao.DriverEmploymentSignup.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverEmploymentSignup.DriverId: in.DriverID,
+			dao.DriverEmploymentSignup.RegionId: driverWorkInfoOut.RegionID,
+		}), model.WithCondition(gdb.Map{
+			model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): now,
+		})); err != nil {
+			if errcode.Is(err, errcode.ErrOperationFailed) {
+				if _, err = model.UpdateOne[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
+					Status:    constant.OrderDispatchDriverStatusExpired,
+					ExpiredAt: now,
+					Version:   model.Increment(dao.OrderDispatchDriver.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.OrderDispatchDriver.OrderId:  in.OrderID,
+					dao.OrderDispatchDriver.DriverId: in.DriverID,
+				}), model.WithCondition(gdb.Map{
+					dao.OrderDispatchDriver.Status: constant.OrderDispatchDriverStatusNotified,
+				})); err != nil {
+					return
+				}
+
+				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+					IsListening: false,
+					Status:      constant.DriverWorkStatusIdle,
+					Version:     model.Increment(dao.DriverWork.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.DriverWork.DriverId: in.DriverID,
+				}), model.WithCondition(gdb.Map{
+					dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
+					dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
+					dao.DriverWork.Status:      driverWorkInfoOut.Status,
+					dao.DriverWork.Version:     driverWorkInfoOut.Version,
+				})); err != nil {
+					return
+				}
+
+				if _, err = model.Insert[po.DriverWorkLog](ctx, dao.DriverWorkLog, &do.DriverWorkLog{
+					DriverId:  in.DriverID,
+					Longitude: in.Longitude,
+					Latitude:  in.Latitude,
+					Status:    false,
+				}); err != nil {
+					return
+				}
+
+				signupExpired = true
+			}
+			return
+		}
+
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			DriverId:          in.DriverID,
 			DriverPhoneNumber: driverInfoOut.PhoneNumber,
@@ -195,6 +250,11 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		RegionID: driverWorkInfoOut.RegionID,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
+	}
+
+	if signupExpired {
+		err = errcode.New(errcode.ErrValidationFailed, "签约已过期")
+		return
 	}
 
 	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{
