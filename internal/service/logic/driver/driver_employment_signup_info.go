@@ -10,6 +10,7 @@ import (
 
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -46,12 +47,33 @@ func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploym
 		return
 	}
 
+	employmentType := entity.EmploymentType
+	monthlyFee := entity.MonthlyFee
+	commissionRatio := entity.CommissionRatio
+	commissionFee := entity.CommissionFee
+
+	if entity.EmploymentId != "" {
+		driverEmploymentInfoOut, svcErr := service.Driver().EmploymentInfoOrNil(ctx, &dto.DriverEmploymentInfoIn{
+			EmploymentID: entity.EmploymentId,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if driverEmploymentInfoOut != nil {
+			employmentType = driverEmploymentInfoOut.EmploymentType
+			monthlyFee = driverEmploymentInfoOut.MonthlyFee
+			commissionRatio = driverEmploymentInfoOut.CommissionRatio
+			commissionFee = driverEmploymentInfoOut.CommissionFee
+		}
+	}
+
 	return &dto.DriverEmploymentSignupInfoOut{
 		EmploymentID:    entity.EmploymentId,
-		EmploymentType:  entity.EmploymentType,
-		MonthlyFee:      entity.MonthlyFee,
-		CommissionRatio: entity.CommissionRatio,
-		CommissionFee:   entity.CommissionFee,
+		EmploymentType:  employmentType,
+		MonthlyFee:      monthlyFee,
+		CommissionRatio: commissionRatio,
+		CommissionFee:   commissionFee,
 		ExpiredAt:       entity.ExpiredAt,
 		Version:         entity.Version,
 	}, nil

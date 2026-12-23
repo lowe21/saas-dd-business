@@ -225,6 +225,20 @@ type (
 )
 
 type (
+	DriverEmploymentInfoIn struct {
+		EmploymentID string // 用工编号
+	}
+	DriverEmploymentInfoOut struct {
+		RegionID        string  // 区域编号
+		EmploymentType  string  // 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		MonthlyFee      float64 // 包月费用；单位：元/月
+		CommissionRatio float64 // 抽成比例；单位：百分比/单
+		CommissionFee   float64 // 抽成费用；单位：元/单
+		Version         int     // 版本
+	}
+)
+
+type (
 	DriverEmploymentListIn struct {
 		RegionID string // 区域编号
 	}

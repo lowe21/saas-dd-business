@@ -243,6 +243,36 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		AvailableList(ctx context.Context, in *dto.DriverAvailableListIn) (out *dto.DriverAvailableListOut, err error)
+		// EmploymentInfo 司机用工信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.EmploymentID: 用工编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.EmploymentType: 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		//   - out.MonthlyFee: 包月费用；单位：元/月
+		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
+		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.Version: 版本
+		//   - err: 错误
+		EmploymentInfo(ctx context.Context, in *dto.DriverEmploymentInfoIn) (out *dto.DriverEmploymentInfoOut, err error)
+		// EmploymentInfoOrNil 司机用工信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.EmploymentID: 用工编号
+		//
+		// 返回:
+		//   - out.RegionID: 区域编号
+		//   - out.EmploymentType: 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		//   - out.MonthlyFee: 包月费用；单位：元/月
+		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
+		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.Version: 版本
+		//   - err: 错误
+		EmploymentInfoOrNil(ctx context.Context, in *dto.DriverEmploymentInfoIn) (out *dto.DriverEmploymentInfoOut, err error)
 		// EmploymentList 司机用工列表
 		//
 		// 参数:
