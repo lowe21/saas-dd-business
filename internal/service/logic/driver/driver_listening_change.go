@@ -6,6 +6,7 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
@@ -105,6 +106,23 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("无法在%s听单", regionLocationOut.RegionName))
 			return
 		}
+
+		driverEmploymentSignupInfoOut, svcErr := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+			DriverID: in.DriverID,
+			RegionID: driverRegionInfoOut.RegionID,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if driverEmploymentSignupInfoOut.ExpiredAt.IsZero() {
+			err = errcode.New(errcode.ErrValidationFailed, "未签约")
+			return
+		}
+		if !driverEmploymentSignupInfoOut.ExpiredAt.After(gtime.Now()) {
+			err = errcode.New(errcode.ErrValidationFailed, "签约已过期")
+			return
+		}
 	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
@@ -122,6 +140,17 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		}
 
 		if in.Status {
+			if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
+				Version: model.Increment(dao.DriverEmploymentSignup.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.DriverEmploymentSignup.DriverId: in.DriverID,
+				dao.DriverEmploymentSignup.RegionId: driverRegionInfoOut.RegionID,
+			}), model.WithCondition(gdb.Map{
+				model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): gtime.Now(),
+			})); err != nil {
+				return
+			}
+
 			if err = model.UpdateOneOrFail[po.DriverRegion](ctx, dao.DriverRegion, &do.DriverRegion{
 				Version: model.Increment(dao.DriverRegion.Version, 1),
 			}, model.WithUK(gdb.Map{
