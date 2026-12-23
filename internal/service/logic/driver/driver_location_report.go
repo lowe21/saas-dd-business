@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 
 	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/service"
@@ -44,13 +45,30 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 		return
 	}
 	if driverWorkInfoOut.IsListening && (driverWorkInfoOut.Status == constant.DriverWorkStatusIdle || driverWorkInfoOut.Status == constant.DriverWorkStatusPendingAccept) && luaLocationReportOut.Status {
-		if _, svcErr := service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
-			DriverID:  in.DriverID,
-			RegionID:  driverWorkInfoOut.RegionID,
-			Longitude: in.Longitude,
-			Latitude:  in.Latitude,
-		}); svcErr != nil {
-			g.Log().Error(ctx, svcErr)
+		driverEmploymentSignupInfoOut, svcErr := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+			DriverID: in.DriverID,
+			RegionID: driverWorkInfoOut.RegionID,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if !driverEmploymentSignupInfoOut.ExpiredAt.After(gtime.Now()) {
+			if _, svcErr = service.Geo().RemoveIdleDriver(ctx, &dto.GeoRemoveIdleDriverIn{
+				DriverID: in.DriverID,
+				RegionID: driverWorkInfoOut.RegionID,
+			}); svcErr != nil {
+				g.Log().Error(ctx, svcErr)
+			}
+		} else {
+			if _, svcErr = service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
+				DriverID:  in.DriverID,
+				RegionID:  driverWorkInfoOut.RegionID,
+				Longitude: in.Longitude,
+				Latitude:  in.Latitude,
+			}); svcErr != nil {
+				g.Log().Error(ctx, svcErr)
+			}
 		}
 	}
 	if driverWorkInfoOut.Status == constant.DriverWorkStatusDriving {
