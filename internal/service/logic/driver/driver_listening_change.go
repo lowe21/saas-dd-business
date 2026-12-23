@@ -2,7 +2,6 @@ package driver
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
@@ -103,7 +102,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			return
 		}
 		if driverRegionInfoOut == nil {
-			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("无法在%s听单", regionLocationOut.RegionName))
+			err = errcode.New(errcode.ErrValidationFailed, "无法在当前区域听单")
 			return
 		}
 
@@ -126,6 +125,31 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
+		if in.Status {
+			exist, modErr := model.Exist[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, model.WithCondition(gdb.Map{
+				dao.DriverEmploymentSignup.DriverId:                 in.DriverID,
+				dao.DriverEmploymentSignup.RegionId:                 driverRegionInfoOut.RegionID,
+				model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): gtime.Now(),
+			}))
+			if modErr != nil {
+				return modErr
+			}
+			if !exist {
+				return errcode.New(errcode.ErrValidationFailed, "签约已过期")
+			}
+
+			exist, modErr = model.Exist[po.DriverRegion](ctx, dao.DriverRegion, model.WithCondition(gdb.Map{
+				dao.DriverRegion.DriverId: in.DriverID,
+				dao.DriverRegion.RegionId: driverRegionInfoOut.RegionID,
+			}))
+			if modErr != nil {
+				return modErr
+			}
+			if !exist {
+				return errcode.New(errcode.ErrValidationFailed, "无法在当前区域听单")
+			}
+		}
+
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
 			Version: model.Increment(dao.Driver.Version, 1),
 		}, model.WithUK(gdb.Map{
@@ -137,30 +161,6 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			dao.Driver.Version: driverInfoOut.Version,
 		})); err != nil {
 			return
-		}
-
-		if in.Status {
-			if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
-				Version: model.Increment(dao.DriverEmploymentSignup.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.DriverEmploymentSignup.DriverId: in.DriverID,
-				dao.DriverEmploymentSignup.RegionId: driverRegionInfoOut.RegionID,
-			}), model.WithCondition(gdb.Map{
-				model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): gtime.Now(),
-			})); err != nil {
-				return
-			}
-
-			if err = model.UpdateOneOrFail[po.DriverRegion](ctx, dao.DriverRegion, &do.DriverRegion{
-				Version: model.Increment(dao.DriverRegion.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.DriverRegion.DriverId: in.DriverID,
-				dao.DriverRegion.RegionId: driverRegionInfoOut.RegionID,
-			}), model.WithCondition(gdb.Map{
-				dao.DriverRegion.Version: driverRegionInfoOut.Version,
-			})); err != nil {
-				return
-			}
 		}
 
 		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
