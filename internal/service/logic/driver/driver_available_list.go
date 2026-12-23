@@ -7,6 +7,8 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
+	"github.com/gogf/gf/v2/os/gtime"
+
 	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
@@ -34,6 +36,8 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 		return
 	}
 
+	now := gtime.Now()
+
 	list := make([]*dto.DriverAvailableItem, 0, len(geoSearchIdleDriverOut.List))
 	mutex := &sync.Mutex{}
 	eg := &errgroup.Group{}
@@ -57,6 +61,17 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 				return
 			}
 			if driverWorkInfoOut.RegionID != in.RegionID || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
+				return
+			}
+
+			driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+				DriverID: item.DriverID,
+				RegionID: in.RegionID,
+			})
+			if err != nil {
+				return
+			}
+			if !driverEmploymentSignupInfoOut.ExpiredAt.After(now) {
 				return
 			}
 
