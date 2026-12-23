@@ -253,6 +253,23 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		EmploymentList(ctx context.Context, in *dto.DriverEmploymentListIn) (out *dto.DriverEmploymentListOut, err error)
+		// EmploymentSignupInfo 司机用工签约信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.EmploymentID: 用工编号
+		//   - out.EmploymentType: 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		//   - out.MonthlyFee: 包月费用；单位：元/月
+		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
+		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.ExpiredAt: 到期时间
+		//   - out.Version: 版本
+		//   - err: 错误
+		EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploymentSignupInfoIn) (out *dto.DriverEmploymentSignupInfoOut, err error)
 		// Info 司机信息
 		//
 		// 参数:
