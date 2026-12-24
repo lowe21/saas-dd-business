@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/util/gconv"
 
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
@@ -26,6 +27,7 @@ import (
 //   - out.MonthlyFee: 包月费用；单位：元/月
 //   - out.CommissionRatio: 抽成比例；单位：百分比/单
 //   - out.CommissionFee: 抽成费用；单位：元/单
+//   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) EmploymentInfo(ctx context.Context, in *dto.DriverEmploymentInfoIn) (out *dto.DriverEmploymentInfoOut, err error) {
@@ -52,6 +54,7 @@ func (d *Driver) EmploymentInfo(ctx context.Context, in *dto.DriverEmploymentInf
 //   - out.MonthlyFee: 包月费用；单位：元/月
 //   - out.CommissionRatio: 抽成比例；单位：百分比/单
 //   - out.CommissionFee: 抽成费用；单位：元/单
+//   - out.Status: 状态；true=启用，false=禁用
 //   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) EmploymentInfoOrNil(ctx context.Context, in *dto.DriverEmploymentInfoIn) (out *dto.DriverEmploymentInfoOut, err error) {
@@ -68,6 +71,7 @@ func (d *Driver) EmploymentInfoOrNil(ctx context.Context, in *dto.DriverEmployme
 		MonthlyFee:      entity.MonthlyFee,
 		CommissionRatio: entity.CommissionRatio,
 		CommissionFee:   entity.CommissionFee,
+		Status:          gconv.Bool(entity.Status),
 		Version:         entity.Version,
 	}, nil
 }

@@ -47,7 +47,7 @@ func (a *Admin) SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.A
 		return
 	}
 
-	entity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
+	adminVerifyEntity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
 		dao.AdminVerify.AdminId: adminInfoOut.AdminID,
 	}))
 	if err != nil {
@@ -55,22 +55,22 @@ func (a *Admin) SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.A
 	}
 
 	now := gtime.Now()
-	if !entity.LockedAt.IsZero() {
-		unlockAt := entity.LockedAt.Add(constant.AdminLoginLockTTL)
+	if !adminVerifyEntity.LockedAt.IsZero() {
+		unlockAt := adminVerifyEntity.LockedAt.Add(constant.AdminLoginLockTTL)
 		if unlockAt.After(now) {
 			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("尝试次数过多，请在%.f分钟后再试", math.Ceil(unlockAt.Sub(now).Minutes())))
 			return
 		}
 	}
 
-	adminSMSInfoOut, err := model.FindOne[po.AdminSms](ctx, dao.AdminSms, model.WithUK(gdb.Map{
+	adminSMSEntity, err := model.FindOne[po.AdminSms](ctx, dao.AdminSms, model.WithUK(gdb.Map{
 		dao.AdminSms.AdminId: adminInfoOut.AdminID,
 	}))
 	if err != nil {
 		return
 	}
-	if adminSMSInfoOut != nil && !adminSMSInfoOut.SentAt.IsZero() {
-		resendAt := adminSMSInfoOut.SentAt.Add(constant.SMSCodeInterval)
+	if adminSMSEntity != nil && !adminSMSEntity.SentAt.IsZero() {
+		resendAt := adminSMSEntity.SentAt.Add(constant.SMSCodeInterval)
 		if resendAt.After(now) {
 			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("发送过于频繁，请在%.f秒后重试", math.Ceil(resendAt.Sub(now).Seconds())))
 			return
@@ -79,9 +79,9 @@ func (a *Admin) SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.A
 
 	smsCode := grand.Digits(6)
 	expiredAt := now.Add(constant.SMSCodeExpires)
-	if adminSMSInfoOut != nil && adminSMSInfoOut.SmsCode != "" && !adminSMSInfoOut.ExpiredAt.IsZero() && adminSMSInfoOut.ExpiredAt.After(now) {
-		smsCode = adminSMSInfoOut.SmsCode
-		expiredAt = adminSMSInfoOut.ExpiredAt
+	if adminSMSEntity != nil && adminSMSEntity.SmsCode != "" && !adminSMSEntity.ExpiredAt.IsZero() && adminSMSEntity.ExpiredAt.After(now) {
+		smsCode = adminSMSEntity.SmsCode
+		expiredAt = adminSMSEntity.ExpiredAt
 	}
 
 	if _, err = model.Insert[po.AdminSms](ctx, dao.AdminSms, &do.AdminSms{

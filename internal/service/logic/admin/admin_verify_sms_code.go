@@ -29,7 +29,7 @@ import (
 //   - out: 无
 //   - err: 错误
 func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn) (out *dto.AdminVerifySMSCodeOut, err error) {
-	entity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
+	adminVerifyEntity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
 		dao.AdminVerify.AdminId: in.AdminID,
 	}))
 	if err != nil {
@@ -37,8 +37,8 @@ func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn)
 	}
 
 	now := gtime.Now()
-	if !entity.LockedAt.IsZero() {
-		unlockAt := entity.LockedAt.Add(constant.AdminLoginLockTTL)
+	if !adminVerifyEntity.LockedAt.IsZero() {
+		unlockAt := adminVerifyEntity.LockedAt.Add(constant.AdminLoginLockTTL)
 		if unlockAt.After(now) {
 			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("尝试次数过多，请在%.f分钟后再试", math.Ceil(unlockAt.Sub(now).Minutes())))
 			return
@@ -60,8 +60,8 @@ func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn)
 		return
 	}
 	if adminSMSEntity.SmsCode != in.SMSCode {
-		failedCount := entity.FailedCount + 1
-		lockedAt := entity.LockedAt
+		failedCount := adminVerifyEntity.FailedCount + 1
+		lockedAt := adminVerifyEntity.LockedAt
 		if failedCount >= constant.AdminLoginFailMaxCount {
 			failedCount = 0
 			lockedAt = now
@@ -74,7 +74,7 @@ func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn)
 		}, model.WithUK(gdb.Map{
 			dao.AdminVerify.AdminId: in.AdminID,
 		}), model.WithCondition(gdb.Map{
-			dao.AdminVerify.Version: entity.Version,
+			dao.AdminVerify.Version: adminVerifyEntity.Version,
 		})); err != nil {
 			return
 		}
@@ -83,7 +83,7 @@ func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn)
 		return
 	}
 
-	if entity.FailedCount > 0 {
+	if adminVerifyEntity.FailedCount > 0 {
 		if err = model.UpdateOneOrFail[po.AdminVerify](ctx, dao.AdminVerify, &do.AdminVerify{
 			FailedCount: 0,
 			LockedAt:    gtime.New(),
@@ -91,7 +91,7 @@ func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn)
 		}, model.WithUK(gdb.Map{
 			dao.AdminVerify.AdminId: in.AdminID,
 		}), model.WithCondition(gdb.Map{
-			dao.AdminVerify.Version: entity.Version,
+			dao.AdminVerify.Version: adminVerifyEntity.Version,
 		})); err != nil {
 			return
 		}

@@ -255,6 +255,7 @@ type (
 		//   - out.MonthlyFee: 包月费用；单位：元/月
 		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
 		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Version: 版本
 		//   - err: 错误
 		EmploymentInfo(ctx context.Context, in *dto.DriverEmploymentInfoIn) (out *dto.DriverEmploymentInfoOut, err error)
@@ -270,6 +271,7 @@ type (
 		//   - out.MonthlyFee: 包月费用；单位：元/月
 		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
 		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.Status: 状态；true=启用，false=禁用
 		//   - out.Version: 版本
 		//   - err: 错误
 		EmploymentInfoOrNil(ctx context.Context, in *dto.DriverEmploymentInfoIn) (out *dto.DriverEmploymentInfoOut, err error)
