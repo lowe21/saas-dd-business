@@ -17,6 +17,6 @@ type (
 		CommissionRatio float64 `json:"commissionRatio" description:"抽成比例；单位：百分比/单"`
 		CommissionFee   float64 `json:"commissionFee"   description:"抽成费用；单位：元/单"`
 		ExpiredAt       string  `json:"expiredAt"       description:"到期时间"`
-		Status          bool    `json:"status"          description:"状态；true=已签约，false=未签约或已过期"`
+		Status          string  `json:"status"          description:"状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期"`
 	}
 )

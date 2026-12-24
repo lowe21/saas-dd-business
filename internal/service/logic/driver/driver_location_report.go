@@ -6,7 +6,6 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
@@ -60,7 +59,7 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 			err = svcErr
 			return
 		}
-		if !driverEmploymentSignupInfoOut.ExpiredAt.After(gtime.Now()) {
+		if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
 			if err = model.Transaction[po.DriverWork](ctx, dao.DriverWork, func(ctx context.Context, _ gdb.TX) (err error) {
 				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 					IsListening: false,

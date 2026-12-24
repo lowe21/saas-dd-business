@@ -281,6 +281,7 @@ type (
 		CommissionRatio float64     // 抽成比例；单位：百分比/单
 		CommissionFee   float64     // 抽成费用；单位：元/单
 		ExpiredAt       *gtime.Time // 到期时间
+		Status          string      // 状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
 		Version         int         // 版本
 	}
 )

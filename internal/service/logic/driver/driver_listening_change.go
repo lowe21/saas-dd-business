@@ -114,13 +114,18 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			err = svcErr
 			return
 		}
-		if driverEmploymentSignupInfoOut.ExpiredAt.IsZero() {
-			err = errcode.New(errcode.ErrValidationFailed, "未签约")
-			return
-		}
-		if !driverEmploymentSignupInfoOut.ExpiredAt.After(gtime.Now()) {
-			err = errcode.New(errcode.ErrValidationFailed, "签约已过期")
-			return
+		if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
+			switch driverEmploymentSignupInfoOut.Status {
+			case constant.DriverEmploymentSignupStatusUnsigned:
+				err = errcode.New(errcode.ErrValidationFailed, "未签约")
+				return
+			case constant.DriverEmploymentSignupStatusExpired:
+				err = errcode.New(errcode.ErrValidationFailed, "签约已过期")
+				return
+			default:
+				err = errcode.New(errcode.ErrValidationFailed, "签约状态无效")
+				return
+			}
 		}
 	}
 

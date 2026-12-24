@@ -123,6 +123,13 @@ const (
 	DriverEmploymentTypePartTime = "PART_TIME" // 兼职
 )
 
+// 司机用工签约状态
+const (
+	DriverEmploymentSignupStatusSigned   = "SIGNED"   // 已签约
+	DriverEmploymentSignupStatusUnsigned = "UNSIGNED" // 未签约
+	DriverEmploymentSignupStatusExpired  = "EXPIRED"  // 已过期
+)
+
 // 司机工作状态
 const (
 	DriverWorkStatusIdle               = "IDLE"                // 空闲

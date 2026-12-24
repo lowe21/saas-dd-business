@@ -41,8 +41,6 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 		return
 	}
 
-	now := gtime.Now()
-
 	driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
 		DriverID: in.DriverID,
 		RegionID: driverWorkInfoOut.RegionID,
@@ -50,16 +48,16 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 	if err != nil {
 		return
 	}
-	if !driverEmploymentSignupInfoOut.ExpiredAt.After(now) {
+	if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
 		return
 	}
 
 	entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
-		dao.OrderDispatchDriver.Id, dao.OrderDispatchDriver.OrderId, dao.OrderDispatchDriver.ExpiredAt,
+		dao.OrderDispatchDriver.Id, dao.OrderDispatchDriver.OrderId,
 	), model.WithCondition(gdb.Map{
 		dao.OrderDispatchDriver.DriverId:                 in.DriverID,
 		dao.OrderDispatchDriver.Status:                   constant.OrderDispatchDriverStatusNotified,
-		model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): now,
+		model.WhereGT(dao.OrderDispatchDriver.ExpiredAt): gtime.Now(),
 	}), model.WithOrder(
 		dao.OrderDispatchDriver.ExpiredAt, model.Desc,
 	), model.WithOrder(

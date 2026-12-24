@@ -3,8 +3,6 @@ package driver
 import (
 	"context"
 
-	"github.com/gogf/gf/v2/os/gtime"
-
 	"saas-dd-business/api/driver/v1"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
@@ -24,6 +22,6 @@ func (c *ControllerV1) EmploymentSignupInfo(ctx context.Context, req *v1.Employm
 		CommissionRatio: out.CommissionRatio,
 		CommissionFee:   out.CommissionFee,
 		ExpiredAt:       out.ExpiredAt.String(),
-		Status:          out.ExpiredAt.After(gtime.Now()),
+		Status:          out.Status,
 	}, nil
 }

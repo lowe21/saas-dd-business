@@ -38,9 +38,10 @@ func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *d
 
 	now := gtime.Now()
 	regionID := util.Unique(now)
-	modeID := util.Unique(now)
 
 	if err = model.Transaction[po.Region](ctx, dao.Region, func(ctx context.Context, _ gdb.TX) (err error) {
+		modeID := util.Unique(now)
+
 		if _, err = model.Insert[po.Region](ctx, dao.Region, &do.Region{
 			RegionId:    regionID,
 			RegionCode:  in.Region.RegionCode,

@@ -59,11 +59,6 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 		return
 	}
 
-	driverEmploymentMap := make(map[string]*dto.DriverEmploymentItem, len(driverEmploymentListOut.List))
-	for _, item := range driverEmploymentListOut.List {
-		driverEmploymentMap[item.EmploymentType] = item
-	}
-
 	if err = model.Transaction[po.Region](ctx, dao.Region, func(ctx context.Context, _ gdb.TX) (err error) {
 		now := gtime.Now()
 		modeID := regionInfoOut.ModeID
@@ -135,6 +130,11 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 			})); err != nil {
 				return
 			}
+		}
+
+		driverEmploymentMap := make(map[string]*dto.DriverEmploymentItem, len(driverEmploymentListOut.List))
+		for _, item := range driverEmploymentListOut.List {
+			driverEmploymentMap[item.EmploymentType] = item
 		}
 
 		for _, driverEmploymentItem := range in.DriverEmploymentList {

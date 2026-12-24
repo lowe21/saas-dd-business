@@ -8,6 +8,7 @@ import (
 
 	"github.com/lowe21/lxv/pkg/model"
 
+	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
@@ -28,6 +29,7 @@ import (
 //   - out.CommissionRatio: 抽成比例；单位：百分比/单
 //   - out.CommissionFee: 抽成费用；单位：元/单
 //   - out.ExpiredAt: 到期时间
+//   - out.Status: 状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
 //   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploymentSignupInfoIn) (out *dto.DriverEmploymentSignupInfoOut, err error) {
@@ -35,6 +37,7 @@ func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploym
 		if err == nil && out == nil {
 			out = &dto.DriverEmploymentSignupInfoOut{
 				ExpiredAt: gtime.New(),
+				Status:    constant.DriverEmploymentSignupStatusUnsigned,
 			}
 		}
 	}()
@@ -68,6 +71,11 @@ func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploym
 		}
 	}
 
+	status := constant.DriverEmploymentSignupStatusSigned
+	if !entity.ExpiredAt.After(gtime.Now()) {
+		status = constant.DriverEmploymentSignupStatusExpired
+	}
+
 	return &dto.DriverEmploymentSignupInfoOut{
 		EmploymentID:    entity.EmploymentId,
 		EmploymentType:  employmentType,
@@ -75,6 +83,7 @@ func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploym
 		CommissionRatio: commissionRatio,
 		CommissionFee:   commissionFee,
 		ExpiredAt:       entity.ExpiredAt,
+		Status:          status,
 		Version:         entity.Version,
 	}, nil
 }

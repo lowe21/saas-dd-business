@@ -31,10 +31,18 @@ import (
 //   - out.PayInfo: 支付信息
 //   - err: 错误
 func (d *Driver) EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentSignupIn) (out *dto.DriverEmploymentSignupOut, err error) {
-	driverEmploymentInfoOut, err := service.Driver().EmploymentInfo(ctx, &dto.DriverEmploymentInfoIn{
+	driverEmploymentInfoOut, err := service.Driver().EmploymentInfoOrNil(ctx, &dto.DriverEmploymentInfoIn{
 		EmploymentID: in.EmploymentID,
 	})
 	if err != nil {
+		return
+	}
+	if driverEmploymentInfoOut == nil {
+		err = errcode.New(errcode.ErrValidationFailed, "用工类型不存在")
+		return
+	}
+	if !driverEmploymentInfoOut.Status {
+		err = errcode.New(errcode.ErrValidationFailed, "用工类型已禁用")
 		return
 	}
 
@@ -50,16 +58,14 @@ func (d *Driver) EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentS
 		return
 	}
 
-	now := gtime.Now()
-
-	entity, err := model.FindOne[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, model.WithUK(gdb.Map{
-		dao.DriverEmploymentSignup.DriverId: in.DriverID,
-		dao.DriverEmploymentSignup.RegionId: driverEmploymentInfoOut.RegionID,
-	}))
+	driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+		DriverID: in.DriverID,
+		RegionID: driverEmploymentInfoOut.RegionID,
+	})
 	if err != nil {
 		return
 	}
-	if entity != nil && entity.ExpiredAt.After(now) && entity.EmploymentType != driverEmploymentInfoOut.EmploymentType {
+	if driverEmploymentSignupInfoOut.Status == constant.DriverEmploymentSignupStatusSigned && driverEmploymentSignupInfoOut.EmploymentType != driverEmploymentInfoOut.EmploymentType {
 		err = errcode.New(errcode.ErrValidationFailed, "签约未到期，不能更换用工类型")
 		return
 	}
@@ -70,31 +76,16 @@ func (d *Driver) EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentS
 		return
 	}
 
+	now := gtime.Now()
+
 	if err = model.Transaction[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, func(ctx context.Context, _ gdb.TX) (err error) {
 		expiredAt := now
-		if entity != nil && entity.ExpiredAt.After(now) {
-			expiredAt = entity.ExpiredAt
+		if driverEmploymentSignupInfoOut.ExpiredAt.After(expiredAt) {
+			expiredAt = driverEmploymentSignupInfoOut.ExpiredAt
 		}
 		expiredAt = expiredAt.AddDate(0, in.Months, 0)
 
-		if entity != nil {
-			if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
-				EmploymentId:    in.EmploymentID,
-				EmploymentType:  driverEmploymentInfoOut.EmploymentType,
-				MonthlyFee:      driverEmploymentInfoOut.MonthlyFee,
-				CommissionRatio: driverEmploymentInfoOut.CommissionRatio,
-				CommissionFee:   driverEmploymentInfoOut.CommissionFee,
-				ExpiredAt:       expiredAt,
-				Version:         model.Increment(dao.DriverEmploymentSignup.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.DriverEmploymentSignup.DriverId: in.DriverID,
-				dao.DriverEmploymentSignup.RegionId: driverEmploymentInfoOut.RegionID,
-			}), model.WithCondition(gdb.Map{
-				dao.DriverEmploymentSignup.Version: entity.Version,
-			})); err != nil {
-				return
-			}
-		} else {
+		if driverEmploymentSignupInfoOut.Status == constant.DriverEmploymentSignupStatusUnsigned {
 			if _, err = model.Insert[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
 				DriverId:        in.DriverID,
 				RegionId:        driverEmploymentInfoOut.RegionID,
@@ -110,13 +101,30 @@ func (d *Driver) EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentS
 			})); err != nil {
 				return
 			}
+		} else {
+			if err = model.UpdateOneOrFail[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, &do.DriverEmploymentSignup{
+				EmploymentId:    in.EmploymentID,
+				EmploymentType:  driverEmploymentInfoOut.EmploymentType,
+				MonthlyFee:      driverEmploymentInfoOut.MonthlyFee,
+				CommissionRatio: driverEmploymentInfoOut.CommissionRatio,
+				CommissionFee:   driverEmploymentInfoOut.CommissionFee,
+				ExpiredAt:       expiredAt,
+				Version:         model.Increment(dao.DriverEmploymentSignup.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.DriverEmploymentSignup.DriverId: in.DriverID,
+				dao.DriverEmploymentSignup.RegionId: driverEmploymentInfoOut.RegionID,
+			}), model.WithCondition(gdb.Map{
+				dao.DriverEmploymentSignup.Version: driverEmploymentSignupInfoOut.Version,
+			})); err != nil {
+				return
+			}
 		}
 
 		employmentType := ""
-		switch driverEmploymentInfoOut.EmploymentType {
-		case constant.DriverEmploymentTypeFullTime:
+		if driverEmploymentInfoOut.EmploymentType == constant.DriverEmploymentTypeFullTime {
 			employmentType = "全职"
-		case constant.DriverEmploymentTypePartTime:
+		}
+		if driverEmploymentInfoOut.EmploymentType == constant.DriverEmploymentTypePartTime {
 			employmentType = "兼职"
 		}
 

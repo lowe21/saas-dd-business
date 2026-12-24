@@ -311,6 +311,7 @@ type (
 		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
 		//   - out.CommissionFee: 抽成费用；单位：元/单
 		//   - out.ExpiredAt: 到期时间
+		//   - out.Status: 状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
 		//   - out.Version: 版本
 		//   - err: 错误
 		EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploymentSignupInfoIn) (out *dto.DriverEmploymentSignupInfoOut, err error)
