@@ -25,6 +25,65 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		CheckConfig(ctx context.Context, in *dto.AdminCheckConfigIn) (out *dto.AdminCheckConfigOut, err error)
+		// CheckLoginIP 检查登录IP地址
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.LoginIP: 登录IP地址
+		//   - in.LastIP: 上次IP地址
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CheckLoginIP(ctx context.Context, in *dto.AdminCheckLoginIPIn) (out *dto.AdminCheckLoginIPOut, err error)
+		// CheckLoginLock 检查登录锁定
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.Now: 当前时间
+		//
+		// 返回:
+		//   - out.FailedCount: 失败次数
+		//   - out.LockedAt: 锁定时间
+		//   - out.Version: 版本
+		//   - err: 错误
+		CheckLoginLock(ctx context.Context, in *dto.AdminCheckLoginLockIn) (out *dto.AdminCheckLoginLockOut, err error)
+		// CheckLoginPassword 校验登录密码
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.Password: 密码
+		//   - in.HashedPassword: 哈希密码
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CheckLoginPassword(ctx context.Context, in *dto.AdminCheckLoginPasswordIn) (out *dto.AdminCheckLoginPasswordOut, err error)
+		// CheckLoginPhoneNumber 检查登录手机号码
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.PhoneNumber: 手机号码
+		//
+		// 返回:
+		//   - out.AdminID: 管理员编号
+		//   - out.Password: 密码
+		//   - out.IP: IP地址
+		//   - err: 错误
+		CheckLoginPhoneNumber(ctx context.Context, in *dto.AdminCheckLoginPhoneNumberIn) (out *dto.AdminCheckLoginPhoneNumberOut, err error)
+		// CheckLoginSMSCode 校验登录短信验证码
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.SMSCode: 短信验证码
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		CheckLoginSMSCode(ctx context.Context, in *dto.AdminCheckLoginSMSCodeIn) (out *dto.AdminCheckLoginSMSCodeOut, err error)
 		// ConfigAdd 添加配置
 		//
 		// 参数:
@@ -173,6 +232,32 @@ type (
 		//   - out.Interval: 间隔时间；单位：秒
 		//   - err: 错误
 		SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.AdminSMSCodeOut, err error)
+		// SMSInfo 管理员短信信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//
+		// 返回:
+		//   - out.SMSCode: 短信验证码
+		//   - out.SentAt: 发送时间
+		//   - out.ExpiredAt: 到期时间
+		//   - out.Version: 版本
+		//   - err: 错误
+		SMSInfo(ctx context.Context, in *dto.AdminSMSInfoIn) (out *dto.AdminSMSInfoOut, err error)
+		// SMSInfoOrNil 管理员短信信息，不存在则返回nil
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//
+		// 返回:
+		//   - out.SMSCode: 短信验证码
+		//   - out.SentAt: 发送时间
+		//   - out.ExpiredAt: 到期时间
+		//   - out.Version: 版本
+		//   - err: 错误
+		SMSInfoOrNil(ctx context.Context, in *dto.AdminSMSInfoIn) (out *dto.AdminSMSInfoOut, err error)
 		// SMSLogin 管理员短信登录
 		//
 		// 参数:
@@ -186,40 +271,6 @@ type (
 		//   - out.SessionKey: 会话密钥
 		//   - err: 错误
 		SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto.AdminSMSLoginOut, err error)
-		// VerifyIP 校验IP地址
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.LoginIP: 登录IP地址
-		//   - in.LastIP: 上次IP地址
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		VerifyIP(ctx context.Context, in *dto.AdminVerifyIPIn) (out *dto.AdminVerifyIPOut, err error)
-		// VerifyPassword 校验密码
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.AdminID: 管理员编号
-		//   - in.Password: 密码
-		//   - in.HashedPassword: 哈希密码
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordIn) (out *dto.AdminVerifyPasswordOut, err error)
-		// VerifySMSCode 校验短信验证码
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.AdminID: 管理员编号
-		//   - in.SMSCode: 短信验证码
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn) (out *dto.AdminVerifySMSCodeOut, err error)
 	}
 )
 

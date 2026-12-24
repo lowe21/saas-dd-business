@@ -33,35 +33,27 @@ import (
 //   - out.SessionKey: 会话密钥
 //   - err: 错误
 func (a *Admin) PasswordLogin(ctx context.Context, in *dto.AdminPasswordLoginIn) (out *dto.AdminPasswordLoginOut, err error) {
-	adminInfoOut, err := service.Admin().InfoByPhoneNumberOrNil(ctx, &dto.AdminInfoByPhoneNumberIn{
+	adminCheckLoginPhoneNumberOut, err := service.Admin().CheckLoginPhoneNumber(ctx, &dto.AdminCheckLoginPhoneNumberIn{
 		PhoneNumber: in.PhoneNumber,
 	})
 	if err != nil {
 		return
 	}
-	if adminInfoOut == nil {
-		err = errcode.New(errcode.ErrNotFound, "账号不存在")
-		return
-	}
-	if adminInfoOut.Status == constant.AdminStatusDisabled {
-		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		return
-	}
 
 	loginIP := ghttp.RequestFromCtx(ctx).GetClientIp()
-	if adminInfoOut.IP != "" {
-		if _, err = service.Admin().VerifyIP(ctx, &dto.AdminVerifyIPIn{
+	if adminCheckLoginPhoneNumberOut.IP != "" {
+		if _, err = service.Admin().CheckLoginIP(ctx, &dto.AdminCheckLoginIPIn{
 			LoginIP: loginIP,
-			LastIP:  adminInfoOut.IP,
+			LastIP:  adminCheckLoginPhoneNumberOut.IP,
 		}); err != nil {
 			return
 		}
 	}
 
-	if _, err = service.Admin().VerifyPassword(ctx, &dto.AdminVerifyPasswordIn{
-		AdminID:        adminInfoOut.AdminID,
+	if _, err = service.Admin().CheckLoginPassword(ctx, &dto.AdminCheckLoginPasswordIn{
+		AdminID:        adminCheckLoginPhoneNumberOut.AdminID,
 		Password:       in.Password,
-		HashedPassword: adminInfoOut.Password,
+		HashedPassword: adminCheckLoginPhoneNumberOut.Password,
 	}); err != nil {
 		return
 	}
@@ -70,7 +62,7 @@ func (a *Admin) PasswordLogin(ctx context.Context, in *dto.AdminPasswordLoginIn)
 	sessionKey := guid.S()
 
 	token, expires, err := jwt.Generate(&jwt.Payload{
-		IdentityID:   adminInfoOut.AdminID,
+		IdentityID:   adminCheckLoginPhoneNumberOut.AdminID,
 		IdentityType: constant.IdentityTypeAdmin,
 		TokenID:      tokenID,
 		SessionKey:   sessionKey,
@@ -84,7 +76,7 @@ func (a *Admin) PasswordLogin(ctx context.Context, in *dto.AdminPasswordLoginIn)
 		TokenId:    tokenID,
 		SessionKey: sessionKey,
 	}, model.WithUK(gdb.Map{
-		dao.Admin.AdminId: adminInfoOut.AdminID,
+		dao.Admin.AdminId: adminCheckLoginPhoneNumberOut.AdminID,
 	}), model.WithInvalidateUK(gdb.Map{
 		dao.Admin.PhoneNumber: in.PhoneNumber,
 	}), model.WithCondition(gdb.Map{

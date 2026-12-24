@@ -17,6 +17,54 @@ type (
 )
 
 type (
+	AdminCheckLoginIPIn struct {
+		LoginIP string // 登录IP地址
+		LastIP  string // 上次IP地址
+	}
+	AdminCheckLoginIPOut struct{}
+)
+
+type (
+	AdminCheckLoginLockIn struct {
+		AdminID string      // 管理员编号
+		Now     *gtime.Time // 当前时间
+	}
+	AdminCheckLoginLockOut struct {
+		FailedCount int         // 失败次数
+		LockedAt    *gtime.Time // 锁定时间
+		Version     int         // 版本
+	}
+)
+
+type (
+	AdminCheckLoginPhoneNumberIn struct {
+		PhoneNumber string // 手机号码
+	}
+	AdminCheckLoginPhoneNumberOut struct {
+		AdminID  string // 管理员编号
+		Password string // 密码
+		IP       string // IP地址
+	}
+)
+
+type (
+	AdminCheckLoginPasswordIn struct {
+		AdminID        string // 管理员编号
+		Password       string // 密码
+		HashedPassword string // 哈希密码
+	}
+	AdminCheckLoginPasswordOut struct{}
+)
+
+type (
+	AdminCheckLoginSMSCodeIn struct {
+		AdminID string // 管理员编号
+		SMSCode string // 短信验证码
+	}
+	AdminCheckLoginSMSCodeOut struct{}
+)
+
+type (
 	AdminConfigAddIn struct {
 		Region               *AdminConfigRegion                 // 区域
 		OrderMode            *AdminConfigOrderMode              // 订单模式
@@ -169,6 +217,18 @@ type (
 )
 
 type (
+	AdminSMSInfoIn struct {
+		AdminID string // 管理员编号
+	}
+	AdminSMSInfoOut struct {
+		SMSCode   string      // 短信验证码
+		SentAt    *gtime.Time // 发送时间
+		ExpiredAt *gtime.Time // 到期时间
+		Version   int         // 版本
+	}
+)
+
+type (
 	AdminSMSLoginIn struct {
 		PhoneNumber string // 手机号码
 		SMSCode     string // 短信验证码
@@ -178,29 +238,4 @@ type (
 		Expires    time.Time // 到期时间
 		SessionKey string    // 会话密钥
 	}
-)
-
-type (
-	AdminVerifyIPIn struct {
-		LoginIP string // 登录IP地址
-		LastIP  string // 上次IP地址
-	}
-	AdminVerifyIPOut struct{}
-)
-
-type (
-	AdminVerifyPasswordIn struct {
-		AdminID        string // 管理员编号
-		Password       string // 密码
-		HashedPassword string // 哈希密码
-	}
-	AdminVerifyPasswordOut struct{}
-)
-
-type (
-	AdminVerifySMSCodeIn struct {
-		AdminID string // 管理员编号
-		SMSCode string // 短信验证码
-	}
-	AdminVerifySMSCodeOut struct{}
 )

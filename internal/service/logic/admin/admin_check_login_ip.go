@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// VerifyIP 校验IP地址
+// CheckLoginIP 检查登录IP地址
 //
 // 参数:
 //   - ctx: 上下文
@@ -19,7 +19,7 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (a *Admin) VerifyIP(ctx context.Context, in *dto.AdminVerifyIPIn) (out *dto.AdminVerifyIPOut, err error) {
+func (a *Admin) CheckLoginIP(ctx context.Context, in *dto.AdminCheckLoginIPIn) (out *dto.AdminCheckLoginIPOut, err error) {
 	loginIPSearchResult, err := ip2region.Search(ctx, &ip2region.SearchParam{
 		IP: in.LoginIP,
 	})
@@ -42,5 +42,5 @@ func (a *Admin) VerifyIP(ctx context.Context, in *dto.AdminVerifyIPIn) (out *dto
 		return
 	}
 
-	return &dto.AdminVerifyIPOut{}, nil
+	return &dto.AdminCheckLoginIPOut{}, nil
 }

@@ -34,23 +34,15 @@ import (
 //   - out.SessionKey: 会话密钥
 //   - err: 错误
 func (a *Admin) SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto.AdminSMSLoginOut, err error) {
-	adminInfoOut, err := service.Admin().InfoByPhoneNumberOrNil(ctx, &dto.AdminInfoByPhoneNumberIn{
+	adminCheckLoginPhoneNumberOut, err := service.Admin().CheckLoginPhoneNumber(ctx, &dto.AdminCheckLoginPhoneNumberIn{
 		PhoneNumber: in.PhoneNumber,
 	})
 	if err != nil {
 		return
 	}
-	if adminInfoOut == nil {
-		err = errcode.New(errcode.ErrNotFound, "账号不存在")
-		return
-	}
-	if adminInfoOut.Status == constant.AdminStatusDisabled {
-		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		return
-	}
 
-	if _, err = service.Admin().VerifySMSCode(ctx, &dto.AdminVerifySMSCodeIn{
-		AdminID: adminInfoOut.AdminID,
+	if _, err = service.Admin().CheckLoginSMSCode(ctx, &dto.AdminCheckLoginSMSCodeIn{
+		AdminID: adminCheckLoginPhoneNumberOut.AdminID,
 		SMSCode: in.SMSCode,
 	}); err != nil {
 		return
@@ -60,7 +52,7 @@ func (a *Admin) SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto
 	sessionKey := guid.S()
 
 	token, expires, err := jwt.Generate(&jwt.Payload{
-		IdentityID:   adminInfoOut.AdminID,
+		IdentityID:   adminCheckLoginPhoneNumberOut.AdminID,
 		IdentityType: constant.IdentityTypeAdmin,
 		TokenID:      tokenID,
 		SessionKey:   sessionKey,
@@ -75,7 +67,7 @@ func (a *Admin) SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto
 			TokenId:    tokenID,
 			SessionKey: sessionKey,
 		}, model.WithUK(gdb.Map{
-			dao.Admin.AdminId: adminInfoOut.AdminID,
+			dao.Admin.AdminId: adminCheckLoginPhoneNumberOut.AdminID,
 		}), model.WithInvalidateUK(gdb.Map{
 			dao.Admin.PhoneNumber: in.PhoneNumber,
 		}), model.WithCondition(gdb.Map{
@@ -90,7 +82,7 @@ func (a *Admin) SMSLogin(ctx context.Context, in *dto.AdminSMSLoginIn) (out *dto
 			SmsCode:   "",
 			ExpiredAt: now,
 		}, model.WithUK(gdb.Map{
-			dao.AdminSms.AdminId: adminInfoOut.AdminID,
+			dao.AdminSms.AdminId: adminCheckLoginPhoneNumberOut.AdminID,
 		}), model.WithCondition(gdb.Map{
 			dao.AdminSms.SmsCode:                  in.SMSCode,
 			model.WhereGT(dao.AdminSms.ExpiredAt): now,

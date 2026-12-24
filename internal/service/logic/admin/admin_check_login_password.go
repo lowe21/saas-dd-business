@@ -3,8 +3,6 @@ package admin
 import (
 	"context"
 	"errors"
-	"fmt"
-	"math"
 
 	"golang.org/x/crypto/bcrypt"
 
@@ -18,10 +16,11 @@ import (
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/do"
 	"saas-dd-business/internal/dao/po"
+	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
-// VerifyPassword 校验密码
+// CheckLoginPassword 校验登录密码
 //
 // 参数:
 //   - ctx: 上下文
@@ -32,7 +31,7 @@ import (
 // 返回:
 //   - out: 无
 //   - err: 错误
-func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordIn) (out *dto.AdminVerifyPasswordOut, err error) {
+func (a *Admin) CheckLoginPassword(ctx context.Context, in *dto.AdminCheckLoginPasswordIn) (out *dto.AdminCheckLoginPasswordOut, err error) {
 	if in.HashedPassword == "" {
 		err = errcode.New(errcode.ErrValidationFailed, "账号未设置密码，请使用短信登录")
 		return
@@ -40,18 +39,12 @@ func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordI
 
 	now := gtime.Now()
 
-	entity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
-		dao.AdminVerify.AdminId: in.AdminID,
-	}))
+	adminCheckLoginLockOut, err := service.Admin().CheckLoginLock(ctx, &dto.AdminCheckLoginLockIn{
+		AdminID: in.AdminID,
+		Now:     now,
+	})
 	if err != nil {
 		return
-	}
-	if !entity.LockedAt.IsZero() {
-		unlockAt := entity.LockedAt.Add(constant.AdminLoginLockTTL)
-		if unlockAt.After(now) {
-			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("尝试次数过多，请在%.f分钟后再试", math.Ceil(unlockAt.Sub(now).Minutes())))
-			return
-		}
 	}
 
 	if err = bcrypt.CompareHashAndPassword([]byte(in.HashedPassword), []byte(in.Password)); err != nil {
@@ -59,8 +52,8 @@ func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordI
 			return
 		}
 
-		failedCount := entity.FailedCount + 1
-		lockedAt := entity.LockedAt
+		failedCount := adminCheckLoginLockOut.FailedCount + 1
+		lockedAt := adminCheckLoginLockOut.LockedAt
 		if failedCount >= constant.AdminLoginFailMaxCount {
 			failedCount = 0
 			lockedAt = now
@@ -73,7 +66,7 @@ func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordI
 		}, model.WithUK(gdb.Map{
 			dao.AdminVerify.AdminId: in.AdminID,
 		}), model.WithCondition(gdb.Map{
-			dao.AdminVerify.Version: entity.Version,
+			dao.AdminVerify.Version: adminCheckLoginLockOut.Version,
 		})); err != nil {
 			return
 		}
@@ -82,7 +75,7 @@ func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordI
 		return
 	}
 
-	if entity.FailedCount > 0 {
+	if adminCheckLoginLockOut.FailedCount > 0 {
 		if err = model.UpdateOneOrFail[po.AdminVerify](ctx, dao.AdminVerify, &do.AdminVerify{
 			FailedCount: 0,
 			LockedAt:    gtime.New(),
@@ -90,11 +83,11 @@ func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordI
 		}, model.WithUK(gdb.Map{
 			dao.AdminVerify.AdminId: in.AdminID,
 		}), model.WithCondition(gdb.Map{
-			dao.AdminVerify.Version: entity.Version,
+			dao.AdminVerify.Version: adminCheckLoginLockOut.Version,
 		})); err != nil {
 			return
 		}
 	}
 
-	return &dto.AdminVerifyPasswordOut{}, nil
+	return &dto.AdminCheckLoginPasswordOut{}, nil
 }
