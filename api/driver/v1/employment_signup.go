@@ -13,5 +13,8 @@ type (
 		EmploymentID string `json:"employmentID" valid:"required"       description:"用工编号"`
 		Months       int    `json:"months"       valid:"required|min:1" description:"月数"`
 	}
-	EmploymentSignupRes struct{}
+	EmploymentSignupRes struct {
+		TotalFee float64 `json:"totalFee" description:"总费用；单位：元"`
+		PayInfo  string  `json:"payInfo"  description:"支付信息"`
+	}
 )

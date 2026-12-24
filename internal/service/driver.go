@@ -283,6 +283,18 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		EmploymentList(ctx context.Context, in *dto.DriverEmploymentListIn) (out *dto.DriverEmploymentListOut, err error)
+		// EmploymentSignup 司机用工签约
+		//
+		// 参数:
+		//   - in.DriverID: 司机编号
+		//   - in.EmploymentID: 用工编号
+		//   - in.Months: 月数
+		//
+		// 返回:
+		//   - out.TotalFee: 总费用；单位：元
+		//   - out.PayInfo: 支付信息
+		//   - err: 错误
+		EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentSignupIn) (out *dto.DriverEmploymentSignupOut, err error)
 		// EmploymentSignupInfo 司机用工签约信息
 		//
 		// 参数:

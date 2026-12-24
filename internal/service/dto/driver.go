@@ -255,6 +255,18 @@ type (
 )
 
 type (
+	DriverEmploymentSignupIn struct {
+		DriverID     string // 司机编号
+		EmploymentID string // 用工编号
+		Months       int    // 月数
+	}
+	DriverEmploymentSignupOut struct {
+		TotalFee float64 // 总费用；单位：元
+		PayInfo  string  // 支付信息
+	}
+)
+
+type (
 	DriverEmploymentSignupInfoIn struct {
 		DriverID string // 司机编号
 		RegionID string // 区域编号
