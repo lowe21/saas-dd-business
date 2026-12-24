@@ -6,10 +6,8 @@ import (
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
 
-	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
-	"saas-dd-business/internal/constant"
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/do"
 	"saas-dd-business/internal/dao/po"
@@ -24,37 +22,16 @@ import (
 //   - ctx: 上下文
 //   - in.Region: 区域
 //   - in.OrderMode: 订单模式
-//   - in.DriverEmployments: 司机用工
+//   - in.DriverEmploymentList: 司机用工列表
 //
 // 返回:
 //   - out.RegionID: 区域编号
 //   - err: 错误
 func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *dto.AdminConfigAddOut, err error) {
-	count, err := model.Count[po.Region](ctx, dao.Region)
-	if err != nil {
-		return
-	}
-	if count >= constant.RegionMaxCount {
-		err = errcode.New(errcode.ErrValidationFailed, "区域数量已达上限")
-		return
-	}
-
-	exist, err := model.Exist[po.Region](ctx, dao.Region, model.WithConditionOr(gdb.Map{
-		dao.Region.RegionCode: in.Region.RegionCode,
-		dao.Region.RegionName: in.Region.RegionName,
-	}))
-	if err != nil {
-		return
-	}
-	if exist {
-		err = errcode.New(errcode.ErrValidationFailed, "区域编码或名称已存在")
-		return
-	}
-
 	if _, err = service.Admin().CheckConfig(ctx, &dto.AdminCheckConfigIn{
-		Region:            in.Region,
-		OrderMode:         in.OrderMode,
-		DriverEmployments: in.DriverEmployments,
+		Region:               in.Region,
+		OrderMode:            in.OrderMode,
+		DriverEmploymentList: in.DriverEmploymentList,
 	}); err != nil {
 		return
 	}
@@ -95,7 +72,7 @@ func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *d
 			IsUploadInteriorPhoto:  in.OrderMode.IsUploadInteriorPhoto,
 			IsUploadTrunkPhoto:     in.OrderMode.IsUploadTrunkPhoto,
 			IsDefault:              true,
-			Status:                 true,
+			Status:                 in.OrderMode.Status,
 			CreatedAt:              now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderMode.ModeId: modeID,
@@ -103,16 +80,17 @@ func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *d
 			return
 		}
 
-		for _, driverEmployment := range in.DriverEmployments {
+		for _, driverEmploymentItem := range in.DriverEmploymentList {
 			employmentID := util.Unique(now)
 
 			if _, err = model.Insert[po.DriverEmployment](ctx, dao.DriverEmployment, &do.DriverEmployment{
 				EmploymentId:    employmentID,
 				RegionId:        regionID,
-				EmploymentType:  driverEmployment.EmploymentType,
-				MonthlyFee:      driverEmployment.MonthlyFee,
-				CommissionRatio: driverEmployment.CommissionRatio,
-				CommissionFee:   driverEmployment.CommissionFee,
+				EmploymentType:  driverEmploymentItem.EmploymentType,
+				MonthlyFee:      driverEmploymentItem.MonthlyFee,
+				CommissionRatio: driverEmploymentItem.CommissionRatio,
+				CommissionFee:   driverEmploymentItem.CommissionFee,
+				Status:          driverEmploymentItem.Status,
 				CreatedAt:       now,
 			}, model.WithInvalidateUK(gdb.Map{
 				dao.DriverEmployment.EmploymentId: employmentID,

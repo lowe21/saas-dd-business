@@ -24,6 +24,7 @@ func (c *ControllerV1) EmploymentList(ctx context.Context, req *v1.EmploymentLis
 			MonthlyFee:      item.MonthlyFee,
 			CommissionRatio: item.CommissionRatio,
 			CommissionFee:   item.CommissionFee,
+			Status:          item.Status,
 		}
 	}
 

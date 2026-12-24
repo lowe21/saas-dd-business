@@ -21,5 +21,6 @@ type (
 		MonthlyFee      float64 `json:"monthlyFee"      description:"包月费用；单位：元/月"`
 		CommissionRatio float64 `json:"commissionRatio" description:"抽成比例；单位：百分比/单"`
 		CommissionFee   float64 `json:"commissionFee"   description:"抽成费用；单位：元/单"`
+		Status          bool    `json:"status"          description:"状态；true=启用，false=禁用"`
 	}
 )

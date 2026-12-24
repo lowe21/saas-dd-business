@@ -19,6 +19,7 @@ type DriverEmployment struct {
 	MonthlyFee      any         // 包月费用；单位：元/月
 	CommissionRatio any         // 抽成比例；单位：百分比/单
 	CommissionFee   any         // 抽成费用；单位：元/单
+	Status          any         // 状态；0=禁用，1=启用
 	CreatedAt       *gtime.Time // 创建时间
 	UpdatedAt       *gtime.Time // 更新时间
 	Version         any         // 版本

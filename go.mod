@@ -3,10 +3,9 @@ module saas-dd-business
 go 1.27
 
 require (
-	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.7
 	github.com/gogf/gf/v2 v2.10.7
 	github.com/lionsoul2014/ip2region/binding/golang v0.0.0-20261217094036-cbedc5162f6f
-	github.com/lowe21/lxv v0.0.0-20261221074100-f88fd797eca5
+	github.com/lowe21/lxv v0.0.0-20261224020316-75db33ad1dd5
 	github.com/qiniu/go-sdk/v7 v7.33.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/shopspring/decimal v1.6.0
@@ -74,6 +73,7 @@ require (
 	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/goccy/go-json v0.10.6 // indirect
 	github.com/gofrs/flock v0.8.1 // indirect
+	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.7 // indirect
 	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.7 // indirect
 	github.com/gogf/gf/contrib/trace/otlpgrpc/v2 v2.10.7 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
@@ -140,9 +140,12 @@ require (
 	github.com/spf13/pflag v1.0.5 // indirect
 	github.com/spf13/viper v1.8.1 // indirect
 	github.com/subosito/gotenv v1.2.0 // indirect
+	github.com/tidwall/geoindex v1.4.4 // indirect
 	github.com/tidwall/gjson v1.14.1 // indirect
 	github.com/tidwall/match v1.1.1 // indirect
 	github.com/tidwall/pretty v1.2.0 // indirect
+	github.com/tidwall/rtree v1.3.1 // indirect
+	github.com/tidwall/sjson v1.2.4 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/uber/jaeger-client-go v2.30.0+incompatible // indirect

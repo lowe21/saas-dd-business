@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/util/gconv"
 
 	"github.com/lowe21/lxv/pkg/model"
 
@@ -23,7 +24,7 @@ import (
 //   - err: 错误
 func (d *Driver) EmploymentList(ctx context.Context, in *dto.DriverEmploymentListIn) (out *dto.DriverEmploymentListOut, err error) {
 	entities, err := model.FindAll[po.DriverEmployment](ctx, dao.DriverEmployment, model.WithFields(
-		dao.DriverEmployment.EmploymentId, dao.DriverEmployment.EmploymentType, dao.DriverEmployment.MonthlyFee, dao.DriverEmployment.CommissionRatio, dao.DriverEmployment.CommissionFee,
+		dao.DriverEmployment.EmploymentId, dao.DriverEmployment.EmploymentType, dao.DriverEmployment.MonthlyFee, dao.DriverEmployment.CommissionRatio, dao.DriverEmployment.CommissionFee, dao.DriverEmployment.Status, dao.DriverEmployment.Version,
 	), model.WithCondition(gdb.Map{
 		dao.DriverEmployment.RegionId: in.RegionID,
 	}), model.WithOrder(
@@ -41,6 +42,8 @@ func (d *Driver) EmploymentList(ctx context.Context, in *dto.DriverEmploymentLis
 			MonthlyFee:      entity.MonthlyFee,
 			CommissionRatio: entity.CommissionRatio,
 			CommissionFee:   entity.CommissionFee,
+			Status:          gconv.Bool(entity.Status),
+			Version:         entity.Version,
 		}
 	}
 

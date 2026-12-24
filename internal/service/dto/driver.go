@@ -251,6 +251,8 @@ type (
 		MonthlyFee      float64 // 包月费用；单位：元/月
 		CommissionRatio float64 // 抽成比例；单位：百分比/单
 		CommissionFee   float64 // 抽成费用；单位：元/单
+		Status          bool    // 状态；true=启用，false=禁用
+		Version         int     // 版本
 	}
 )
 

@@ -28,6 +28,7 @@ type DriverEmploymentColumns struct {
 	MonthlyFee      string // 包月费用；单位：元/月
 	CommissionRatio string // 抽成比例；单位：百分比/单
 	CommissionFee   string // 抽成费用；单位：元/单
+	Status          string // 状态；0=禁用，1=启用
 	CreatedAt       string // 创建时间
 	UpdatedAt       string // 更新时间
 	Version         string // 版本
@@ -42,6 +43,7 @@ var driverEmploymentColumns = DriverEmploymentColumns{
 	MonthlyFee:      "monthly_fee",
 	CommissionRatio: "commission_ratio",
 	CommissionFee:   "commission_fee",
+	Status:          "status",
 	CreatedAt:       "created_at",
 	UpdatedAt:       "updated_at",
 	Version:         "version",

@@ -16,21 +16,22 @@ type (
 		//
 		// 参数:
 		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
 		//   - in.Region: 区域
 		//   - in.OrderMode: 订单模式
-		//   - in.DriverEmployments: 司机用工
+		//   - in.DriverEmploymentList: 司机用工列表
 		//
 		// 返回:
 		//   - out: 无
 		//   - err: 错误
-		CheckConfig(_ context.Context, in *dto.AdminCheckConfigIn) (out *dto.AdminCheckConfigOut, err error)
+		CheckConfig(ctx context.Context, in *dto.AdminCheckConfigIn) (out *dto.AdminCheckConfigOut, err error)
 		// ConfigAdd 添加配置
 		//
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.Region: 区域
 		//   - in.OrderMode: 订单模式
-		//   - in.DriverEmployments: 司机用工
+		//   - in.DriverEmploymentList: 司机用工列表
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
@@ -43,7 +44,7 @@ type (
 		//   - in.RegionID: 区域编号
 		//   - in.Region: 区域
 		//   - in.OrderMode: 订单模式
-		//   - in.DriverEmployments: 司机用工
+		//   - in.DriverEmploymentList: 司机用工列表
 		//
 		// 返回:
 		//   - out: 无
@@ -58,7 +59,7 @@ type (
 		// 返回:
 		//   - out.Region: 区域
 		//   - out.OrderMode: 订单模式
-		//   - out.DriverEmployments: 司机用工
+		//   - out.DriverEmploymentList: 司机用工列表
 		//   - err: 错误
 		ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out *dto.AdminConfigInfoOut, err error)
 		// ConfigList 配置列表

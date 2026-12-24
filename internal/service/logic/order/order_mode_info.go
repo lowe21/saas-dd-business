@@ -5,6 +5,7 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/encoding/gjson"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/util/gconv"
 
 	"github.com/lowe21/lxv/pkg/errcode"
@@ -82,8 +83,8 @@ func (o *Order) ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out
 
 	ruleDetails := make([]*dto.OrderModeRuleItem, 0)
 	if entity.RuleDetails != "" {
-		if err = gjson.Unmarshal([]byte(entity.RuleDetails), &ruleDetails); err != nil {
-			return
+		if decErr := gjson.Unmarshal([]byte(entity.RuleDetails), &ruleDetails); decErr != nil {
+			g.Log().Error(ctx, decErr)
 		}
 	}
 

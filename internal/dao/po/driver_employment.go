@@ -17,6 +17,7 @@ type DriverEmployment struct {
 	MonthlyFee      float64     `json:"monthly_fee"      orm:"monthly_fee"      ` // 包月费用；单位：元/月
 	CommissionRatio float64     `json:"commission_ratio" orm:"commission_ratio" ` // 抽成比例；单位：百分比/单
 	CommissionFee   float64     `json:"commission_fee"   orm:"commission_fee"   ` // 抽成费用；单位：元/单
+	Status          int         `json:"status"           orm:"status"           ` // 状态；0=禁用，1=启用
 	CreatedAt       *gtime.Time `json:"created_at"       orm:"created_at"       ` // 创建时间
 	UpdatedAt       *gtime.Time `json:"updated_at"       orm:"updated_at"       ` // 更新时间
 	Version         int         `json:"version"          orm:"version"          ` // 版本
