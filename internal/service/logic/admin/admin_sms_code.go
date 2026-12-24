@@ -47,14 +47,14 @@ func (a *Admin) SMSCode(ctx context.Context, in *dto.AdminSMSCodeIn) (out *dto.A
 		return
 	}
 
+	now := gtime.Now()
+
 	adminVerifyEntity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
 		dao.AdminVerify.AdminId: adminInfoOut.AdminID,
 	}))
 	if err != nil {
 		return
 	}
-
-	now := gtime.Now()
 	if !adminVerifyEntity.LockedAt.IsZero() {
 		unlockAt := adminVerifyEntity.LockedAt.Add(constant.AdminLoginLockTTL)
 		if unlockAt.After(now) {

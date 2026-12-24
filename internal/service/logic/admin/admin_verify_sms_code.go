@@ -29,14 +29,14 @@ import (
 //   - out: 无
 //   - err: 错误
 func (a *Admin) VerifySMSCode(ctx context.Context, in *dto.AdminVerifySMSCodeIn) (out *dto.AdminVerifySMSCodeOut, err error) {
+	now := gtime.Now()
+
 	adminVerifyEntity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
 		dao.AdminVerify.AdminId: in.AdminID,
 	}))
 	if err != nil {
 		return
 	}
-
-	now := gtime.Now()
 	if !adminVerifyEntity.LockedAt.IsZero() {
 		unlockAt := adminVerifyEntity.LockedAt.Add(constant.AdminLoginLockTTL)
 		if unlockAt.After(now) {

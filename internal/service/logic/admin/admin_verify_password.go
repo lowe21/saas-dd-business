@@ -38,14 +38,14 @@ func (a *Admin) VerifyPassword(ctx context.Context, in *dto.AdminVerifyPasswordI
 		return
 	}
 
+	now := gtime.Now()
+
 	entity, err := model.FindOne[po.AdminVerify](ctx, dao.AdminVerify, model.WithUK(gdb.Map{
 		dao.AdminVerify.AdminId: in.AdminID,
 	}))
 	if err != nil {
 		return
 	}
-
-	now := gtime.Now()
 	if !entity.LockedAt.IsZero() {
 		unlockAt := entity.LockedAt.Add(constant.AdminLoginLockTTL)
 		if unlockAt.After(now) {
