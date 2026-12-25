@@ -89,6 +89,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			PaymentMethod: paymentMethod,
+			OrderAmount:   orderBillingCalculateOut.TotalAmount,
 			TotalAmount:   orderBillingCalculateOut.TotalAmount,
 			Status:        status,
 			CancelType:    constant.IdentityTypeUser,

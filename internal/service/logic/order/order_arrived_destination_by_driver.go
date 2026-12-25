@@ -92,6 +92,7 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			EndLongitude:         orderTrackFinishOut.Longitude,
 			EndLatitude:          orderTrackFinishOut.Latitude,
+			OrderAmount:          orderBillingCalculateOut.TotalAmount,
 			TotalAmount:          orderBillingCalculateOut.TotalAmount,
 			Status:               constant.OrderStatusArrivedDestination,
 			ArrivedDestinationAt: now,
