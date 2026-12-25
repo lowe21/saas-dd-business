@@ -123,7 +123,16 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		return
 	}
 
+	driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+		DriverID: in.DriverID,
+		RegionID: orderInfoOut.RegionID,
+	})
+	if err != nil {
+		return
+	}
+
 	feeDetails := orderBillingInfoOut.FeeDetails
+	orderAmount := orderBillingInfoOut.TotalAmount
 	totalAmount := orderBillingInfoOut.TotalAmount
 	if in.OtherFee > 0 {
 		feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
@@ -134,7 +143,9 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		})
 		totalAmount = util.DecimalAdd(totalAmount, in.OtherFee)
 	}
-	totalAmount = max(totalAmount, 0)
+	commissionRatio := driverEmploymentSignupInfoOut.CommissionRatio
+	commissionFee := driverEmploymentSignupInfoOut.CommissionFee
+	commissionAmount := util.DecimalRound(util.DecimalAdd(util.DecimalDiv(util.DecimalMul(orderAmount, commissionRatio), 100), commissionFee), 2)
 
 	now := gtime.Now()
 	paymentMethod := "线上"
@@ -154,6 +165,7 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			PaymentMethod: in.PaymentMethod,
 			PaymentAmount: paymentAmount,
+			OrderAmount:   orderAmount,
 			TotalAmount:   totalAmount,
 			Status:        status,
 			PaidAt:        paidAt,
@@ -207,6 +219,29 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			})); err != nil {
 				return
 			}
+
+			if commissionAmount > 0 {
+				if err = model.UpdateOneOrFail[po.DriverAccount](ctx, dao.DriverAccount, &do.DriverAccount{
+					Balance: model.Increment(dao.DriverAccount.Balance, -commissionAmount),
+					Version: model.Increment(dao.DriverAccount.Version, 1),
+				}, model.WithUK(gdb.Map{
+					dao.DriverAccount.DriverId: in.DriverID,
+				})); err != nil {
+					return
+				}
+
+				if _, err = model.Insert[po.DriverAccountLog](ctx, dao.DriverAccountLog, &do.DriverAccountLog{
+					DriverId:     in.DriverID,
+					OperatorType: constant.IdentityTypeSystem,
+					Type:         constant.DriverAccountLogTypeOrderCommission,
+					Amount:       -commissionAmount,
+					Describe:     "订单抽成",
+					RelatedId:    in.OrderID,
+					CreatedAt:    now,
+				}); err != nil {
+					return
+				}
+			}
 		} else {
 			if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 				Status: status,
@@ -229,6 +264,16 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			})); err != nil {
 				return
 			}
+		}
+
+		if _, err = model.Insert[po.OrderCommission](ctx, dao.OrderCommission, &do.OrderCommission{
+			OrderId:          in.OrderID,
+			CommissionRatio:  commissionRatio,
+			CommissionFee:    commissionFee,
+			CommissionAmount: commissionAmount,
+			CreatedAt:        now,
+		}); err != nil {
+			return
 		}
 
 		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{

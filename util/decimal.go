@@ -9,12 +9,12 @@ func DecimalAdd(args ...float64) float64 {
 		return 0
 	}
 
-	result := decimal.NewFromFloat(args[0])
+	value := decimal.NewFromFloat(args[0])
 	for _, arg := range args[1:] {
-		result = result.Add(decimal.NewFromFloat(arg))
+		value = value.Add(decimal.NewFromFloat(arg))
 	}
 
-	return result.InexactFloat64()
+	return value.InexactFloat64()
 }
 
 func DecimalSub(args ...float64) float64 {
@@ -22,12 +22,12 @@ func DecimalSub(args ...float64) float64 {
 		return 0
 	}
 
-	result := decimal.NewFromFloat(args[0])
+	value := decimal.NewFromFloat(args[0])
 	for _, arg := range args[1:] {
-		result = result.Sub(decimal.NewFromFloat(arg))
+		value = value.Sub(decimal.NewFromFloat(arg))
 	}
 
-	return result.InexactFloat64()
+	return value.InexactFloat64()
 }
 
 func DecimalMul(args ...float64) float64 {
@@ -35,12 +35,12 @@ func DecimalMul(args ...float64) float64 {
 		return 0
 	}
 
-	result := decimal.NewFromFloat(args[0])
+	value := decimal.NewFromFloat(args[0])
 	for _, arg := range args[1:] {
-		result = result.Mul(decimal.NewFromFloat(arg))
+		value = value.Mul(decimal.NewFromFloat(arg))
 	}
 
-	return result.InexactFloat64()
+	return value.InexactFloat64()
 }
 
 func DecimalDiv(args ...float64) float64 {
@@ -48,10 +48,14 @@ func DecimalDiv(args ...float64) float64 {
 		return 0
 	}
 
-	result := decimal.NewFromFloat(args[0])
+	value := decimal.NewFromFloat(args[0])
 	for _, arg := range args[1:] {
-		result = result.Div(decimal.NewFromFloat(arg))
+		value = value.Div(decimal.NewFromFloat(arg))
 	}
 
-	return result.InexactFloat64()
+	return value.InexactFloat64()
+}
+
+func DecimalRound(value float64, places int32) float64 {
+	return decimal.NewFromFloat(value).Round(places).InexactFloat64()
 }

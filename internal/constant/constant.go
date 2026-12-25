@@ -142,6 +142,12 @@ const (
 	DriverWorkStatusArrivedDestination = "ARRIVED_DESTINATION" // 到达目的地
 )
 
+// 司机账户日志类型
+const (
+	DriverAccountLogTypeOrderCommission = "ORDER_COMMISSION" // 订单抽成
+	DriverAccountLogTypeBalanceRecharge = "BALANCE_RECHARGE" // 余额充值
+)
+
 // 订单类型
 const (
 	OrderTypeMyself = "MYSELF" // 给自己叫
