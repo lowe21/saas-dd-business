@@ -65,6 +65,8 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			err = errcode.New(errcode.ErrValidationFailed, "订单费用已确认")
 		case constant.OrderStatusPaid:
 			err = errcode.New(errcode.ErrValidationFailed, "订单已完成")
+		case constant.OrderStatusCancelled:
+			err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 		default:
 			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
 		}
@@ -146,22 +148,20 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 	commissionRatio := driverEmploymentSignupInfoOut.CommissionRatio
 	commissionFee := driverEmploymentSignupInfoOut.CommissionFee
 	commissionAmount := util.DecimalRound(util.DecimalAdd(util.DecimalDiv(util.DecimalMul(orderAmount, commissionRatio), 100), commissionFee), 2)
-
-	now := gtime.Now()
-	paymentMethod := "线上"
-	paymentAmount := 0.00
 	status := constant.OrderStatusUnpaid
-	paidAt := gtime.New()
 	if totalAmount <= 0 || in.PaymentMethod == constant.PaymentMethodOffline {
-		if in.PaymentMethod == constant.PaymentMethodOffline {
-			paymentMethod = "线下"
-		}
-		paymentAmount = totalAmount
 		status = constant.OrderStatusPaid
-		paidAt = now
 	}
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		now := gtime.Now()
+		paymentAmount := 0.00
+		paidAt := gtime.New()
+		if status == constant.OrderStatusPaid {
+			paymentAmount = totalAmount
+			paidAt = now
+		}
+
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			PaymentMethod: in.PaymentMethod,
 			PaymentAmount: paymentAmount,
@@ -180,15 +180,32 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			return
 		}
 
-		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			OrderId: "",
-			Status:  constant.DriverWorkStatusIdle,
-			Version: model.Increment(dao.DriverWork.Version, 1),
+		if in.OtherFee > 0 {
+			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+				FeeDetails:  feeDetails,
+				TotalAmount: totalAmount,
+				Version:     model.Increment(dao.OrderBilling.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.OrderBilling.OrderId: in.OrderID,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderBilling.Version: orderBillingInfoOut.Version,
+			})); err != nil {
+				return
+			}
+		}
+
+		if err = model.UpdateOneOrFail[po.OrderPhoto](ctx, dao.OrderPhoto, &do.OrderPhoto{
+			AfterFrontPhoto:     in.FrontPhoto,
+			AfterBackPhoto:      in.BackPhoto,
+			AfterLeftPhoto:      in.LeftPhoto,
+			AfterRightPhoto:     in.RightPhoto,
+			AfterPlatePhoto:     in.PlatePhoto,
+			AfterVinPhoto:       in.VinPhoto,
+			AfterDashboardPhoto: in.DashboardPhoto,
+			AfterInteriorPhoto:  in.InteriorPhoto,
+			AfterTrunkPhoto:     in.TrunkPhoto,
 		}, model.WithUK(gdb.Map{
-			dao.DriverWork.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.OrderId: in.OrderID,
-			dao.DriverWork.Status:  constant.DriverWorkStatusArrivedDestination,
+			dao.OrderPhoto.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -210,12 +227,6 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 				dao.UserOrderCurrent.UserId: orderInfoOut.UserID,
 			}), model.WithCondition(gdb.Map{
 				dao.UserOrderCurrent.OrderId: in.OrderID,
-			})); err != nil {
-				return
-			}
-
-			if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
-				dao.OrderActive.OrderId: in.OrderID,
 			})); err != nil {
 				return
 			}
@@ -242,8 +253,14 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 					return
 				}
 			}
+
+			if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
+				dao.OrderActive.OrderId: in.OrderID,
+			})); err != nil {
+				return
+			}
 		} else {
-			if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+			if err = model.UpdateOneOrFail[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 				Status: status,
 			}, model.WithUK(gdb.Map{
 				dao.OrderActive.OrderId: in.OrderID,
@@ -252,18 +269,17 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			}
 		}
 
-		if in.OtherFee > 0 {
-			if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-				FeeDetails:  feeDetails,
-				TotalAmount: totalAmount,
-				Version:     model.Increment(dao.OrderBilling.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.OrderBilling.OrderId: in.OrderID,
-			}), model.WithCondition(gdb.Map{
-				dao.OrderBilling.Version: orderBillingInfoOut.Version,
-			})); err != nil {
-				return
-			}
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			OrderId: "",
+			Status:  constant.DriverWorkStatusIdle,
+			Version: model.Increment(dao.DriverWork.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId: in.OrderID,
+			dao.DriverWork.Status:  constant.DriverWorkStatusArrivedDestination,
+		})); err != nil {
+			return
 		}
 
 		if _, err = model.Insert[po.OrderCommission](ctx, dao.OrderCommission, &do.OrderCommission{
@@ -274,6 +290,11 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			CreatedAt:        now,
 		}); err != nil {
 			return
+		}
+
+		paymentMethod := "线上"
+		if in.PaymentMethod == constant.PaymentMethodOffline {
+			paymentMethod = "线下"
 		}
 
 		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
@@ -296,22 +317,6 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			}); err != nil {
 				return
 			}
-		}
-
-		if _, err = model.UpdateOne[po.OrderPhoto](ctx, dao.OrderPhoto, &do.OrderPhoto{
-			AfterFrontPhoto:     in.FrontPhoto,
-			AfterBackPhoto:      in.BackPhoto,
-			AfterLeftPhoto:      in.LeftPhoto,
-			AfterRightPhoto:     in.RightPhoto,
-			AfterPlatePhoto:     in.PlatePhoto,
-			AfterVinPhoto:       in.VinPhoto,
-			AfterDashboardPhoto: in.DashboardPhoto,
-			AfterInteriorPhoto:  in.InteriorPhoto,
-			AfterTrunkPhoto:     in.TrunkPhoto,
-		}, model.WithUK(gdb.Map{
-			dao.OrderPhoto.OrderId: in.OrderID,
-		})); err != nil {
-			return
 		}
 
 		for _, fileID := range []string{in.FrontPhoto, in.BackPhoto, in.LeftPhoto, in.RightPhoto, in.PlatePhoto, in.VinPhoto, in.DashboardPhoto, in.InteriorPhoto, in.TrunkPhoto} {
@@ -338,6 +343,8 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 					err = errcode.New(errcode.ErrValidationFailed, "订单费用已确认")
 				case constant.OrderStatusPaid:
 					err = errcode.New(errcode.ErrValidationFailed, "订单已完成")
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 				default:
 					err = errcode.ErrOperationFailed
 				}
