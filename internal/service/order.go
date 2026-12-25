@@ -538,6 +538,7 @@ type (
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 		//   - out.PaymentAmount: 支付金额；单位：元
+		//   - out.OrderAmount: 订单金额；单位：元
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.IsInRegion: 是否区域内下单
 		//   - out.IsEvaluate: 是否已评价
@@ -590,6 +591,7 @@ type (
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 		//   - out.PaymentAmount: 支付金额；单位：元
+		//   - out.OrderAmount: 订单金额；单位：元
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.IsInRegion: 是否区域内下单
 		//   - out.IsEvaluate: 是否已评价
@@ -633,6 +635,7 @@ type (
 		//   - out.ModeID: 模式编号
 		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		//   - out.PaymentAmount: 支付金额；单位：元
+		//   - out.OrderAmount: 订单金额；单位：元
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
@@ -664,6 +667,7 @@ type (
 		//   - out.DriverName: 司机名称
 		//   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		//   - out.PaymentAmount: 支付金额；单位：元
+		//   - out.OrderAmount: 订单金额；单位：元
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - out.IsEvaluate: 是否已评价
 		//   - out.IsInvoice: 是否已开票

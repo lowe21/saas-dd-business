@@ -33,6 +33,7 @@ import (
 //   - out.ModeID: 模式编号
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 //   - out.PaymentAmount: 支付金额；单位：元
+//   - out.OrderAmount: 订单金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
 //   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 //   - out.CancelType: 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
@@ -77,6 +78,7 @@ func (o *Order) InfoByDriver(ctx context.Context, in *dto.OrderInfoByDriverIn) (
 		ModeID:               orderInfoOut.ModeID,
 		PaymentMethod:        orderInfoOut.PaymentMethod,
 		PaymentAmount:        orderInfoOut.PaymentAmount,
+		OrderAmount:          orderInfoOut.OrderAmount,
 		TotalAmount:          orderInfoOut.TotalAmount,
 		Status:               orderInfoOut.Status,
 		CancelType:           orderInfoOut.CancelType,

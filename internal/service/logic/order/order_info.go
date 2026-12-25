@@ -47,6 +47,7 @@ import (
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 //   - out.PaymentAmount: 支付金额；单位：元
+//   - out.OrderAmount: 订单金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
 //   - out.IsInRegion: 是否区域内下单
 //   - out.IsEvaluate: 是否已评价
@@ -110,6 +111,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 //   - out.PaymentAmount: 支付金额；单位：元
+//   - out.OrderAmount: 订单金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
 //   - out.IsInRegion: 是否区域内下单
 //   - out.IsEvaluate: 是否已评价
@@ -163,6 +165,7 @@ func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.Or
 		PaymentType:          entity.PaymentType,
 		PaymentMethod:        entity.PaymentMethod,
 		PaymentAmount:        entity.PaymentAmount,
+		OrderAmount:          entity.OrderAmount,
 		TotalAmount:          entity.TotalAmount,
 		IsInRegion:           gconv.Bool(entity.IsInRegion),
 		IsEvaluate:           gconv.Bool(entity.IsEvaluate),

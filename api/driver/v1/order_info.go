@@ -27,6 +27,7 @@ type (
 		EndLatitude          float64 `json:"endLatitude"          description:"结束地纬度"`
 		PaymentMethod        string  `json:"paymentMethod"        description:"支付方式；ONLINE=线上支付，OFFLINE=线下支付"`
 		PaymentAmount        float64 `json:"paymentAmount"        description:"支付金额；单位：元"`
+		OrderAmount          float64 `json:"orderAmount"          description:"订单金额；单位：元"`
 		TotalAmount          float64 `json:"totalAmount"          description:"总金额；单位：元"`
 		Status               string  `json:"status"               description:"状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消"`
 		CancelType           string  `json:"cancelType"           description:"取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消"`

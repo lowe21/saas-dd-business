@@ -31,6 +31,7 @@ func (c *ControllerV1) OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res
 		DriverName:           out.DriverName,
 		PaymentMethod:        out.PaymentMethod,
 		PaymentAmount:        out.PaymentAmount,
+		OrderAmount:          out.OrderAmount,
 		TotalAmount:          out.TotalAmount,
 		IsEvaluate:           out.IsEvaluate,
 		IsInvoice:            out.IsInvoice,

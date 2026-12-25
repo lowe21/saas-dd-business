@@ -30,6 +30,7 @@ import (
 //   - out.DriverName: 司机名称
 //   - out.PaymentMethod: 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 //   - out.PaymentAmount: 支付金额；单位：元
+//   - out.OrderAmount: 订单金额；单位：元
 //   - out.TotalAmount: 总金额；单位：元
 //   - out.IsEvaluate: 是否已评价
 //   - out.IsInvoice: 是否已开票
@@ -65,6 +66,7 @@ func (o *Order) InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out 
 		DriverName:           orderInfoOut.DriverName,
 		PaymentMethod:        orderInfoOut.PaymentMethod,
 		PaymentAmount:        orderInfoOut.PaymentAmount,
+		OrderAmount:          orderInfoOut.OrderAmount,
 		TotalAmount:          orderInfoOut.TotalAmount,
 		IsEvaluate:           orderInfoOut.IsEvaluate,
 		IsInvoice:            orderInfoOut.IsInvoice,

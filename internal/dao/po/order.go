@@ -37,6 +37,7 @@ type Order struct {
 	PaymentType          string      `json:"payment_type"           orm:"payment_type"           ` // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 	PaymentMethod        string      `json:"payment_method"         orm:"payment_method"         ` // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 	PaymentAmount        float64     `json:"payment_amount"         orm:"payment_amount"         ` // 支付金额；单位：元
+	OrderAmount          float64     `json:"order_amount"           orm:"order_amount"           ` // 订单金额；单位：元
 	TotalAmount          float64     `json:"total_amount"           orm:"total_amount"           ` // 总金额；单位：元
 	IsInRegion           int         `json:"is_in_region"           orm:"is_in_region"           ` // 是否区域内下单；0=否，1=是
 	IsEvaluate           int         `json:"is_evaluate"            orm:"is_evaluate"            ` // 是否已评价；0=否，1=是

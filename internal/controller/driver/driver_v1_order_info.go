@@ -32,6 +32,7 @@ func (c *ControllerV1) OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res
 		EndLatitude:          out.EndLatitude,
 		PaymentMethod:        out.PaymentMethod,
 		PaymentAmount:        out.PaymentAmount,
+		OrderAmount:          out.OrderAmount,
 		TotalAmount:          out.TotalAmount,
 		Status:               out.Status,
 		CancelType:           out.CancelType,

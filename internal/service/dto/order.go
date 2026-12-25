@@ -442,6 +442,7 @@ type (
 		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=下线支付
 		PaymentAmount        float64     // 支付金额；单位：元
+		OrderAmount          float64     // 订单金额；单位：元
 		TotalAmount          float64     // 总金额；单位：元
 		IsInRegion           bool        // 是否区域内下单
 		IsEvaluate           bool        // 是否已评价
@@ -484,6 +485,7 @@ type (
 		ModeID               string      // 模式编号
 		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		PaymentAmount        float64     // 支付金额；单位：元
+		OrderAmount          float64     // 订单金额；单位：元
 		TotalAmount          float64     // 总金额；单位：元
 		Status               string      // 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		CancelType           string      // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
@@ -514,6 +516,7 @@ type (
 		DriverName           string      // 司机名称
 		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 		PaymentAmount        float64     // 支付金额；单位：元
+		OrderAmount          float64     // 订单金额；单位：元
 		TotalAmount          float64     // 总金额；单位：元
 		IsEvaluate           bool        // 是否已评价
 		IsInvoice            bool        // 是否已开票

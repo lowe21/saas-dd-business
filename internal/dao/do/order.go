@@ -39,6 +39,7 @@ type Order struct {
 	PaymentType          any         // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 	PaymentMethod        any         // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
 	PaymentAmount        any         // 支付金额；单位：元
+	OrderAmount          any         // 订单金额；单位：元
 	TotalAmount          any         // 总金额；单位：元
 	IsInRegion           any         // 是否区域内下单；0=否，1=是
 	IsEvaluate           any         // 是否已评价；0=否，1=是
