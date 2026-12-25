@@ -2,10 +2,10 @@ package driver
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/gtime"
 
 	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
@@ -59,19 +59,19 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 	}
 	if driverWorkInfoOut.IsListening == in.Status {
 		if in.Status {
-			err = errcode.New(errcode.ErrValidationFailed, "听单状态已开启")
+			err = errcode.New(errcode.ErrValidationFailed, "已开启听单")
 		} else {
-			err = errcode.New(errcode.ErrValidationFailed, "听单状态已关闭")
+			err = errcode.New(errcode.ErrValidationFailed, "已关闭听单")
 		}
 		return
 	}
 	if driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
 		switch driverWorkInfoOut.Status {
 		case constant.DriverWorkStatusPendingAccept:
-			err = errcode.New(errcode.ErrValidationFailed, "待接单")
+			err = errcode.New(errcode.ErrValidationFailed, "待接单中不能变更听单状态")
 			return
 		case constant.DriverWorkStatusAccepted, constant.DriverWorkStatusGoingOrigin, constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting, constant.DriverWorkStatusDriving, constant.DriverWorkStatusArrivedDestination:
-			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单")
+			err = errcode.New(errcode.ErrValidationFailed, "存在进行中订单不能变更听单状态")
 			return
 		default:
 			err = errcode.New(errcode.ErrValidationFailed, "司机工作状态无效")
@@ -102,7 +102,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			return
 		}
 		if driverRegionInfoOut == nil {
-			err = errcode.New(errcode.ErrValidationFailed, "无法在当前区域听单")
+			err = errcode.New(errcode.ErrValidationFailed, "未入驻当前区域不能开启听单")
 			return
 		}
 
@@ -117,44 +117,31 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 		if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
 			switch driverEmploymentSignupInfoOut.Status {
 			case constant.DriverEmploymentSignupStatusUnsigned:
-				err = errcode.New(errcode.ErrValidationFailed, "未签约")
+				err = errcode.New(errcode.ErrValidationFailed, "未签约不能开启听单")
 				return
 			case constant.DriverEmploymentSignupStatusExpired:
-				err = errcode.New(errcode.ErrValidationFailed, "签约已过期")
+				err = errcode.New(errcode.ErrValidationFailed, "签约已过期不能开启听单")
 				return
 			default:
 				err = errcode.New(errcode.ErrValidationFailed, "签约状态无效")
 				return
 			}
 		}
+
+		driverAccountInfoOut, svcErr := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
+			DriverID: in.DriverID,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+		if driverAccountInfoOut.Balance < constant.DriverAccountMinBalance {
+			err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("账户余额不足%.2f元不能开启听单", constant.DriverAccountMinBalance))
+			return
+		}
 	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
-		if in.Status {
-			exist, modErr := model.Exist[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, model.WithCondition(gdb.Map{
-				dao.DriverEmploymentSignup.DriverId:                 in.DriverID,
-				dao.DriverEmploymentSignup.RegionId:                 driverRegionInfoOut.RegionID,
-				model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): gtime.Now(),
-			}))
-			if modErr != nil {
-				return modErr
-			}
-			if !exist {
-				return errcode.New(errcode.ErrValidationFailed, "签约已过期")
-			}
-
-			exist, modErr = model.Exist[po.DriverRegion](ctx, dao.DriverRegion, model.WithCondition(gdb.Map{
-				dao.DriverRegion.DriverId: in.DriverID,
-				dao.DriverRegion.RegionId: driverRegionInfoOut.RegionID,
-			}))
-			if modErr != nil {
-				return modErr
-			}
-			if !exist {
-				return errcode.New(errcode.ErrValidationFailed, "无法在当前区域听单")
-			}
-		}
-
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
 			Version: model.Increment(dao.Driver.Version, 1),
 		}, model.WithUK(gdb.Map{

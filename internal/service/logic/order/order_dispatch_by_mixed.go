@@ -185,6 +185,15 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				if modErr != nil {
 					return modErr
 				}
+				if exist {
+					exist, modErr = model.Exist[po.DriverAccount](ctx, dao.DriverAccount, model.WithCondition(gdb.Map{
+						dao.DriverAccount.DriverId:                dispatchItem.DriverId,
+						model.WhereGTE(dao.DriverAccount.Balance): constant.DriverAccountMinBalance,
+					}))
+					if modErr != nil {
+						return modErr
+					}
+				}
 				if !exist {
 					if err = model.UpdateOneOrFail[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
 						Status:    constant.OrderDispatchDriverStatusExpired,
@@ -303,6 +312,15 @@ func (o *Order) DispatchByMixed(ctx context.Context, in *dto.OrderDispatchByMixe
 				}))
 				if modErr != nil {
 					return modErr
+				}
+				if exist {
+					exist, modErr = model.Exist[po.DriverAccount](ctx, dao.DriverAccount, model.WithCondition(gdb.Map{
+						dao.DriverAccount.DriverId:                availableItem.DriverID,
+						model.WhereGTE(dao.DriverAccount.Balance): constant.DriverAccountMinBalance,
+					}))
+					if modErr != nil {
+						return modErr
+					}
 				}
 				if !exist {
 					if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{

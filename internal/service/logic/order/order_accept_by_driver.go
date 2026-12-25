@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
@@ -60,7 +61,14 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		return
 	}
 	if driverInfoOut.Status != constant.DriverStatusNormal {
-		err = errcode.New(errcode.ErrValidationFailed, "当前状态禁止接单")
+		switch driverInfoOut.Status {
+		case constant.DriverStatusUnjoined:
+			err = errcode.New(errcode.ErrValidationFailed, "未入驻不能接单")
+		case constant.DriverStatusDisabled:
+			err = errcode.New(errcode.ErrValidationFailed, "账号已禁用不能接单")
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "司机状态无效")
+		}
 		return
 	}
 
@@ -82,68 +90,44 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		if driverWorkInfoOut.Status == constant.DriverWorkStatusAccepted {
 			err = errcode.New(errcode.ErrValidationFailed, "已接单")
 		} else {
-			err = errcode.New(errcode.ErrValidationFailed, "当前状态不允许接单")
+			err = errcode.New(errcode.ErrValidationFailed, "当前状态不能接单")
 		}
 		return
 	}
 
+	driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+		DriverID: in.DriverID,
+		RegionID: driverWorkInfoOut.RegionID,
+	})
+	if err != nil {
+		return
+	}
+	if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
+		switch driverEmploymentSignupInfoOut.Status {
+		case constant.DriverEmploymentSignupStatusUnsigned:
+			err = errcode.New(errcode.ErrValidationFailed, "未签约不能接单")
+		case constant.DriverEmploymentSignupStatusExpired:
+			err = errcode.New(errcode.ErrValidationFailed, "签约已过期不能接单")
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "签约状态无效")
+		}
+		return
+	}
+
+	driverAccountInfoOut, err := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+	if driverAccountInfoOut.Balance < constant.DriverAccountMinBalance {
+		err = errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("账户余额不足%.2f元不能接单", constant.DriverAccountMinBalance))
+		return
+	}
+
 	now := gtime.Now()
-	signupExpired := false
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
-		now = gtime.Now()
-		signupExpired = false
-
-		exist, err := model.Exist[po.DriverEmploymentSignup](ctx, dao.DriverEmploymentSignup, model.WithCondition(gdb.Map{
-			dao.DriverEmploymentSignup.DriverId:                 in.DriverID,
-			dao.DriverEmploymentSignup.RegionId:                 driverWorkInfoOut.RegionID,
-			model.WhereGT(dao.DriverEmploymentSignup.ExpiredAt): now,
-		}))
-		if err != nil {
-			return
-		}
-		if !exist {
-			if _, err = model.UpdateOne[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, &do.OrderDispatchDriver{
-				Status:    constant.OrderDispatchDriverStatusExpired,
-				ExpiredAt: now,
-				Version:   model.Increment(dao.OrderDispatchDriver.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.OrderDispatchDriver.OrderId:  in.OrderID,
-				dao.OrderDispatchDriver.DriverId: in.DriverID,
-			}), model.WithCondition(gdb.Map{
-				dao.OrderDispatchDriver.Status: constant.OrderDispatchDriverStatusNotified,
-			})); err != nil {
-				return
-			}
-
-			if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-				IsListening: false,
-				Status:      constant.DriverWorkStatusIdle,
-				Version:     model.Increment(dao.DriverWork.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.DriverWork.DriverId: in.DriverID,
-			}), model.WithCondition(gdb.Map{
-				dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
-				dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
-				dao.DriverWork.Status:      driverWorkInfoOut.Status,
-				dao.DriverWork.Version:     driverWorkInfoOut.Version,
-			})); err != nil {
-				return
-			}
-
-			if _, err = model.Insert[po.DriverWorkLog](ctx, dao.DriverWorkLog, &do.DriverWorkLog{
-				DriverId:  in.DriverID,
-				Longitude: in.Longitude,
-				Latitude:  in.Latitude,
-				Status:    false,
-			}); err != nil {
-				return
-			}
-
-			signupExpired = true
-			return
-		}
-
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			DriverId:          in.DriverID,
 			DriverPhoneNumber: driverInfoOut.PhoneNumber,
@@ -160,15 +144,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			return
 		}
 
-		if _, err = model.Insert[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
-			OrderId:   in.OrderID,
-			DriverId:  in.DriverID,
-			Status:    constant.OrderStatusAccepted,
-			CreatedAt: now,
-		}); err != nil {
-			return
-		}
-
 		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
 			Status:  constant.OrderBillingStatusInProgress,
 			Version: model.Increment(dao.OrderBilling.Version, 1),
@@ -177,6 +152,30 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		}), model.WithCondition(gdb.Map{
 			dao.OrderBilling.Status: constant.OrderBillingStatusNotStarted,
 		})); err != nil {
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			OrderId: in.OrderID,
+			Status:  constant.DriverWorkStatusAccepted,
+			Version: model.Increment(dao.DriverWork.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
+			dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
+			dao.DriverWork.Status:      driverWorkInfoOut.Status,
+			dao.DriverWork.Version:     driverWorkInfoOut.Version,
+		})); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+			OrderId:   in.OrderID,
+			DriverId:  in.DriverID,
+			Status:    constant.OrderStatusAccepted,
+			CreatedAt: now,
+		}); err != nil {
 			return
 		}
 
@@ -199,21 +198,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 			Latitude:     in.Latitude,
 			CreatedAt:    now,
 		}); err != nil {
-			return
-		}
-
-		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			OrderId: in.OrderID,
-			Status:  constant.DriverWorkStatusAccepted,
-			Version: model.Increment(dao.DriverWork.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.DriverWork.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.RegionId:    driverWorkInfoOut.RegionID,
-			dao.DriverWork.IsListening: driverWorkInfoOut.IsListening,
-			dao.DriverWork.Status:      driverWorkInfoOut.Status,
-			dao.DriverWork.Version:     driverWorkInfoOut.Version,
-		})); err != nil {
 			return
 		}
 
@@ -249,11 +233,6 @@ func (o *Order) AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverI
 		RegionID: driverWorkInfoOut.RegionID,
 	}); svcErr != nil {
 		g.Log().Error(ctx, svcErr)
-	}
-
-	if signupExpired {
-		err = errcode.New(errcode.ErrValidationFailed, "签约已过期")
-		return
 	}
 
 	if _, svcErr := service.MQ().OrderBilling(ctx, &dto.MQOrderBillingIn{

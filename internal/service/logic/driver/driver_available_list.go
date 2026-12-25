@@ -71,6 +71,16 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 				return
 			}
 
+			driverAccountInfoOut, err := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
+				DriverID: item.DriverID,
+			})
+			if err != nil {
+				return
+			}
+			if driverAccountInfoOut.Balance < constant.DriverAccountMinBalance {
+				return
+			}
+
 			mutex.Lock()
 			defer mutex.Unlock()
 

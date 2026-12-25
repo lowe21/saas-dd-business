@@ -31,6 +31,7 @@ const (
 	DriverLocationKeyFormat     = "%s:driver:location:%s"
 	DriverLocationMaxFuture     = 30 * time.Second
 	DriverLocationTTL           = time.Minute
+	DriverAccountMinBalance     = 10.00
 )
 
 const (

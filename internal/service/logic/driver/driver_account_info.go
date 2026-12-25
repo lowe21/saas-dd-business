@@ -5,12 +5,10 @@ import (
 
 	"github.com/gogf/gf/v2/database/gdb"
 
-	"github.com/lowe21/lxv/pkg/errcode"
 	"github.com/lowe21/lxv/pkg/model"
 
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
-	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
 )
 
@@ -29,32 +27,12 @@ import (
 //   - out.Version: 版本
 //   - err: 错误
 func (d *Driver) AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error) {
-	out, err = service.Driver().AccountInfoOrNil(ctx, in)
-	if err != nil {
-		return
-	}
-	if out == nil {
-		err = errcode.New(errcode.ErrNotFound, "司机账户不存在")
-	}
+	defer func() {
+		if err == nil && out == nil {
+			out = &dto.DriverAccountInfoOut{}
+		}
+	}()
 
-	return
-}
-
-// AccountInfoOrNil 司机账户信息，不存在则返回nil
-//
-// 参数:
-//   - ctx: 上下文
-//   - in.DriverID: 司机编号
-//
-// 返回:
-//   - out.Balance: 余额；单位：元
-//   - out.WithdrawingAmount: 提现中金额；单位：元
-//   - out.WithdrawnAmount: 已提现金额；单位：元
-//   - out.TotalOrderCount: 总订单数
-//   - out.TotalIncomeAmount: 总收入金额；单位：元
-//   - out.Version: 版本
-//   - err: 错误
-func (d *Driver) AccountInfoOrNil(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error) {
 	entity, err := model.FindOne[po.DriverAccount](ctx, dao.DriverAccount, model.WithUK(gdb.Map{
 		dao.DriverAccount.DriverId: in.DriverID,
 	}))

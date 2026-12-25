@@ -59,7 +59,22 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 			err = svcErr
 			return
 		}
-		if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
+
+		isInvalid := true
+		if driverEmploymentSignupInfoOut.Status == constant.DriverEmploymentSignupStatusSigned {
+			driverAccountInfoOut, svcErr := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
+				DriverID: in.DriverID,
+			})
+			if svcErr != nil {
+				err = svcErr
+				return
+			}
+			if driverAccountInfoOut.Balance >= constant.DriverAccountMinBalance {
+				isInvalid = false
+			}
+		}
+
+		if isInvalid {
 			if err = model.Transaction[po.DriverWork](ctx, dao.DriverWork, func(ctx context.Context, _ gdb.TX) (err error) {
 				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 					IsListening: false,

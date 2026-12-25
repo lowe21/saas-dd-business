@@ -52,6 +52,16 @@ func (o *Order) PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPend
 		return
 	}
 
+	driverAccountInfoOut, err := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+	if driverAccountInfoOut.Balance < constant.DriverAccountMinBalance {
+		return
+	}
+
 	entities, err := model.FindAll[po.OrderDispatchDriver](ctx, dao.OrderDispatchDriver, model.WithFields(
 		dao.OrderDispatchDriver.Id, dao.OrderDispatchDriver.OrderId,
 	), model.WithCondition(gdb.Map{
