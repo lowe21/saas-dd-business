@@ -26,6 +26,7 @@ type OrderModeColumns struct {
 	RegionId               string // 区域编号
 	ModeName               string // 模式名称
 	RuleDetails            string // 规则明细
+	ExtraCommissions       string // 额外抽成
 	DirectionPolicy        string // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	DispatchPolicy         string // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 	IsUploadAroundPhoto    string // 是否上传车辆四周照片；0=否，1=是
@@ -48,6 +49,7 @@ var orderModeColumns = OrderModeColumns{
 	RegionId:               "region_id",
 	ModeName:               "mode_name",
 	RuleDetails:            "rule_details",
+	ExtraCommissions:       "extra_commissions",
 	DirectionPolicy:        "direction_policy",
 	DispatchPolicy:         "dispatch_policy",
 	IsUploadAroundPhoto:    "is_upload_around_photo",

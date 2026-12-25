@@ -21,17 +21,17 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.Region: 区域
+//   - in.DriverEmployments: 司机用工
 //   - in.OrderMode: 订单模式
-//   - in.DriverEmploymentList: 司机用工列表
 //
 // 返回:
 //   - out.RegionID: 区域编号
 //   - err: 错误
 func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *dto.AdminConfigAddOut, err error) {
 	if _, err = service.Admin().CheckConfig(ctx, &dto.AdminCheckConfigIn{
-		Region:               in.Region,
-		OrderMode:            in.OrderMode,
-		DriverEmploymentList: in.DriverEmploymentList,
+		Region:            in.Region,
+		DriverEmployments: in.DriverEmployments,
+		OrderMode:         in.OrderMode,
 	}); err != nil {
 		return
 	}
@@ -59,11 +59,31 @@ func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *d
 			return
 		}
 
-		if _, err = model.Insert[po.OrderMode](ctx, dao.OrderMode, &do.OrderMode{
+		for _, driverEmployment := range in.DriverEmployments {
+			employmentID := util.Unique(now)
+
+			if _, err = model.Insert[po.DriverEmployment](ctx, dao.DriverEmployment, &do.DriverEmployment{
+				EmploymentId:    employmentID,
+				RegionId:        regionID,
+				EmploymentType:  driverEmployment.EmploymentType,
+				MonthlyFee:      driverEmployment.MonthlyFee,
+				CommissionRatio: driverEmployment.CommissionRatio,
+				CommissionFee:   driverEmployment.CommissionFee,
+				Status:          driverEmployment.Status,
+				CreatedAt:       now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.DriverEmployment.EmploymentId: employmentID,
+			})); err != nil {
+				return
+			}
+		}
+
+		_, err = model.Insert[po.OrderMode](ctx, dao.OrderMode, &do.OrderMode{
 			ModeId:                 modeID,
 			RegionId:               regionID,
 			ModeName:               in.OrderMode.ModeName,
 			RuleDetails:            in.OrderMode.RuleDetails,
+			ExtraCommissions:       in.OrderMode.ExtraCommissions,
 			DirectionPolicy:        in.OrderMode.DirectionPolicy,
 			DispatchPolicy:         in.OrderMode.DispatchPolicy,
 			IsUploadAroundPhoto:    in.OrderMode.IsUploadAroundPhoto,
@@ -77,28 +97,7 @@ func (a *Admin) ConfigAdd(ctx context.Context, in *dto.AdminConfigAddIn) (out *d
 			CreatedAt:              now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderMode.ModeId: modeID,
-		})); err != nil {
-			return
-		}
-
-		for _, driverEmploymentItem := range in.DriverEmploymentList {
-			employmentID := util.Unique(now)
-
-			if _, err = model.Insert[po.DriverEmployment](ctx, dao.DriverEmployment, &do.DriverEmployment{
-				EmploymentId:    employmentID,
-				RegionId:        regionID,
-				EmploymentType:  driverEmploymentItem.EmploymentType,
-				MonthlyFee:      driverEmploymentItem.MonthlyFee,
-				CommissionRatio: driverEmploymentItem.CommissionRatio,
-				CommissionFee:   driverEmploymentItem.CommissionFee,
-				Status:          driverEmploymentItem.Status,
-				CreatedAt:       now,
-			}, model.WithInvalidateUK(gdb.Map{
-				dao.DriverEmployment.EmploymentId: employmentID,
-			})); err != nil {
-				return
-			}
-		}
+		}))
 		return
 	}); err != nil {
 		return

@@ -24,8 +24,8 @@ import (
 //   - ctx: 上下文
 //   - in.RegionID: 区域编号
 //   - in.Region: 区域
+//   - in.DriverEmployments: 司机用工
 //   - in.OrderMode: 订单模式
-//   - in.DriverEmploymentList: 司机用工列表
 //
 // 返回:
 //   - out: 无
@@ -45,51 +45,66 @@ func (a *Admin) CheckConfig(ctx context.Context, in *dto.AdminCheckConfigIn) (ou
 		return
 	}
 
-	ruleCoverage := [24 * 60]bool{}
-	for _, ruleItem := range in.OrderMode.RuleDetails {
-		startTime := gtime.NewFromStrFormat(ruleItem.StartTime, "H:i")
-		if startTime == nil || startTime.Format("H:i") != ruleItem.StartTime {
-			err = errcode.New(errcode.ErrValidationFailed, "订单模式规则开始时间格式错误")
-			return
-		}
-		endTime := gtime.NewFromStrFormat(ruleItem.EndTime, "H:i")
-		if endTime == nil || endTime.Format("H:i") != ruleItem.EndTime {
-			err = errcode.New(errcode.ErrValidationFailed, "订单模式规则结束时间格式错误")
-			return
-		}
-
-		startMinute := startTime.Hour()*60 + startTime.Minute()
-		endMinute := endTime.Hour()*60 + endTime.Minute()
-		if startMinute == endMinute {
-			err = errcode.New(errcode.ErrValidationFailed, "订单模式规则开始和结束时间不能相同")
-			return
-		}
-
-		for minute := startMinute; ; minute = (minute + 1) % len(ruleCoverage) {
-			if ruleCoverage[minute] {
-				err = errcode.New(errcode.ErrValidationFailed, "订单模式规则时间段不能重叠")
+	if len(in.DriverEmployments) > 0 {
+		employmentTypes := make(map[string]struct{}, len(in.DriverEmployments))
+		for _, driverEmployment := range in.DriverEmployments {
+			if _, ok := employmentTypes[driverEmployment.EmploymentType]; ok {
+				err = errcode.New(errcode.ErrValidationFailed, "司机用工类型不能重复")
 				return
 			}
-			ruleCoverage[minute] = true
-			if minute == endMinute {
-				break
-			}
-		}
-	}
-	for i := range ruleCoverage {
-		if !ruleCoverage[i] {
-			err = errcode.New(errcode.ErrValidationFailed, "订单模式规则时间段必须连续且覆盖全天")
-			return
+			employmentTypes[driverEmployment.EmploymentType] = struct{}{}
 		}
 	}
 
-	employmentTypes := make(map[string]struct{}, len(in.DriverEmploymentList))
-	for _, driverEmploymentItem := range in.DriverEmploymentList {
-		if _, ok := employmentTypes[driverEmploymentItem.EmploymentType]; ok {
-			err = errcode.New(errcode.ErrValidationFailed, "司机用工类型不能重复")
-			return
+	if len(in.OrderMode.RuleDetails) > 0 {
+		ruleCoverage := [24 * 60]bool{}
+		for _, ruleItem := range in.OrderMode.RuleDetails {
+			startTime := gtime.NewFromStrFormat(ruleItem.StartTime, "H:i")
+			if startTime == nil || startTime.Format("H:i") != ruleItem.StartTime {
+				err = errcode.New(errcode.ErrValidationFailed, "订单模式规则开始时间格式错误")
+				return
+			}
+			endTime := gtime.NewFromStrFormat(ruleItem.EndTime, "H:i")
+			if endTime == nil || endTime.Format("H:i") != ruleItem.EndTime {
+				err = errcode.New(errcode.ErrValidationFailed, "订单模式规则结束时间格式错误")
+				return
+			}
+
+			startMinute := startTime.Hour()*60 + startTime.Minute()
+			endMinute := endTime.Hour()*60 + endTime.Minute()
+			if startMinute == endMinute {
+				err = errcode.New(errcode.ErrValidationFailed, "订单模式规则开始和结束时间不能相同")
+				return
+			}
+
+			for minute := startMinute; ; minute = (minute + 1) % len(ruleCoverage) {
+				if ruleCoverage[minute] {
+					err = errcode.New(errcode.ErrValidationFailed, "订单模式规则时间段不能重叠")
+					return
+				}
+				ruleCoverage[minute] = true
+				if minute == endMinute {
+					break
+				}
+			}
 		}
-		employmentTypes[driverEmploymentItem.EmploymentType] = struct{}{}
+		for i := range ruleCoverage {
+			if !ruleCoverage[i] {
+				err = errcode.New(errcode.ErrValidationFailed, "订单模式规则时间段必须连续且覆盖全天")
+				return
+			}
+		}
+	}
+
+	if len(in.OrderMode.ExtraCommissions) > 0 {
+		employmentTypes := make(map[string]struct{}, len(in.OrderMode.ExtraCommissions))
+		for _, extraCommission := range in.OrderMode.ExtraCommissions {
+			if _, ok := employmentTypes[extraCommission.EmploymentType]; ok {
+				err = errcode.New(errcode.ErrValidationFailed, "订单模式额外抽成用工类型不能重复")
+				return
+			}
+			employmentTypes[extraCommission.EmploymentType] = struct{}{}
+		}
 	}
 
 	condition := gdb.Map{}

@@ -147,7 +147,18 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 	}
 	commissionRatio := driverEmploymentSignupInfoOut.CommissionRatio
 	commissionFee := driverEmploymentSignupInfoOut.CommissionFee
-	commissionAmount := util.DecimalRound(util.DecimalAdd(util.DecimalDiv(util.DecimalMul(orderAmount, commissionRatio), 100), commissionFee), 2)
+	extraCommissionRatio := 0.00
+	extraCommissionFee := 0.00
+	if orderModeInfoOut != nil {
+		for _, extraCommission := range orderModeInfoOut.ExtraCommissions {
+			if extraCommission.EmploymentType == driverEmploymentSignupInfoOut.EmploymentType {
+				extraCommissionRatio = extraCommission.CommissionRatio
+				extraCommissionFee = extraCommission.CommissionFee
+				break
+			}
+		}
+	}
+	commissionAmount := util.DecimalRound(util.DecimalAdd(util.DecimalDiv(util.DecimalMul(orderAmount, util.DecimalAdd(commissionRatio, extraCommissionRatio)), 100), util.DecimalAdd(commissionFee, extraCommissionFee)), 2)
 	status := constant.OrderStatusUnpaid
 	if totalAmount <= 0 || in.PaymentMethod == constant.PaymentMethodOffline {
 		status = constant.OrderStatusPaid
@@ -283,11 +294,13 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		}
 
 		if _, err = model.Insert[po.OrderCommission](ctx, dao.OrderCommission, &do.OrderCommission{
-			OrderId:          in.OrderID,
-			CommissionRatio:  commissionRatio,
-			CommissionFee:    commissionFee,
-			CommissionAmount: commissionAmount,
-			CreatedAt:        now,
+			OrderId:              in.OrderID,
+			CommissionRatio:      commissionRatio,
+			CommissionFee:        commissionFee,
+			ExtraCommissionRatio: extraCommissionRatio,
+			ExtraCommissionFee:   extraCommissionFee,
+			CommissionAmount:     commissionAmount,
+			CreatedAt:            now,
 		}); err != nil {
 			return
 		}

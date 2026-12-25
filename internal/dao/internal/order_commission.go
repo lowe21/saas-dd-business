@@ -21,26 +21,30 @@ type OrderCommissionDao struct {
 
 // OrderCommissionColumns defines and stores column names for the table dd_order_commission.
 type OrderCommissionColumns struct {
-	Id               string // 自增编号
-	OrderId          string // 订单编号
-	CommissionRatio  string // 抽成比例；单位：百分比/单
-	CommissionFee    string // 抽成费用；单位：元/单
-	CommissionAmount string // 抽成金额；单位：元
-	CreatedAt        string // 创建时间
-	UpdatedAt        string // 更新时间
-	Version          string // 版本
+	Id                   string // 自增编号
+	OrderId              string // 订单编号
+	CommissionRatio      string // 抽成比例；单位：百分比/单
+	CommissionFee        string // 抽成费用；单位：元/单
+	ExtraCommissionRatio string // 额外抽成比例；单位：百分比/单
+	ExtraCommissionFee   string // 额外抽成费用；单位：元/单
+	CommissionAmount     string // 抽成金额；单位：元
+	CreatedAt            string // 创建时间
+	UpdatedAt            string // 更新时间
+	Version              string // 版本
 }
 
 // orderCommissionColumns holds the columns for the table dd_order_commission.
 var orderCommissionColumns = OrderCommissionColumns{
-	Id:               "id",
-	OrderId:          "order_id",
-	CommissionRatio:  "commission_ratio",
-	CommissionFee:    "commission_fee",
-	CommissionAmount: "commission_amount",
-	CreatedAt:        "created_at",
-	UpdatedAt:        "updated_at",
-	Version:          "version",
+	Id:                   "id",
+	OrderId:              "order_id",
+	CommissionRatio:      "commission_ratio",
+	CommissionFee:        "commission_fee",
+	ExtraCommissionRatio: "extra_commission_ratio",
+	ExtraCommissionFee:   "extra_commission_fee",
+	CommissionAmount:     "commission_amount",
+	CreatedAt:            "created_at",
+	UpdatedAt:            "updated_at",
+	Version:              "version",
 }
 
 // NewOrderCommissionDao creates and returns a new DAO object for table data access.

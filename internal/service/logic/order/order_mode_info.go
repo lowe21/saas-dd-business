@@ -27,6 +27,7 @@ import (
 //   - out.RegionID: 区域编号
 //   - out.ModeName: 模式名称
 //   - out.RuleDetails: 规则明细
+//   - out.ExtraCommissions: 额外抽成
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.IsUploadAroundPhoto: 是否上传车辆四周照片
@@ -61,6 +62,7 @@ func (o *Order) ModeInfo(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto
 //   - out.RegionID: 区域编号
 //   - out.ModeName: 模式名称
 //   - out.RuleDetails: 规则明细
+//   - out.ExtraCommissions: 额外抽成
 //   - out.DirectionPolicy: 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.IsUploadAroundPhoto: 是否上传车辆四周照片
@@ -88,10 +90,18 @@ func (o *Order) ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out
 		}
 	}
 
+	extraCommission := make([]*dto.OrderModeExtraCommission, 0)
+	if entity.ExtraCommissions != "" {
+		if decErr := gjson.Unmarshal([]byte(entity.ExtraCommissions), &extraCommission); decErr != nil {
+			g.Log().Error(ctx, decErr)
+		}
+	}
+
 	return &dto.OrderModeInfoOut{
 		RegionID:               entity.RegionId,
 		ModeName:               entity.ModeName,
 		RuleDetails:            ruleDetails,
+		ExtraCommissions:       extraCommission,
 		DirectionPolicy:        entity.DirectionPolicy,
 		DispatchPolicy:         entity.DispatchPolicy,
 		IsUploadAroundPhoto:    gconv.Bool(entity.IsUploadAroundPhoto),

@@ -19,8 +19,8 @@ import (
 //
 // 返回:
 //   - out.Region: 区域
+//   - out.DriverEmployments: 司机用工
 //   - out.OrderMode: 订单模式
-//   - out.DriverEmploymentList: 司机用工列表
 //   - err: 错误
 func (a *Admin) ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out *dto.AdminConfigInfoOut, err error) {
 	regionInfoOut, err := service.Region().Info(ctx, &dto.RegionInfoIn{
@@ -34,6 +34,24 @@ func (a *Admin) ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out 
 	if regionInfoOut.RegionFence != "" {
 		if decErr := gjson.Unmarshal([]byte(regionInfoOut.RegionFence), regionFence); decErr != nil {
 			g.Log().Error(ctx, decErr)
+		}
+	}
+
+	driverEmploymentListOut, err := service.Driver().EmploymentList(ctx, &dto.DriverEmploymentListIn{
+		RegionID: in.RegionID,
+	})
+	if err != nil {
+		return
+	}
+
+	driverEmployments := make([]*dto.AdminConfigDriverEmployment, len(driverEmploymentListOut.List))
+	for i, item := range driverEmploymentListOut.List {
+		driverEmployments[i] = &dto.AdminConfigDriverEmployment{
+			EmploymentType:  item.EmploymentType,
+			MonthlyFee:      item.MonthlyFee,
+			CommissionRatio: item.CommissionRatio,
+			CommissionFee:   item.CommissionFee,
+			Status:          item.Status,
 		}
 	}
 
@@ -51,24 +69,6 @@ func (a *Admin) ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out 
 		}
 	}
 
-	driverEmploymentListOut, err := service.Driver().EmploymentList(ctx, &dto.DriverEmploymentListIn{
-		RegionID: in.RegionID,
-	})
-	if err != nil {
-		return
-	}
-
-	driverEmploymentList := make([]*dto.AdminConfigDriverEmploymentItem, len(driverEmploymentListOut.List))
-	for i, item := range driverEmploymentListOut.List {
-		driverEmploymentList[i] = &dto.AdminConfigDriverEmploymentItem{
-			EmploymentType:  item.EmploymentType,
-			MonthlyFee:      item.MonthlyFee,
-			CommissionRatio: item.CommissionRatio,
-			CommissionFee:   item.CommissionFee,
-			Status:          item.Status,
-		}
-	}
-
 	return &dto.AdminConfigInfoOut{
 		Region: &dto.AdminConfigRegion{
 			RegionCode:  regionInfoOut.RegionCode,
@@ -77,7 +77,7 @@ func (a *Admin) ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out 
 			Status:      regionInfoOut.Status,
 			Sort:        regionInfoOut.Sort,
 		},
-		OrderMode:            orderMode,
-		DriverEmploymentList: driverEmploymentList,
+		DriverEmployments: driverEmployments,
+		OrderMode:         orderMode,
 	}, nil
 }

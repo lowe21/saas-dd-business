@@ -15,6 +15,7 @@ type OrderMode struct {
 	RegionId               string      `json:"region_id"                 orm:"region_id"                 ` // 区域编号
 	ModeName               string      `json:"mode_name"                 orm:"mode_name"                 ` // 模式名称
 	RuleDetails            string      `json:"rule_details"              orm:"rule_details"              ` // 规则明细
+	ExtraCommissions       string      `json:"extra_commissions"         orm:"extra_commissions"         ` // 额外抽成
 	DirectionPolicy        string      `json:"direction_policy"          orm:"direction_policy"          ` // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	DispatchPolicy         string      `json:"dispatch_policy"           orm:"dispatch_policy"           ` // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 	IsUploadAroundPhoto    int         `json:"is_upload_around_photo"    orm:"is_upload_around_photo"    ` // 是否上传车辆四周照片；0=否，1=是

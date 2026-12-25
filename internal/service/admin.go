@@ -18,8 +18,8 @@ type (
 		//   - ctx: 上下文
 		//   - in.RegionID: 区域编号
 		//   - in.Region: 区域
+		//   - in.DriverEmployments: 司机用工
 		//   - in.OrderMode: 订单模式
-		//   - in.DriverEmploymentList: 司机用工列表
 		//
 		// 返回:
 		//   - out: 无
@@ -89,8 +89,8 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.Region: 区域
+		//   - in.DriverEmployments: 司机用工
 		//   - in.OrderMode: 订单模式
-		//   - in.DriverEmploymentList: 司机用工列表
 		//
 		// 返回:
 		//   - out.RegionID: 区域编号
@@ -102,8 +102,8 @@ type (
 		//   - ctx: 上下文
 		//   - in.RegionID: 区域编号
 		//   - in.Region: 区域
+		//   - in.DriverEmployments: 司机用工
 		//   - in.OrderMode: 订单模式
-		//   - in.DriverEmploymentList: 司机用工列表
 		//
 		// 返回:
 		//   - out: 无
@@ -117,8 +117,8 @@ type (
 		//
 		// 返回:
 		//   - out.Region: 区域
+		//   - out.DriverEmployments: 司机用工
 		//   - out.OrderMode: 订单模式
-		//   - out.DriverEmploymentList: 司机用工列表
 		//   - err: 错误
 		ConfigInfo(ctx context.Context, in *dto.AdminConfigInfoIn) (out *dto.AdminConfigInfoOut, err error)
 		// ConfigList 配置列表

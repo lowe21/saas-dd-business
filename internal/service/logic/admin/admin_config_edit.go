@@ -22,8 +22,8 @@ import (
 //   - ctx: 上下文
 //   - in.RegionID: 区域编号
 //   - in.Region: 区域
+//   - in.DriverEmployments: 司机用工
 //   - in.OrderMode: 订单模式
-//   - in.DriverEmploymentList: 司机用工列表
 //
 // 返回:
 //   - out: 无
@@ -37,10 +37,10 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 	}
 
 	if _, err = service.Admin().CheckConfig(ctx, &dto.AdminCheckConfigIn{
-		RegionID:             in.RegionID,
-		Region:               in.Region,
-		OrderMode:            in.OrderMode,
-		DriverEmploymentList: in.DriverEmploymentList,
+		RegionID:          in.RegionID,
+		Region:            in.Region,
+		DriverEmployments: in.DriverEmployments,
+		OrderMode:         in.OrderMode,
 	}); err != nil {
 		return
 	}
@@ -86,64 +86,18 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 			return
 		}
 
-		if orderModeInfoOut != nil && orderModeInfoOut.RegionID == in.RegionID {
-			if err = model.UpdateOneOrFail[po.OrderMode](ctx, dao.OrderMode, &do.OrderMode{
-				ModeName:               in.OrderMode.ModeName,
-				RuleDetails:            in.OrderMode.RuleDetails,
-				DirectionPolicy:        in.OrderMode.DirectionPolicy,
-				DispatchPolicy:         in.OrderMode.DispatchPolicy,
-				IsUploadAroundPhoto:    in.OrderMode.IsUploadAroundPhoto,
-				IsUploadPlatePhoto:     in.OrderMode.IsUploadPlatePhoto,
-				IsUploadVinPhoto:       in.OrderMode.IsUploadVinPhoto,
-				IsUploadDashboardPhoto: in.OrderMode.IsUploadDashboardPhoto,
-				IsUploadInteriorPhoto:  in.OrderMode.IsUploadInteriorPhoto,
-				IsUploadTrunkPhoto:     in.OrderMode.IsUploadTrunkPhoto,
-				Status:                 in.OrderMode.Status,
-				Version:                model.Increment(dao.OrderMode.Version, 1),
-			}, model.WithUK(gdb.Map{
-				dao.OrderMode.ModeId: modeID,
-			}), model.WithCondition(gdb.Map{
-				dao.OrderMode.RegionId: orderModeInfoOut.RegionID,
-				dao.OrderMode.Version:  orderModeInfoOut.Version,
-			})); err != nil {
-				return
-			}
-		} else {
-			if _, err = model.Insert[po.OrderMode](ctx, dao.OrderMode, &do.OrderMode{
-				ModeId:                 modeID,
-				RegionId:               in.RegionID,
-				ModeName:               in.OrderMode.ModeName,
-				RuleDetails:            in.OrderMode.RuleDetails,
-				DirectionPolicy:        in.OrderMode.DirectionPolicy,
-				DispatchPolicy:         in.OrderMode.DispatchPolicy,
-				IsUploadAroundPhoto:    in.OrderMode.IsUploadAroundPhoto,
-				IsUploadPlatePhoto:     in.OrderMode.IsUploadPlatePhoto,
-				IsUploadVinPhoto:       in.OrderMode.IsUploadVinPhoto,
-				IsUploadDashboardPhoto: in.OrderMode.IsUploadDashboardPhoto,
-				IsUploadInteriorPhoto:  in.OrderMode.IsUploadInteriorPhoto,
-				IsUploadTrunkPhoto:     in.OrderMode.IsUploadTrunkPhoto,
-				IsDefault:              true,
-				Status:                 in.OrderMode.Status,
-				CreatedAt:              now,
-			}, model.WithInvalidateUK(gdb.Map{
-				dao.OrderMode.ModeId: modeID,
-			})); err != nil {
-				return
-			}
-		}
-
 		driverEmploymentMap := make(map[string]*dto.DriverEmploymentItem, len(driverEmploymentListOut.List))
 		for _, item := range driverEmploymentListOut.List {
 			driverEmploymentMap[item.EmploymentType] = item
 		}
 
-		for _, driverEmploymentItem := range in.DriverEmploymentList {
-			if item, ok := driverEmploymentMap[driverEmploymentItem.EmploymentType]; ok {
+		for _, driverEmployment := range in.DriverEmployments {
+			if item, ok := driverEmploymentMap[driverEmployment.EmploymentType]; ok {
 				if err = model.UpdateOneOrFail[po.DriverEmployment](ctx, dao.DriverEmployment, &do.DriverEmployment{
-					MonthlyFee:      driverEmploymentItem.MonthlyFee,
-					CommissionRatio: driverEmploymentItem.CommissionRatio,
-					CommissionFee:   driverEmploymentItem.CommissionFee,
-					Status:          driverEmploymentItem.Status,
+					MonthlyFee:      driverEmployment.MonthlyFee,
+					CommissionRatio: driverEmployment.CommissionRatio,
+					CommissionFee:   driverEmployment.CommissionFee,
+					Status:          driverEmployment.Status,
 					Version:         model.Increment(dao.DriverEmployment.Version, 1),
 				}, model.WithUK(gdb.Map{
 					dao.DriverEmployment.EmploymentId: item.EmploymentID,
@@ -159,11 +113,11 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 				if _, err = model.Insert[po.DriverEmployment](ctx, dao.DriverEmployment, &do.DriverEmployment{
 					EmploymentId:    employmentID,
 					RegionId:        in.RegionID,
-					EmploymentType:  driverEmploymentItem.EmploymentType,
-					MonthlyFee:      driverEmploymentItem.MonthlyFee,
-					CommissionRatio: driverEmploymentItem.CommissionRatio,
-					CommissionFee:   driverEmploymentItem.CommissionFee,
-					Status:          driverEmploymentItem.Status,
+					EmploymentType:  driverEmployment.EmploymentType,
+					MonthlyFee:      driverEmployment.MonthlyFee,
+					CommissionRatio: driverEmployment.CommissionRatio,
+					CommissionFee:   driverEmployment.CommissionFee,
+					Status:          driverEmployment.Status,
 					CreatedAt:       now,
 				}, model.WithInvalidateUK(gdb.Map{
 					dao.DriverEmployment.EmploymentId: employmentID,
@@ -171,6 +125,50 @@ func (a *Admin) ConfigEdit(ctx context.Context, in *dto.AdminConfigEditIn) (out 
 					return
 				}
 			}
+		}
+
+		if orderModeInfoOut != nil && orderModeInfoOut.RegionID == in.RegionID {
+			err = model.UpdateOneOrFail[po.OrderMode](ctx, dao.OrderMode, &do.OrderMode{
+				ModeName:               in.OrderMode.ModeName,
+				RuleDetails:            in.OrderMode.RuleDetails,
+				ExtraCommissions:       in.OrderMode.ExtraCommissions,
+				DirectionPolicy:        in.OrderMode.DirectionPolicy,
+				DispatchPolicy:         in.OrderMode.DispatchPolicy,
+				IsUploadAroundPhoto:    in.OrderMode.IsUploadAroundPhoto,
+				IsUploadPlatePhoto:     in.OrderMode.IsUploadPlatePhoto,
+				IsUploadVinPhoto:       in.OrderMode.IsUploadVinPhoto,
+				IsUploadDashboardPhoto: in.OrderMode.IsUploadDashboardPhoto,
+				IsUploadInteriorPhoto:  in.OrderMode.IsUploadInteriorPhoto,
+				IsUploadTrunkPhoto:     in.OrderMode.IsUploadTrunkPhoto,
+				Status:                 in.OrderMode.Status,
+				Version:                model.Increment(dao.OrderMode.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.OrderMode.ModeId: modeID,
+			}), model.WithCondition(gdb.Map{
+				dao.OrderMode.RegionId: orderModeInfoOut.RegionID,
+				dao.OrderMode.Version:  orderModeInfoOut.Version,
+			}))
+		} else {
+			_, err = model.Insert[po.OrderMode](ctx, dao.OrderMode, &do.OrderMode{
+				ModeId:                 modeID,
+				RegionId:               in.RegionID,
+				ModeName:               in.OrderMode.ModeName,
+				RuleDetails:            in.OrderMode.RuleDetails,
+				ExtraCommissions:       in.OrderMode.ExtraCommissions,
+				DirectionPolicy:        in.OrderMode.DirectionPolicy,
+				DispatchPolicy:         in.OrderMode.DispatchPolicy,
+				IsUploadAroundPhoto:    in.OrderMode.IsUploadAroundPhoto,
+				IsUploadPlatePhoto:     in.OrderMode.IsUploadPlatePhoto,
+				IsUploadVinPhoto:       in.OrderMode.IsUploadVinPhoto,
+				IsUploadDashboardPhoto: in.OrderMode.IsUploadDashboardPhoto,
+				IsUploadInteriorPhoto:  in.OrderMode.IsUploadInteriorPhoto,
+				IsUploadTrunkPhoto:     in.OrderMode.IsUploadTrunkPhoto,
+				IsDefault:              true,
+				Status:                 in.OrderMode.Status,
+				CreatedAt:              now,
+			}, model.WithInvalidateUK(gdb.Map{
+				dao.OrderMode.ModeId: modeID,
+			}))
 		}
 		return
 	}); err != nil {

@@ -8,10 +8,10 @@ import (
 
 type (
 	AdminCheckConfigIn struct {
-		RegionID             string                             // 区域编号
-		Region               *AdminConfigRegion                 // 区域
-		OrderMode            *AdminConfigOrderMode              // 订单模式
-		DriverEmploymentList []*AdminConfigDriverEmploymentItem // 司机用工列表
+		RegionID          string                         // 区域编号
+		Region            *AdminConfigRegion             // 区域
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+		OrderMode         *AdminConfigOrderMode          // 订单模式
 	}
 	AdminCheckConfigOut struct{}
 )
@@ -66,9 +66,9 @@ type (
 
 type (
 	AdminConfigAddIn struct {
-		Region               *AdminConfigRegion                 // 区域
-		OrderMode            *AdminConfigOrderMode              // 订单模式
-		DriverEmploymentList []*AdminConfigDriverEmploymentItem // 司机用工列表
+		Region            *AdminConfigRegion             // 区域
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+		OrderMode         *AdminConfigOrderMode          // 订单模式
 	}
 	AdminConfigAddOut struct {
 		RegionID string // 区域编号
@@ -84,18 +84,26 @@ type (
 		Type        string        `json:"type"`        // 几何类型
 		Coordinates [][][]float64 `json:"coordinates"` // 坐标
 	}
+	AdminConfigDriverEmployment struct {
+		EmploymentType  string  // 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		MonthlyFee      float64 // 包月费用；单位：元/月
+		CommissionRatio float64 // 抽成比例；单位：百分比/单
+		CommissionFee   float64 // 抽成费用；单位：元/单
+		Status          bool    // 状态；true=启用，false=禁用
+	}
 	AdminConfigOrderMode struct {
-		ModeName               string                          // 模式名称
-		RuleDetails            []*AdminConfigOrderModeRuleItem // 规则明细
-		DirectionPolicy        string                          // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
-		DispatchPolicy         string                          // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
-		IsUploadAroundPhoto    bool                            // 是否上传车辆四周照片
-		IsUploadPlatePhoto     bool                            // 是否上传车牌照片
-		IsUploadVinPhoto       bool                            // 是否上传车架号照片
-		IsUploadDashboardPhoto bool                            // 是否上传仪表照片
-		IsUploadInteriorPhoto  bool                            // 是否上传内饰照片
-		IsUploadTrunkPhoto     bool                            // 是否上传后备箱照片
-		Status                 bool                            // 状态；true=启用，false=禁用
+		ModeName               string                                 // 模式名称
+		RuleDetails            []*AdminConfigOrderModeRuleItem        // 规则明细
+		ExtraCommissions       []*AdminConfigOrderModeExtraCommission // 额外抽成
+		DirectionPolicy        string                                 // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
+		DispatchPolicy         string                                 // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+		IsUploadAroundPhoto    bool                                   // 是否上传车辆四周照片
+		IsUploadPlatePhoto     bool                                   // 是否上传车牌照片
+		IsUploadVinPhoto       bool                                   // 是否上传车架号照片
+		IsUploadDashboardPhoto bool                                   // 是否上传仪表照片
+		IsUploadInteriorPhoto  bool                                   // 是否上传内饰照片
+		IsUploadTrunkPhoto     bool                                   // 是否上传后备箱照片
+		Status                 bool                                   // 状态；true=启用，false=禁用
 	}
 	AdminConfigOrderModeRuleItem struct {
 		StartTime                      string  // 开始时间；格式：HH:mm
@@ -111,21 +119,19 @@ type (
 		FreeWaitingDuration            int     // 免费等候时长；单位：分钟
 		WaitingPrice                   float64 // 等候费；单位：元/分钟
 	}
-	AdminConfigDriverEmploymentItem struct {
+	AdminConfigOrderModeExtraCommission struct {
 		EmploymentType  string  // 用工类型；FULL_TIME=全职，PART_TIME=兼职
-		MonthlyFee      float64 // 包月费用；单位：元/月
 		CommissionRatio float64 // 抽成比例；单位：百分比/单
 		CommissionFee   float64 // 抽成费用；单位：元/单
-		Status          bool    // 状态；true=启用，false=禁用
 	}
 )
 
 type (
 	AdminConfigEditIn struct {
-		RegionID             string                             // 区域编号
-		Region               *AdminConfigRegion                 // 区域
-		OrderMode            *AdminConfigOrderMode              // 订单模式
-		DriverEmploymentList []*AdminConfigDriverEmploymentItem // 司机用工列表
+		RegionID          string                         // 区域编号
+		Region            *AdminConfigRegion             // 区域
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+		OrderMode         *AdminConfigOrderMode          // 订单模式
 	}
 	AdminConfigEditOut struct{}
 )
@@ -135,9 +141,10 @@ type (
 		RegionID string // 区域编号
 	}
 	AdminConfigInfoOut struct {
-		Region               *AdminConfigRegion                 // 区域
-		OrderMode            *AdminConfigOrderMode              // 订单模式
-		DriverEmploymentList []*AdminConfigDriverEmploymentItem // 司机用工列表
+		Region            *AdminConfigRegion             // 区域
+		DriverEmployments []*AdminConfigDriverEmployment // 司机用工
+		OrderMode         *AdminConfigOrderMode          // 订单模式
+
 	}
 )
 

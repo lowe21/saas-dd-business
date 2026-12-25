@@ -17,6 +17,7 @@ type OrderMode struct {
 	RegionId               any         // 区域编号
 	ModeName               any         // 模式名称
 	RuleDetails            any         // 规则明细
+	ExtraCommissions       any         // 额外抽成
 	DirectionPolicy        any         // 导航路线策略；DEFAULT=默认，SHORT_DISTANCE=距离最短，LEAST_DURATION=时间最少
 	DispatchPolicy         any         // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 	IsUploadAroundPhoto    any         // 是否上传车辆四周照片；0=否，1=是
