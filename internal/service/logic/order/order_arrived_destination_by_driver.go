@@ -51,6 +51,8 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 	if orderInfoOut.Status != constant.OrderStatusDriving {
 		switch orderInfoOut.Status {
 		case constant.OrderStatusArrivedDestination:
+		case constant.OrderStatusCancelled:
+			err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 		default:
 			err = errcode.New(errcode.ErrValidationFailed, "订单状态无效")
 		}
@@ -72,7 +74,7 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 			if err != nil || orderInfoOut.Status == constant.OrderStatusArrivedDestination {
 				return
 			}
-			err = errcode.ErrOperationFailed
+			err = errcode.New(errcode.ErrOperationFailed, "订单轨迹保存失败")
 		}
 		return
 	}
@@ -107,7 +109,7 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 			return
 		}
 
-		if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+		if err = model.UpdateOneOrFail[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 			Status: constant.OrderStatusArrivedDestination,
 		}, model.WithUK(gdb.Map{
 			dao.OrderActive.OrderId: in.OrderID,
@@ -131,7 +133,19 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 			return
 		}
 
-		if err = model.DeleteOneOrFail[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			Status:  constant.DriverWorkStatusArrivedDestination,
+			Version: model.Increment(dao.DriverWork.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId: in.OrderID,
+			dao.DriverWork.Status:  constant.DriverWorkStatusDriving,
+		})); err != nil {
+			return
+		}
+
+		if _, err = model.DeleteOne[po.OrderBillingSchedule](ctx, dao.OrderBillingSchedule, model.WithUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
 		})); err != nil {
 			return
@@ -150,25 +164,13 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 			return
 		}
 
-		if _, err = model.Insert[po.OrderTrackArchive](ctx, dao.OrderTrackArchive, &do.OrderTrackArchive{
+		_, err = model.Insert[po.OrderTrackArchive](ctx, dao.OrderTrackArchive, &do.OrderTrackArchive{
 			OrderId: in.OrderID,
 			NextAt:  now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderTrackArchive.OrderId: in.OrderID,
 		}), model.WithDuplicate(gdb.Map{
 			dao.OrderTrackArchive.OrderId: gdb.Raw(dao.OrderTrackArchive.OrderId),
-		})); err != nil {
-			return
-		}
-
-		err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			Status:  constant.DriverWorkStatusArrivedDestination,
-			Version: model.Increment(dao.DriverWork.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.DriverWork.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.OrderId: in.OrderID,
-			dao.DriverWork.Status:  constant.DriverWorkStatusDriving,
 		}))
 		return
 	}, model.WithTXRetries(1)); err != nil {
@@ -179,6 +181,8 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 			if err == nil {
 				switch orderInfoOut.Status {
 				case constant.OrderStatusArrivedDestination:
+				case constant.OrderStatusCancelled:
+					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 				default:
 					err = errcode.ErrOperationFailed
 				}

@@ -75,7 +75,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			return
 		}
 
-		if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+		if err = model.UpdateOneOrFail[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 			Status: constant.OrderStatusWaiting,
 		}, model.WithUK(gdb.Map{
 			dao.OrderActive.OrderId: in.OrderID,
@@ -83,7 +83,19 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			return
 		}
 
-		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			Status:  constant.DriverWorkStatusWaiting,
+			Version: model.Increment(dao.DriverWork.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId: in.OrderID,
+			dao.DriverWork.Status:  constant.DriverWorkStatusArrivedOrigin,
+		})); err != nil {
+			return
+		}
+
+		_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 			OrderId:      in.OrderID,
 			OperatorId:   in.DriverID,
 			OperatorType: constant.IdentityTypeDriver,
@@ -92,19 +104,7 @@ func (o *Order) WaitingByDriver(ctx context.Context, in *dto.OrderWaitingByDrive
 			Longitude:    in.Longitude,
 			Latitude:     in.Latitude,
 			CreatedAt:    now,
-		}); err != nil {
-			return
-		}
-
-		err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			Status:  constant.DriverWorkStatusWaiting,
-			Version: model.Increment(dao.DriverWork.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.DriverWork.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.OrderId: in.OrderID,
-			dao.DriverWork.Status:  constant.DriverWorkStatusArrivedOrigin,
-		}))
+		})
 		return
 	}, model.WithTXRetries(1)); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {

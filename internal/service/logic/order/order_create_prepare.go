@@ -41,13 +41,6 @@ import (
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - err: 错误
 func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn) (out *dto.OrderCreatePrepareOut, err error) {
-	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
-		UserID: in.UserID,
-	})
-	if err != nil {
-		return
-	}
-
 	if in.EstimateID != "" {
 		orderEstimateInfoOut, svcErr := service.Order().EstimateInfoOrNil(ctx, &dto.OrderEstimateInfoIn{
 			EstimateID: in.EstimateID,
@@ -68,6 +61,22 @@ func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn)
 			err = errcode.New(errcode.ErrValidationFailed, "预估目的地与下单目的地不一致")
 			return
 		}
+	}
+
+	userInfoOut, err := service.User().Info(ctx, &dto.UserInfoIn{
+		UserID: in.UserID,
+	})
+	if err != nil {
+		return
+	}
+	if userInfoOut.Status != constant.UserStatusNormal {
+		switch userInfoOut.Status {
+		case constant.UserStatusDisabled:
+			err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
+		default:
+			err = errcode.New(errcode.ErrValidationFailed, "账号状态无效")
+		}
+		return
 	}
 
 	userID := in.UserID
@@ -115,8 +124,13 @@ func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn)
 			err = svcErr
 			return
 		}
-		if userInfoOut.Status == constant.UserStatusDisabled {
-			err = errcode.New(errcode.ErrValidationFailed, "该用户已禁用")
+		if userInfoOut.Status != constant.UserStatusNormal {
+			switch userInfoOut.Status {
+			case constant.UserStatusDisabled:
+				err = errcode.New(errcode.ErrValidationFailed, "该用户已禁用")
+			default:
+				err = errcode.New(errcode.ErrValidationFailed, "该用户状态无效")
+			}
 			return
 		}
 

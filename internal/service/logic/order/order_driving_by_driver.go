@@ -129,7 +129,7 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			return
 		}
 
-		if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+		if err = model.UpdateOneOrFail[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 			Status: constant.OrderStatusDriving,
 		}, model.WithUK(gdb.Map{
 			dao.OrderActive.OrderId: in.OrderID,
@@ -150,6 +150,18 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			Version: model.Increment(dao.OrderBillingSchedule.Version, 1),
 		}, model.WithUK(gdb.Map{
 			dao.OrderBillingSchedule.OrderId: in.OrderID,
+		})); err != nil {
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
+			Status:  constant.DriverWorkStatusDriving,
+			Version: model.Increment(dao.DriverWork.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.DriverWork.DriverId: in.DriverID,
+		}), model.WithCondition(gdb.Map{
+			dao.DriverWork.OrderId: in.OrderID,
+			dao.DriverWork.Status:  []string{constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting},
 		})); err != nil {
 			return
 		}
@@ -193,18 +205,6 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.OrderTrack.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
-		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
-			Status:  constant.DriverWorkStatusDriving,
-			Version: model.Increment(dao.DriverWork.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.DriverWork.DriverId: in.DriverID,
-		}), model.WithCondition(gdb.Map{
-			dao.DriverWork.OrderId: in.OrderID,
-			dao.DriverWork.Status:  []string{constant.DriverWorkStatusArrivedOrigin, constant.DriverWorkStatusWaiting},
 		})); err != nil {
 			return
 		}

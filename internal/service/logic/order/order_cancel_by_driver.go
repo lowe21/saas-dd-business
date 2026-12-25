@@ -32,6 +32,11 @@ import (
 //   - out.CancelCountLeft: 剩余取消次数
 //   - err: 错误
 func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error) {
+	if gstr.SubStr(in.OrderID, -4) != in.OrderIDSuffix {
+		err = errcode.New(errcode.ErrValidationFailed, "订单编号后四位错误")
+		return
+	}
+
 	orderInfoOut, err := service.Order().Info(ctx, &dto.OrderInfoIn{
 		OrderID: in.OrderID,
 	})
@@ -46,11 +51,6 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 	if _, err = service.Order().CheckCancelByDriver(ctx, &dto.OrderCheckCancelByDriverIn{
 		Status: orderInfoOut.Status,
 	}); err != nil {
-		return
-	}
-
-	if gstr.SubStr(in.OrderID, -4) != in.OrderIDSuffix {
-		err = errcode.New(errcode.ErrValidationFailed, "订单编号后四位错误")
 		return
 	}
 
@@ -71,6 +71,17 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 			dao.Order.DriverId: orderInfoOut.DriverID,
 			dao.Order.Status:   orderInfoOut.Status,
 			dao.Order.Version:  orderInfoOut.Version,
+		})); err != nil {
+			return
+		}
+
+		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
+			FeeDetails:  make([]*dto.OrderBillingFeeItem, 0),
+			TotalAmount: 0,
+			Status:      constant.OrderBillingStatusFinished,
+			Version:     model.Increment(dao.OrderBilling.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.OrderBilling.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -101,17 +112,6 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 
 		if _, err = model.DeleteOne[po.OrderActive](ctx, dao.OrderActive, model.WithUK(gdb.Map{
 			dao.OrderActive.OrderId: in.OrderID,
-		})); err != nil {
-			return
-		}
-
-		if err = model.UpdateOneOrFail[po.OrderBilling](ctx, dao.OrderBilling, &do.OrderBilling{
-			FeeDetails:  make([]*dto.OrderBillingFeeItem, 0),
-			TotalAmount: 0,
-			Status:      constant.OrderBillingStatusFinished,
-			Version:     model.Increment(dao.OrderBilling.Version, 1),
-		}, model.WithUK(gdb.Map{
-			dao.OrderBilling.OrderId: in.OrderID,
 		})); err != nil {
 			return
 		}
@@ -171,7 +171,7 @@ func (o *Order) CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverI
 				case constant.OrderStatusCancelled:
 					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 				default:
-					err = errcode.New(errcode.ErrOperationFailed, "取消订单失败")
+					err = errcode.New(errcode.ErrOperationFailed, "订单取消失败")
 				}
 			}
 		}

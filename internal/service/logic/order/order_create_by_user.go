@@ -86,14 +86,6 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	}
 
 	orderID := util.Unique(now)
-	isInRegion := !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
-		X: in.OriginLongitude,
-		Y: in.OriginLatitude,
-	})
-	content := "下单"
-	if in.OrderType == constant.OrderTypeFriend {
-		content = "帮朋友叫"
-	}
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
@@ -147,9 +139,12 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			ModeId:               regionLocationOut.ModeID,
 			DispatchPolicy:       orderModeDetailsOut.DispatchPolicy,
 			PaymentType:          orderCreatePrepareOut.PaymentType,
-			IsInRegion:           isInRegion,
-			Status:               constant.OrderStatusCreated,
-			CreatedAt:            now,
+			IsInRegion: !regionFenceOut.Polygon.Empty() && regionFenceOut.Polygon.ContainsPoint(geometry.Point{
+				X: in.OriginLongitude,
+				Y: in.OriginLatitude,
+			}),
+			Status:    constant.OrderStatusCreated,
+			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.Order.OrderId: orderID,
 		})); err != nil {
@@ -178,6 +173,11 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 			dao.OrderDispatchSchedule.OrderId: orderID,
 		})); err != nil {
 			return
+		}
+
+		content := "下单"
+		if in.OrderType == constant.OrderTypeFriend {
+			content = "帮朋友叫"
 		}
 
 		_, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{

@@ -73,16 +73,6 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 			return
 		}
 
-		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
-			OrderId:      in.OrderID,
-			OperatorType: constant.IdentityTypeSystem,
-			OperatorName: "系统",
-			Content:      "取消订单，原因：" + in.CancelReason,
-			CreatedAt:    now,
-		}); err != nil {
-			return
-		}
-
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
 			OrderId: "",
 			Version: model.Increment(dao.UserOrderCurrent.Version, 1),
@@ -91,6 +81,16 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 		}), model.WithCondition(gdb.Map{
 			dao.UserOrderCurrent.OrderId: in.OrderID,
 		})); err != nil {
+			return
+		}
+
+		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
+			OrderId:      in.OrderID,
+			OperatorType: constant.IdentityTypeSystem,
+			OperatorName: "系统",
+			Content:      "取消订单，原因：" + in.CancelReason,
+			CreatedAt:    now,
+		}); err != nil {
 			return
 		}
 
@@ -107,7 +107,7 @@ func (o *Order) CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemI
 				switch orderInfoOut.Status {
 				case constant.OrderStatusCancelled:
 				default:
-					err = errcode.New(errcode.ErrOperationFailed, "取消订单失败")
+					err = errcode.New(errcode.ErrOperationFailed, "订单取消失败")
 				}
 			}
 		}

@@ -72,21 +72,16 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 		}
 	}
 
-	orderId := ""
-	paymentMethod := ""
-	status := constant.OrderStatusCancelled
-	if orderBillingCalculateOut.TotalAmount > 0 {
-		orderId = in.OrderID
-		paymentMethod = constant.PaymentMethodOnline
-		status = constant.OrderStatusUnpaid
-	}
-	operatorName := orderInfoOut.OrdererName
-	if orderInfoOut.PaymentType == constant.PaymentTypePassenger {
-		operatorName = orderInfoOut.PassengerName
-	}
 	cancelCountLeft := constant.UserDailyOrderCancelLimit
 
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
+		paymentMethod := ""
+		status := constant.OrderStatusCancelled
+		if orderBillingCalculateOut.TotalAmount > 0 {
+			paymentMethod = constant.PaymentMethodOnline
+			status = constant.OrderStatusUnpaid
+		}
+
 		if err = model.UpdateOneOrFail[po.Order](ctx, dao.Order, &do.Order{
 			PaymentMethod: paymentMethod,
 			OrderAmount:   orderBillingCalculateOut.TotalAmount,
@@ -104,6 +99,11 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			dao.Order.Version: orderInfoOut.Version,
 		})); err != nil {
 			return
+		}
+
+		orderId := ""
+		if status == constant.OrderStatusUnpaid {
+			orderId = in.OrderID
 		}
 
 		if err = model.UpdateOneOrFail[po.UserOrderCurrent](ctx, dao.UserOrderCurrent, &do.UserOrderCurrent{
@@ -139,7 +139,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 				return
 			}
 		} else {
-			if _, err = model.UpdateOne[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
+			if err = model.UpdateOneOrFail[po.OrderActive](ctx, dao.OrderActive, &do.OrderActive{
 				Status: status,
 			}, model.WithUK(gdb.Map{
 				dao.OrderActive.OrderId: in.OrderID,
@@ -176,6 +176,11 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 			})); err != nil {
 				return
 			}
+		}
+
+		operatorName := orderInfoOut.OrdererName
+		if orderInfoOut.PaymentType == constant.PaymentTypePassenger {
+			operatorName = orderInfoOut.PassengerName
 		}
 
 		if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
@@ -223,7 +228,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 				case constant.OrderStatusCancelled:
 					err = errcode.New(errcode.ErrValidationFailed, "订单已取消")
 				default:
-					err = errcode.New(errcode.ErrOperationFailed, "取消订单失败")
+					err = errcode.New(errcode.ErrOperationFailed, "订单取消失败")
 				}
 			}
 		}
@@ -231,30 +236,7 @@ func (o *Order) CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (
 	}
 
 	if orderInfoOut.DriverID != "" {
-		driverWorkInfoOut, svcErr := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
-			DriverID: orderInfoOut.DriverID,
-		})
-		if svcErr != nil {
-			g.Log().Error(ctx, svcErr)
-		} else {
-			if driverWorkInfoOut.OrderID == "" && driverWorkInfoOut.IsListening && driverWorkInfoOut.Status == constant.DriverWorkStatusIdle {
-				driverLocationInfo, _ := service.Driver().LocationInfoOrNil(ctx, &dto.DriverLocationInfoIn{
-					DriverID: orderInfoOut.DriverID,
-				})
-				if driverLocationInfo != nil {
-					if _, svcErr = service.Geo().SetIdleDriver(ctx, &dto.GeoSetIdleDriverIn{
-						DriverID:  orderInfoOut.DriverID,
-						RegionID:  driverWorkInfoOut.RegionID,
-						Longitude: driverLocationInfo.Longitude,
-						Latitude:  driverLocationInfo.Latitude,
-					}); svcErr != nil {
-						g.Log().Error(ctx, svcErr)
-					}
-				}
-			}
-		}
-
-		if _, svcErr = service.Notice().DriverOrderStatusChanged(ctx, &dto.NoticeDriverOrderStatusChangedIn{
+		if _, svcErr := service.Notice().DriverOrderStatusChanged(ctx, &dto.NoticeDriverOrderStatusChangedIn{
 			DriverID:     orderInfoOut.DriverID,
 			OrderID:      in.OrderID,
 			Status:       constant.OrderStatusCancelled,
