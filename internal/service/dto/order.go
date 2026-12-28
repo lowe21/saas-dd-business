@@ -69,6 +69,7 @@ type (
 		WaitingDuration int                     // 等候时长；单位：秒
 		FeeDetails      []*OrderBillingFeeItem  // 费用明细
 		TotalAmount     float64                 // 总金额；单位：元
+		Status          string                  // 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
 		Version         int                     // 版本
 	}
 	OrderBillingRuleItem struct {
@@ -94,17 +95,16 @@ type (
 )
 
 type (
-	OrderBillingScheduleIn  struct{}
-	OrderBillingScheduleOut struct{}
-)
-
-type (
-	OrderBillingScheduleInfoIn struct {
+	OrderBillingInfoByAdminIn struct {
 		OrderID string // 订单编号
 	}
-	OrderBillingScheduleInfoOut struct {
-		NextAt  *gtime.Time // 下次时间
-		Version int         // 版本
+	OrderBillingInfoByAdminOut struct {
+		DrivingMileage  float64                // 行驶里程；单位：公里
+		DrivingDuration int                    // 行驶时长；单位：分钟
+		WaitingDuration int                    // 等候时长；单位：分钟
+		FeeDetails      []*OrderBillingFeeItem // 费用明细
+		TotalAmount     float64                // 总金额；单位：元
+		Status          string                 // 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
 	}
 )
 
@@ -133,6 +133,21 @@ type (
 		WaitingDuration int                    // 等候时长；单位：分钟
 		FeeDetails      []*OrderBillingFeeItem // 费用明细
 		TotalAmount     float64                // 总金额；单位：元
+	}
+)
+
+type (
+	OrderBillingScheduleIn  struct{}
+	OrderBillingScheduleOut struct{}
+)
+
+type (
+	OrderBillingScheduleInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderBillingScheduleInfoOut struct {
+		NextAt  *gtime.Time // 下次时间
+		Version int         // 版本
 	}
 )
 

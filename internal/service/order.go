@@ -92,9 +92,25 @@ type (
 		//   - out.WaitingDuration: 等候时长；单位：秒
 		//   - out.FeeDetails: 费用明细
 		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.Status: 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
 		//   - out.Version: 版本
 		//   - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
+		// BillingInfoByAdmin 管理员订单计费信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.DrivingMileage: 行驶里程；单位：公里
+		//   - out.DrivingDuration: 行驶时长；单位：分钟
+		//   - out.WaitingDuration: 等候时长；单位：分钟
+		//   - out.FeeDetails: 费用明细
+		//   - out.TotalAmount: 总金额；单位：元
+		//   - out.Status: 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
+		//   - err: 错误
+		BillingInfoByAdmin(ctx context.Context, in *dto.OrderBillingInfoByAdminIn) (out *dto.OrderBillingInfoByAdminOut, err error)
 		// BillingInfoByDriver 司机订单计费信息
 		//
 		// 参数:
