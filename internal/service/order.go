@@ -842,6 +842,19 @@ type (
 		//   - out.TotalCount: 总数
 		//   - err: 错误
 		ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out *dto.OrderListByUserOut, err error)
+		// LogList 订单日志列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		LogList(ctx context.Context, in *dto.OrderLogListIn) (out *dto.OrderLogListOut, err error)
 		// ModeDetails 订单模式详情
 		//
 		// 参数:

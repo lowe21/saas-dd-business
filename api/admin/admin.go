@@ -23,6 +23,7 @@ type IAdminV1 interface {
 	OrderCreate(ctx context.Context, req *v1.OrderCreateReq) (res *v1.OrderCreateRes, err error)
 	OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error)
 	OrderList(ctx context.Context, req *v1.OrderListReq) (res *v1.OrderListRes, err error)
+	OrderLogList(ctx context.Context, req *v1.OrderLogListReq) (res *v1.OrderLogListRes, err error)
 	OrderModeOption(ctx context.Context, req *v1.OrderModeOptionReq) (res *v1.OrderModeOptionRes, err error)
 	OrderPhotoInfo(ctx context.Context, req *v1.OrderPhotoInfoReq) (res *v1.OrderPhotoInfoRes, err error)
 	OrderTrackList(ctx context.Context, req *v1.OrderTrackListReq) (res *v1.OrderTrackListRes, err error)

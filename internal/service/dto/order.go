@@ -716,6 +716,27 @@ type (
 )
 
 type (
+	OrderLogListIn struct {
+		OrderID  string // 订单编号
+		PageNo   int    // 页码
+		PageSize int    // 每页条数
+	}
+	OrderLogListOut struct {
+		List       []*OrderLogItem // 列表
+		TotalCount int             // 总数
+	}
+	OrderLogItem struct {
+		OperatorID   string      // 操作人编号
+		OperatorType string      // 操作人类型；USER=用户，DRIVER=司机，ADMIN=管理员，SYSTEM=系统
+		OperatorName string      // 操作人名称
+		Content      string      // 内容
+		Longitude    float64     // 经度
+		Latitude     float64     // 纬度
+		CreatedAt    *gtime.Time // 创建时间
+	}
+)
+
+type (
 	OrderModeDetailsIn struct {
 		ModeID   string // 模式编号
 		RegionID string // 区域编号
