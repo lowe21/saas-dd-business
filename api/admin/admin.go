@@ -21,6 +21,7 @@ type IAdminV1 interface {
 	FileURL(ctx context.Context, req *v1.FileURLReq) (res *v1.FileURLRes, err error)
 	OrderBillingInfo(ctx context.Context, req *v1.OrderBillingInfoReq) (res *v1.OrderBillingInfoRes, err error)
 	OrderCreate(ctx context.Context, req *v1.OrderCreateReq) (res *v1.OrderCreateRes, err error)
+	OrderEstimateInfo(ctx context.Context, req *v1.OrderEstimateInfoReq) (res *v1.OrderEstimateInfoRes, err error)
 	OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error)
 	OrderList(ctx context.Context, req *v1.OrderListReq) (res *v1.OrderListRes, err error)
 	OrderLogList(ctx context.Context, req *v1.OrderLogListReq) (res *v1.OrderLogListRes, err error)

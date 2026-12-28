@@ -30,6 +30,7 @@ import (
 //   - out.EndAddress: 结束地
 //   - out.EndLongitude: 结束地经度
 //   - out.EndLatitude: 结束地纬度
+//   - out.EstimateID: 预估编号
 //   - out.ModeName: 模式名称
 //   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 //   - out.DriverPhoneNumber: 司机手机号码
@@ -100,6 +101,7 @@ func (o *Order) InfoByAdmin(ctx context.Context, in *dto.OrderInfoByAdminIn) (ou
 		EndAddress:           orderInfoOut.EndAddress,
 		EndLongitude:         orderInfoOut.EndLongitude,
 		EndLatitude:          orderInfoOut.EndLatitude,
+		EstimateID:           orderInfoOut.EstimateID,
 		ModeName:             orderModeInfoOut.ModeName,
 		DispatchPolicy:       orderInfoOut.DispatchPolicy,
 		DriverPhoneNumber:    orderInfoOut.DriverPhoneNumber,

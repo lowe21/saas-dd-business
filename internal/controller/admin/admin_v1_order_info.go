@@ -33,6 +33,7 @@ func (c *ControllerV1) OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res
 		EndAddress:           out.EndAddress,
 		EndLongitude:         out.EndLongitude,
 		EndLatitude:          out.EndLatitude,
+		EstimateID:           out.EstimateID,
 		ModeName:             out.ModeName,
 		DispatchPolicy:       out.DispatchPolicy,
 		DriverPhoneNumber:    out.DriverPhoneNumber,

@@ -29,6 +29,7 @@ type (
 		EndAddress           string  `json:"endAddress"           description:"结束地"`
 		EndLongitude         float64 `json:"endLongitude"         description:"结束地经度"`
 		EndLatitude          float64 `json:"endLatitude"          description:"结束地纬度"`
+		EstimateID           string  `json:"estimateID"           description:"预估编号"`
 		ModeName             string  `json:"modeName"             description:"模式名称"`
 		DispatchPolicy       string  `json:"dispatchPolicy"       description:"派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单"`
 		DriverPhoneNumber    string  `json:"driverPhoneNumber"    description:"司机手机号码"`

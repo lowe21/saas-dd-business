@@ -462,6 +462,18 @@ type (
 )
 
 type (
+	OrderEstimateInfoByAdminIn struct {
+		EstimateID string // 预估编号
+	}
+	OrderEstimateInfoByAdminOut struct {
+		EstimateMileage  float64              // 预估里程；单位：公里
+		EstimateDuration int                  // 预估时长：单位：分钟
+		EstimateDetails  []*OrderEstimateItem // 预估明细
+		EstimateAmount   float64              // 预估金额；单位：元
+	}
+)
+
+type (
 	OrderGoingOriginByDriverIn struct {
 		DriverID  string  // 司机编号
 		OrderID   string  // 订单编号
@@ -545,6 +557,7 @@ type (
 		EndAddress           string      // 结束地
 		EndLongitude         float64     // 结束地经度
 		EndLatitude          float64     // 结束地纬度
+		EstimateID           string      // 预估编号
 		ModeName             string      // 模式名称
 		DispatchPolicy       string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		DriverPhoneNumber    string      // 司机手机号码

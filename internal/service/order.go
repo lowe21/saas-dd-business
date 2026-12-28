@@ -555,6 +555,19 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
+		// EstimateInfoByAdmin 管理员订单预估信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.EstimateID: 预估编号
+		//
+		// 返回:
+		//   - out.EstimateMileage: 预估里程；单位：公里
+		//   - out.EstimateDuration: 预估时长；单位：分钟
+		//   - out.EstimateDetails: 预估明细
+		//   - out.EstimateAmount: 预估金额；单位：元
+		//   - err: 错误
+		EstimateInfoByAdmin(ctx context.Context, in *dto.OrderEstimateInfoByAdminIn) (out *dto.OrderEstimateInfoByAdminOut, err error)
 		// GoingOriginByDriver 司机前往出发地
 		//
 		// 参数:
@@ -699,6 +712,7 @@ type (
 		//   - out.EndAddress: 结束地
 		//   - out.EndLongitude: 结束地经度
 		//   - out.EndLatitude: 结束地纬度
+		//   - out.EstimateID: 预估编号
 		//   - out.ModeName: 模式名称
 		//   - out.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
 		//   - out.DriverPhoneNumber: 司机手机号码
