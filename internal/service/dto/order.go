@@ -228,6 +228,33 @@ type (
 )
 
 type (
+	OrderCommissionInfoIn struct {
+		OrderID string // 订单编号
+	}
+	OrderCommissionInfoOut struct {
+		CommissionRatio      float64 // 抽成比例；单位：百分比/单
+		CommissionFee        float64 // 抽成费用；单位：元/单
+		ExtraCommissionRatio float64 // 额外抽成比例；单位：百分比/单
+		ExtraCommissionFee   float64 // 额外抽成费用；单位：元/单
+		CommissionAmount     float64 // 抽成金额；单位：元
+		Version              int     // 版本
+	}
+)
+
+type (
+	OrderCommissionInfoByAdminIn struct {
+		OrderID string // 订单编号
+	}
+	OrderCommissionInfoByAdminOut struct {
+		CommissionRatio      float64 // 抽成比例；单位：百分比/单
+		CommissionFee        float64 // 抽成费用；单位：元/单
+		ExtraCommissionRatio float64 // 额外抽成比例；单位：百分比/单
+		ExtraCommissionFee   float64 // 额外抽成费用；单位：元/单
+		CommissionAmount     float64 // 抽成金额；单位：元
+	}
+)
+
+type (
 	OrderConfirmFeeByDriverIn struct {
 		DriverID       string  // 司机编号
 		OrderID        string  // 订单编号

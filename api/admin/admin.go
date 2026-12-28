@@ -20,6 +20,7 @@ type IAdminV1 interface {
 	DriverApplicationReview(ctx context.Context, req *v1.DriverApplicationReviewReq) (res *v1.DriverApplicationReviewRes, err error)
 	FileURL(ctx context.Context, req *v1.FileURLReq) (res *v1.FileURLRes, err error)
 	OrderBillingInfo(ctx context.Context, req *v1.OrderBillingInfoReq) (res *v1.OrderBillingInfoRes, err error)
+	OrderCommissionInfo(ctx context.Context, req *v1.OrderCommissionInfoReq) (res *v1.OrderCommissionInfoRes, err error)
 	OrderCreate(ctx context.Context, req *v1.OrderCreateReq) (res *v1.OrderCreateRes, err error)
 	OrderEstimateInfo(ctx context.Context, req *v1.OrderEstimateInfoReq) (res *v1.OrderEstimateInfoRes, err error)
 	OrderInfo(ctx context.Context, req *v1.OrderInfoReq) (res *v1.OrderInfoRes, err error)

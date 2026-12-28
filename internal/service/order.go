@@ -255,6 +255,35 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		CheckCancelByUser(_ context.Context, in *dto.OrderCheckCancelByUserIn) (out *dto.OrderCheckCancelByUserOut, err error)
+		// CommissionInfo 订单抽成信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
+		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.ExtraCommissionRatio: 额外抽成比例；单位：百分比/单
+		//   - out.ExtraCommissionFee: 额外抽成费用；单位：元/单
+		//   - out.CommissionAmount: 抽成金额；单位：元
+		//   - out.Version: 版本
+		//   - err: 错误
+		CommissionInfo(ctx context.Context, in *dto.OrderCommissionInfoIn) (out *dto.OrderCommissionInfoOut, err error)
+		// CommissionInfoByAdmin 管理员订单抽成信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.CommissionRatio: 抽成比例；单位：百分比/单
+		//   - out.CommissionFee: 抽成费用；单位：元/单
+		//   - out.ExtraCommissionRatio: 额外抽成比例；单位：百分比/单
+		//   - out.ExtraCommissionFee: 额外抽成费用；单位：元/单
+		//   - out.CommissionAmount: 抽成金额；单位：元
+		//   - err: 错误
+		CommissionInfoByAdmin(ctx context.Context, in *dto.OrderCommissionInfoByAdminIn) (out *dto.OrderCommissionInfoByAdminOut, err error)
 		// ConfirmFeeByDriver 司机确认订单费用
 		//
 		// 参数:
