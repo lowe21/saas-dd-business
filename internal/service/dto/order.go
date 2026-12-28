@@ -237,7 +237,7 @@ type (
 		AdminID              string  // 管理员编号
 		RegionID             string  // 区域编号
 		ModeID               string  // 模式编号
-		PhoneNumber          string  // 手机号码
+		UserPhoneNumber      string  // 用户手机号码
 		OriginAddress        string  // 出发地
 		OriginLongitude      float64 // 出发地经度
 		OriginLatitude       float64 // 出发地纬度

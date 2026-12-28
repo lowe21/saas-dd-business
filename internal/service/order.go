@@ -269,7 +269,7 @@ type (
 		//   - in.AdminID: 管理员编号
 		//   - in.RegionID: 区域编号
 		//   - in.ModeID: 模式编号
-		//   - in.PhoneNumber: 手机号码
+		//   - in.UserPhoneNumber: 用户手机号码
 		//   - in.OriginAddress: 出发地
 		//   - in.OriginLongitude: 出发地经度
 		//   - in.OriginLatitude: 出发地纬度
