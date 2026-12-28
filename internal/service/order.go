@@ -1079,6 +1079,19 @@ type (
 		//   - out.Timestamp: 时间戳；单位：毫秒
 		//   - err: 错误
 		TrackFinish(ctx context.Context, in *dto.OrderTrackFinishIn) (out *dto.OrderTrackFinishOut, err error)
+		// TrackList 订单轨迹列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		TrackList(ctx context.Context, in *dto.OrderTrackListIn) (out *dto.OrderTrackListOut, err error)
 		// TrackMileage 订单轨迹里程
 		//
 		// 参数:

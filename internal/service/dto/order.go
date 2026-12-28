@@ -957,6 +957,24 @@ type (
 )
 
 type (
+	OrderTrackListIn struct {
+		OrderID  string // 订单编号
+		PageNo   int    // 页码
+		PageSize int    // 每页条数
+	}
+	OrderTrackListOut struct {
+		List       []*OrderTrackItem // 列表
+		TotalCount int               // 总数
+	}
+	OrderTrackItem struct {
+		Longitude float64 // 经度
+		Latitude  float64 // 纬度
+		Distance  float64 // 距离；单位：米
+		Timestamp int64   // 时间戳；单位：毫秒
+	}
+)
+
+type (
 	OrderTrackMileageIn struct {
 		OrderID   string      // 订单编号
 		DrivingAt *gtime.Time // 行驶时间
