@@ -676,6 +676,19 @@ type (
 )
 
 type (
+	OrderModeOptionIn struct {
+		RegionID string // 区域编号
+	}
+	OrderModeOptionOut struct {
+		Option []*OrderModeOptionItem // 选项
+	}
+	OrderModeOptionItem struct {
+		ModeID   string // 模式编号
+		ModeName string // 模式名称
+	}
+)
+
+type (
 	OrderModeRuleItemIn struct {
 		RuleDetails any    // 规则明细
 		Time        string // 时间

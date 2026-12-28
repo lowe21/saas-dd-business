@@ -821,6 +821,16 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		ModeInfoOrNil(ctx context.Context, in *dto.OrderModeInfoIn) (out *dto.OrderModeInfoOut, err error)
+		// ModelOption 订单模式选项
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.Option: 选项
+		//   - err: 错误
+		ModelOption(ctx context.Context, in *dto.OrderModeOptionIn) (out *dto.OrderModeOptionOut, err error)
 		// ModeRuleItem 订单模式规则项
 		//
 		// 参数:
