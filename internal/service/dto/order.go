@@ -823,6 +823,16 @@ type (
 )
 
 type (
+	OrderPhotoInfoByAdminIn struct {
+		OrderID string // 订单编号
+	}
+	OrderPhotoInfoByAdminOut struct {
+		Before *OrderPhotoInfo // 服务前
+		After  *OrderPhotoInfo // 服务后
+	}
+)
+
+type (
 	OrderPhotoInfoByDriverIn struct {
 		DriverID string // 司机编号
 		OrderID  string // 订单编号

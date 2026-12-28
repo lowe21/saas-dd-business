@@ -941,6 +941,17 @@ type (
 		//   - out.After: 服务后
 		//   - err: 错误
 		PhotoInfo(ctx context.Context, in *dto.OrderPhotoInfoIn) (out *dto.OrderPhotoInfoOut, err error)
+		// PhotoInfoByAdmin 订单照片信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//
+		// 返回:
+		//   - out.Before: 服务前
+		//   - out.After: 服务后
+		//   - err: 错误
+		PhotoInfoByAdmin(ctx context.Context, in *dto.OrderPhotoInfoByAdminIn) (out *dto.OrderPhotoInfoByAdminOut, err error)
 		// PhotoInfoByDriver 订单照片信息
 		//
 		// 参数:
