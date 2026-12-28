@@ -233,6 +233,26 @@ type (
 )
 
 type (
+	OrderCreateByAdminIn struct {
+		AdminID              string  // 管理员编号
+		RegionID             string  // 区域编号
+		ModeID               string  // 模式编号
+		PhoneNumber          string  // 手机号码
+		OriginAddress        string  // 出发地
+		OriginLongitude      float64 // 出发地经度
+		OriginLatitude       float64 // 出发地纬度
+		DestinationAddress   string  // 目的地
+		DestinationLongitude float64 // 目的地经度
+		DestinationLatitude  float64 // 目的地纬度
+		EstimateID           string  // 预估编号
+		DispatchPolicy       string  // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+	}
+	OrderCreateByAdminOut struct {
+		OrderID string // 订单编号
+	}
+)
+
+type (
 	OrderCreateByUserIn struct {
 		UserID               string  // 用户编号
 		OrderType            string  // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
@@ -252,7 +272,31 @@ type (
 )
 
 type (
-	OrderCreatePrepareIn struct {
+	OrderCreatePrepareByAdminIn struct {
+		AdminID              string      // 管理员编号
+		UserPhoneNumber      string      // 用户手机号码
+		OriginAddress        string      // 出发地
+		OriginLongitude      float64     // 出发地经度
+		OriginLatitude       float64     // 出发地纬度
+		DestinationAddress   string      // 目的地
+		DestinationLongitude float64     // 目的地经度
+		DestinationLatitude  float64     // 目的地纬度
+		EstimateID           string      // 预估编号
+		Now                  *gtime.Time // 当前时间
+	}
+	OrderCreatePrepareByAdminOut struct {
+		UserID               string // 用户编号
+		OrdererID            string // 下单人编号
+		OrdererPhoneNumber   string // 下单人手机号码
+		OrdererName          string // 下单人名称
+		PassengerID          string // 乘车人编号
+		PassengerPhoneNumber string // 乘车人手机号码
+		PassengerName        string // 乘车人名称
+	}
+)
+
+type (
+	OrderCreatePrepareByUserIn struct {
 		UserID               string      // 用户编号
 		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
 		PassengerPhoneNumber string      // 乘车人手机号码
@@ -266,7 +310,7 @@ type (
 		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		Now                  *gtime.Time // 当前时间
 	}
-	OrderCreatePrepareOut struct {
+	OrderCreatePrepareByUserOut struct {
 		UserID               string // 用户编号
 		OrdererID            string // 下单人编号
 		OrdererPhoneNumber   string // 下单人手机号码
@@ -418,6 +462,7 @@ type (
 	}
 	OrderInfoOut struct {
 		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		OrderSource          string      // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 		RegionID             string      // 区域编号
 		UserID               string      // 用户编号
 		OrdererPhoneNumber   string      // 下单人手机号码
@@ -576,8 +621,9 @@ type (
 
 type (
 	OrderModeDetailsIn struct {
-		ModeID string // 模式编号
-		Time   string // 时间
+		ModeID   string // 模式编号
+		RegionID string // 区域编号
+		Time     string // 时间
 	}
 	OrderModeDetailsOut struct {
 		RuleItem        *OrderModeRuleItem   // 规则项

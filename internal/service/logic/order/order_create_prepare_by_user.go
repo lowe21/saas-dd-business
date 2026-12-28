@@ -13,7 +13,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CreatePrepare 下单准备
+// CreatePrepareByUser 用户下单准备
 //
 // 参数:
 //   - ctx: 上下文
@@ -40,7 +40,7 @@ import (
 //   - out.PassengerName: 乘车人名称
 //   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 //   - err: 错误
-func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn) (out *dto.OrderCreatePrepareOut, err error) {
+func (o *Order) CreatePrepareByUser(ctx context.Context, in *dto.OrderCreatePrepareByUserIn) (out *dto.OrderCreatePrepareByUserOut, err error) {
 	if in.EstimateID != "" {
 		orderEstimateInfoOut, svcErr := service.Order().EstimateInfoOrNil(ctx, &dto.OrderEstimateInfoIn{
 			EstimateID: in.EstimateID,
@@ -186,7 +186,7 @@ func (o *Order) CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn)
 		return
 	}
 
-	return &dto.OrderCreatePrepareOut{
+	return &dto.OrderCreatePrepareByUserOut{
 		UserID:               userID,
 		OrdererID:            ordererID,
 		OrdererPhoneNumber:   ordererPhoneNumber,

@@ -58,8 +58,9 @@ func (o *Order) Estimate(ctx context.Context, in *dto.OrderEstimateIn) (out *dto
 	now := gtime.Now()
 
 	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
-		ModeID: regionLocationOut.ModeID,
-		Time:   now.Format("H:i"),
+		ModeID:   regionLocationOut.ModeID,
+		RegionID: regionLocationOut.RegionID,
+		Time:     now.Format("H:i"),
 	})
 	if err != nil {
 		return

@@ -14,6 +14,7 @@ import (
 // 参数:
 //   - ctx: 上下文
 //   - in.ModeID: 模式编号
+//   - in.RegionID: 区域编号
 //   - in.Time: 时间
 //
 // 返回:
@@ -31,6 +32,10 @@ func (o *Order) ModeDetails(ctx context.Context, in *dto.OrderModeDetailsIn) (ou
 	}
 	if orderModeInfoOut == nil || !orderModeInfoOut.Status {
 		err = errcode.New(errcode.ErrNotFound, "当前区域未配置订单模式")
+		return
+	}
+	if orderModeInfoOut.RegionID != in.RegionID {
+		err = errcode.New(errcode.ErrNotFound, "当前区域与订单模式不匹配")
 		return
 	}
 

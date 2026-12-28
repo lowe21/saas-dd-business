@@ -60,14 +60,15 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 	now := gtime.Now()
 
 	orderModeDetailsOut, err := service.Order().ModeDetails(ctx, &dto.OrderModeDetailsIn{
-		ModeID: regionLocationOut.ModeID,
-		Time:   now.Format("H:i"),
+		ModeID:   regionLocationOut.ModeID,
+		RegionID: regionLocationOut.RegionID,
+		Time:     now.Format("H:i"),
 	})
 	if err != nil {
 		return
 	}
 
-	orderCreatePrepareOut, err := service.Order().CreatePrepare(ctx, &dto.OrderCreatePrepareIn{
+	orderCreatePrepareOut, err := service.Order().CreatePrepareByUser(ctx, &dto.OrderCreatePrepareByUserIn{
 		UserID:               in.UserID,
 		OrderType:            in.OrderType,
 		PassengerPhoneNumber: in.PassengerPhoneNumber,
