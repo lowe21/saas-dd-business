@@ -262,6 +262,27 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeByDriverIn) (out *dto.OrderConfirmFeeByDriverOut, err error)
+		// CreateByAdmin 管理员下单
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.AdminID: 管理员编号
+		//   - in.RegionID: 区域编号
+		//   - in.ModeID: 模式编号
+		//   - in.PhoneNumber: 手机号码
+		//   - in.OriginAddress: 出发地
+		//   - in.OriginLongitude: 出发地经度
+		//   - in.OriginLatitude: 出发地纬度
+		//   - in.DestinationAddress: 目的地
+		//   - in.DestinationLongitude: 目的地经度
+		//   - in.DestinationLatitude: 目的地纬度
+		//   - in.EstimateID: 预估编号
+		//   - in.DispatchPolicy: 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+		//
+		// 返回:
+		//   - out.OrderID: 订单编号
+		//   - err: 错误
+		CreateByAdmin(ctx context.Context, in *dto.OrderCreateByAdminIn) (out *dto.OrderCreateByAdminOut, err error)
 		// CreateByUser 用户下单
 		//
 		// 参数:
@@ -282,7 +303,32 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error)
-		// CreatePrepare 下单准备
+		// CreatePrepareByAdmin 管理员下单准备
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.Admin: 管理员编号
+		//   - in.UserPhoneNumber: 用户手机号码
+		//   - in.OriginAddress: 出发地
+		//   - in.OriginLongitude: 出发地经度
+		//   - in.OriginLatitude: 出发地纬度
+		//   - in.DestinationAddress: 目的地
+		//   - in.DestinationLongitude: 目的地经度
+		//   - in.DestinationLatitude: 目的地纬度
+		//   - in.EstimateID: 预估编号
+		//   - in.Now: 当前时间
+		//
+		// 返回:
+		//   - out.UserID: 用户编号
+		//   - out.OrdererID: 下单人编号
+		//   - out.OrdererPhoneNumber: 下单人手机号码
+		//   - out.OrdererName: 下单人名称
+		//   - out.PassengerID: 乘车人编号
+		//   - out.PassengerPhoneNumber: 乘车人手机号码
+		//   - out.PassengerName: 乘车人名称
+		//   - err: 错误
+		CreatePrepareByAdmin(ctx context.Context, in *dto.OrderCreatePrepareByAdminIn) (out *dto.OrderCreatePrepareByAdminOut, err error)
+		// CreatePrepareByUser 用户下单准备
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -309,7 +355,7 @@ type (
 		//   - out.PassengerName: 乘车人名称
 		//   - out.PaymentType: 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
 		//   - err: 错误
-		CreatePrepare(ctx context.Context, in *dto.OrderCreatePrepareIn) (out *dto.OrderCreatePrepareOut, err error)
+		CreatePrepareByUser(ctx context.Context, in *dto.OrderCreatePrepareByUserIn) (out *dto.OrderCreatePrepareByUserOut, err error)
 		// DispatchByGrab 抢单
 		//
 		// 参数:
@@ -514,6 +560,7 @@ type (
 		//
 		// 返回:
 		//   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		//   - out.OrderSource: 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 		//   - out.RegionID: 区域编号
 		//   - out.UserID: 用户编号
 		//   - out.OrdererPhoneNumber: 下单人手机号码
@@ -567,6 +614,7 @@ type (
 		//
 		// 返回:
 		//   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		//   - out.OrderSource: 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 		//   - out.RegionID: 区域编号
 		//   - out.UserID: 用户编号
 		//   - out.OrdererPhoneNumber: 下单人手机号码
@@ -715,6 +763,7 @@ type (
 		// 参数:
 		//   - ctx: 上下文
 		//   - in.ModeID: 模式编号
+		//   - in.RegionID: 区域编号
 		//   - in.Time: 时间
 		//
 		// 返回:
