@@ -15,6 +15,7 @@ type Order struct {
 	Id                   any         // 自增编号
 	OrderId              any         // 订单编号
 	OrderType            any         // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+	OrderSource          any         // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 	RegionId             any         // 区域编号
 	UserId               any         // 用户编号
 	OrdererPhoneNumber   any         // 下单人手机号码

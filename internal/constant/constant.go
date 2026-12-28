@@ -155,6 +155,14 @@ const (
 	OrderTypeFriend = "FRIEND" // 帮朋友叫
 )
 
+// 订单来源
+const (
+	OrderSourceUser    = "USER"    // 用户下单
+	OrderSourceDriver  = "DRIVER"  // 司机下单
+	OrderSourceAdmin   = "ADMIN"   // 后台下单
+	OrderSourceChannel = "CHANNEL" // 渠道订单
+)
+
 // 订单状态
 const (
 	OrderStatusCreated            = "CREATED"             // 已下单

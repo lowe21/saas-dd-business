@@ -13,6 +13,7 @@ type Order struct {
 	Id                   uint64      `json:"id"                     orm:"id"                     ` // 自增编号
 	OrderId              string      `json:"order_id"               orm:"order_id"               ` // 订单编号
 	OrderType            string      `json:"order_type"             orm:"order_type"             ` // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+	OrderSource          string      `json:"order_source"           orm:"order_source"           ` // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 	RegionId             string      `json:"region_id"              orm:"region_id"              ` // 区域编号
 	UserId               string      `json:"user_id"                orm:"user_id"                ` // 用户编号
 	OrdererPhoneNumber   string      `json:"orderer_phone_number"   orm:"orderer_phone_number"   ` // 下单人手机号码

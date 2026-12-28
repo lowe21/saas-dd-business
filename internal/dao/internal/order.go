@@ -24,6 +24,7 @@ type OrderColumns struct {
 	Id                   string // 自增编号
 	OrderId              string // 订单编号
 	OrderType            string // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+	OrderSource          string // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 	RegionId             string // 区域编号
 	UserId               string // 用户编号
 	OrdererPhoneNumber   string // 下单人手机号码
@@ -75,6 +76,7 @@ var orderColumns = OrderColumns{
 	Id:                   "id",
 	OrderId:              "order_id",
 	OrderType:            "order_type",
+	OrderSource:          "order_source",
 	RegionId:             "region_id",
 	UserId:               "user_id",
 	OrdererPhoneNumber:   "orderer_phone_number",

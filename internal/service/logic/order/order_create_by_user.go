@@ -123,6 +123,7 @@ func (o *Order) CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (
 		if _, err = model.Insert[po.Order](ctx, dao.Order, &do.Order{
 			OrderId:              orderID,
 			OrderType:            in.OrderType,
+			OrderSource:          constant.OrderSourceUser,
 			RegionId:             regionLocationOut.RegionID,
 			UserId:               orderCreatePrepareOut.UserID,
 			OrdererPhoneNumber:   orderCreatePrepareOut.OrdererPhoneNumber,

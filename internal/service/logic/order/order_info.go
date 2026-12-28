@@ -23,6 +23,7 @@ import (
 //
 // 返回:
 //   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+//   - out.OrderSource: 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 //   - out.RegionID: 区域编号
 //   - out.UserID: 用户编号
 //   - out.OrdererPhoneNumber: 下单人手机号码
@@ -87,6 +88,7 @@ func (o *Order) Info(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderIn
 //
 // 返回:
 //   - out.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+//   - out.OrderSource: 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
 //   - out.RegionID: 区域编号
 //   - out.UserID: 用户编号
 //   - out.OrdererPhoneNumber: 下单人手机号码
@@ -141,6 +143,7 @@ func (o *Order) InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.Or
 
 	return &dto.OrderInfoOut{
 		OrderType:            entity.OrderType,
+		OrderSource:          entity.OrderSource,
 		RegionID:             entity.RegionId,
 		UserID:               entity.UserId,
 		OrdererPhoneNumber:   entity.OrdererPhoneNumber,
