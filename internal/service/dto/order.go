@@ -574,6 +574,39 @@ type (
 )
 
 type (
+	OrderListByAdminIn struct {
+		StartAt     *gtime.Time // 开始时间
+		EndAt       *gtime.Time // 结束时间
+		Keyword     string      // 订单编号/名称/手机号码
+		OrderType   string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		OrderSource string      // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
+		RegionID    string      // 区域编号
+		Status      string      // 状态；DISPATCHING=派单中，ONGOING=进行中，UNPAID=未支付，COMPLETED=已完成，CANCELLED=已取消
+		PageNo      int         // 页码
+		PageSize    int         // 每页条数
+	}
+	OrderListByAdminOut struct {
+		List       []*OrderItemByAdmin // 列表
+		TotalCount int                 // 总数
+	}
+	OrderItemByAdmin struct {
+		OrderID            string      // 订单编号
+		OrderType          string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		OrderSource        string      // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
+		RegionName         string      // 区域名称
+		UserPhoneNumber    string      // 用户手机号码
+		UserName           string      // 用户名称
+		OriginAddress      string      // 出发地
+		DestinationAddress string      // 目的地
+		DriverPhoneNumber  string      // 司机手机号码
+		DriverName         string      // 司机名称
+		TotalAmount        float64     // 总金额；单位：元
+		Status             string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		CreatedAt          *gtime.Time // 创建时间
+	}
+)
+
+type (
 	OrderListByDriverIn struct {
 		DriverID string      // 司机编号
 		StartAt  *gtime.Time // 开始时间

@@ -726,6 +726,25 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out *dto.OrderInfoByUserOut, err error)
+		// ListByAdmin 管理员订单列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.StartAt: 开始时间
+		//   - in.EndAt: 结束时间
+		//   - in.Keyword: 订单编号/名称/手机号码
+		//   - in.OrderType: 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		//   - in.OrderSource: 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
+		//   - in.RegionID: 区域编号
+		//   - in.Status: 状态；DISPATCHING=派单中，ONGOING=进行中，UNPAID=未支付，COMPLETED=已完成，CANCELLED=已取消
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		ListByAdmin(ctx context.Context, in *dto.OrderListByAdminIn) (out *dto.OrderListByAdminOut, err error)
 		// ListByDriver 司机订单列表
 		//
 		// 参数:
