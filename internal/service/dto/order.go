@@ -510,6 +510,54 @@ type (
 )
 
 type (
+	OrderInfoByAdminIn struct {
+		OrderID string // 订单编号
+	}
+	OrderInfoByAdminOut struct {
+		OrderType            string      // 订单类型；MYSELF=给自己叫，FRIEND=帮朋友叫
+		OrderSource          string      // 订单来源；USER=用户下单，DRIVER=司机下单，ADMIN=后台下单，CHANNEL=渠道订单
+		RegionName           string      // 区域名称
+		OrdererPhoneNumber   string      // 下单人手机号码
+		OrdererName          string      // 下单人名称
+		PassengerPhoneNumber string      // 乘车人手机号码
+		PassengerName        string      // 乘车人名称
+		OriginAddress        string      // 出发地
+		OriginLongitude      float64     // 出发地经度
+		OriginLatitude       float64     // 出发地纬度
+		DestinationAddress   string      // 目的地
+		DestinationLongitude float64     // 目的地经度
+		DestinationLatitude  float64     // 目的地纬度
+		EndAddress           string      // 结束地
+		EndLongitude         float64     // 结束地经度
+		EndLatitude          float64     // 结束地纬度
+		ModeName             string      // 模式名称
+		DispatchPolicy       string      // 派单策略；SYSTEM=系统派单，MIXED=混合派单，GRAB=抢单
+		DriverPhoneNumber    string      // 司机手机号码
+		DriverName           string      // 司机名称
+		PaymentType          string      // 支付类型；ORDERER=下单人支付，PASSENGER=乘车人支付
+		PaymentMethod        string      // 支付方式；ONLINE=线上支付，OFFLINE=线下支付
+		PaymentAmount        float64     // 支付金额；单位：元
+		OrderAmount          float64     // 订单金额；单位：元
+		TotalAmount          float64     // 总金额；单位：元
+		IsEvaluate           bool        // 是否已评价
+		IsInvoice            bool        // 是否已开票
+		Status               string      // 状态；CREATED=已下单，DISPATCHING=派单中，ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
+		CancelType           string      // 取消类型；USER=用户取消，DRIVER=司机取消，ADMIN=后台取消，SYSTEM=系统取消
+		CancelReason         string      // 取消原因
+		DispatchingAt        *gtime.Time // 派单时间
+		AcceptedAt           *gtime.Time // 接单时间
+		GoingOriginAt        *gtime.Time // 前往出发地时间
+		ArrivedOriginAt      *gtime.Time // 到达出发地时间
+		WaitingAt            *gtime.Time // 等候时间
+		DrivingAt            *gtime.Time // 行驶时间
+		ArrivedDestinationAt *gtime.Time // 到达目的地时间
+		PaidAt               *gtime.Time // 支付时间
+		CancelledAt          *gtime.Time // 取消时间
+		CreatedAt            *gtime.Time // 创建时间
+	}
+)
+
+type (
 	OrderInfoByDriverIn struct {
 		DriverID string // 司机编号
 		OrderID  string // 订单编号
