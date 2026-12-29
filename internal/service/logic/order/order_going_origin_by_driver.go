@@ -18,7 +18,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// GoingOriginByDriver 司机前往出发地
+// GoingOriginByDriver 前往出发地
 //
 // 参数:
 //   - ctx: 上下文

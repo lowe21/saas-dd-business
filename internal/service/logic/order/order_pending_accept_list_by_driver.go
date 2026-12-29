@@ -15,7 +15,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// PendingAcceptListByDriver 司机待接订单列表
+// PendingAcceptListByDriver 待接订单列表
 //
 // 参数:
 //   - ctx: 上下文

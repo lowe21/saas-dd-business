@@ -20,7 +20,7 @@ import (
 	"saas-dd-business/util"
 )
 
-// ConfirmFeeByDriver 司机确认订单费用
+// ConfirmFeeByDriver 确认订单费用
 //
 // 参数:
 //   - ctx: 上下文

@@ -18,7 +18,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CancelBySystem 系统取消订单
+// CancelBySystem 取消订单
 //
 // 参数:
 //   - ctx: 上下文

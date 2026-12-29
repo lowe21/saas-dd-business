@@ -18,7 +18,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// WaitingByDriver 司机等候
+// WaitingByDriver 等候
 //
 // 参数:
 //   - ctx: 上下文

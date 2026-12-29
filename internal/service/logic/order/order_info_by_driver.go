@@ -10,7 +10,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// InfoByDriver 司机订单信息
+// InfoByDriver 订单信息
 //
 // 参数:
 //   - ctx: 上下文

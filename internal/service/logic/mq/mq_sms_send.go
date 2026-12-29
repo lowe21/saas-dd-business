@@ -11,7 +11,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// SMSSend 发送短信
+// SMSSend 发送短信消息
 //
 // 参数:
 //   - ctx: 上下文

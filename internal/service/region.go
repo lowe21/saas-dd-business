@@ -110,7 +110,7 @@ type (
 		//   - out.Option: 选项
 		//   - err: 错误
 		Option(ctx context.Context, _ *dto.RegionOptionIn) (out *dto.RegionOptionOut, err error)
-		// OptionByDriver 司机区域选项
+		// OptionByDriver 区域选项
 		//
 		// 参数:
 		//   - ctx: 上下文

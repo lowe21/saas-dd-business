@@ -12,7 +12,7 @@ import (
 
 type (
 	IOrder interface {
-		// AcceptByDriver 司机接单
+		// AcceptByDriver 接单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -25,7 +25,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		AcceptByDriver(ctx context.Context, in *dto.OrderAcceptByDriverIn) (out *dto.OrderAcceptByDriverOut, err error)
-		// ArrivedDestinationByDriver 司机到达目的地
+		// ArrivedDestinationByDriver 到达目的地
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -38,7 +38,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArrivedDestinationByDriverIn) (out *dto.OrderArrivedDestinationByDriverOut, err error)
-		// ArrivedOriginByDriver 司机到达出发地
+		// ArrivedOriginByDriver 到达出发地
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -96,7 +96,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		BillingInfo(ctx context.Context, in *dto.OrderBillingInfoIn) (out *dto.OrderBillingInfoOut, err error)
-		// BillingInfoByAdmin 管理员订单计费信息
+		// BillingInfoByAdmin 订单计费信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -111,7 +111,7 @@ type (
 		//   - out.Status: 状态；NOT_STARTED=未计费，IN_PROGRESS=计费中，FINISHED=计费结束
 		//   - err: 错误
 		BillingInfoByAdmin(ctx context.Context, in *dto.OrderBillingInfoByAdminIn) (out *dto.OrderBillingInfoByAdminOut, err error)
-		// BillingInfoByDriver 司机订单计费信息
+		// BillingInfoByDriver 订单计费信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -126,7 +126,7 @@ type (
 		//   - out.TotalAmount: 总金额；单位：元
 		//   - err: 错误
 		BillingInfoByDriver(ctx context.Context, in *dto.OrderBillingInfoByDriverIn) (out *dto.OrderBillingInfoByDriverOut, err error)
-		// BillingInfoByUser 用户订单计费信息
+		// BillingInfoByUser 订单计费信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -173,7 +173,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		BillingScheduleInfoOrNil(ctx context.Context, in *dto.OrderBillingScheduleInfoIn) (out *dto.OrderBillingScheduleInfoOut, err error)
-		// CancelByDriver 司机取消订单
+		// CancelByDriver 取消订单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -186,7 +186,7 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelByDriver(ctx context.Context, in *dto.OrderCancelByDriverIn) (out *dto.OrderCancelByDriverOut, err error)
-		// CancelBySystem 系统取消订单
+		// CancelBySystem 取消订单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -197,7 +197,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		CancelBySystem(ctx context.Context, in *dto.OrderCancelBySystemIn) (out *dto.OrderCancelBySystemOut, err error)
-		// CancelByUser 用户取消订单
+		// CancelByUser 取消订单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -211,7 +211,7 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelByUser(ctx context.Context, in *dto.OrderCancelByUserIn) (out *dto.OrderCancelByUserOut, err error)
-		// CancelInfoByDriver 司机取消订单信息
+		// CancelInfoByDriver 取消订单信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -222,7 +222,7 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelInfoByDriver(ctx context.Context, in *dto.OrderCancelInfoByDriverIn) (out *dto.OrderCancelInfoByDriverOut, err error)
-		// CancelInfoByUser 用户取消订单信息
+		// CancelInfoByUser 取消订单信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -235,7 +235,7 @@ type (
 		//   - out.CancelCountLeft: 剩余取消次数
 		//   - err: 错误
 		CancelInfoByUser(ctx context.Context, in *dto.OrderCancelInfoByUserIn) (out *dto.OrderCancelInfoByUserOut, err error)
-		// CheckCancelByDriver 司机取消订单检查
+		// CheckCancelByDriver 检查取消订单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -245,7 +245,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		CheckCancelByDriver(_ context.Context, in *dto.OrderCheckCancelByDriverIn) (out *dto.OrderCheckCancelByDriverOut, err error)
-		// CheckCancelByUser 用户取消订单检查
+		// CheckCancelByUser 检查取消订单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -270,7 +270,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		CommissionInfo(ctx context.Context, in *dto.OrderCommissionInfoIn) (out *dto.OrderCommissionInfoOut, err error)
-		// CommissionInfoByAdmin 管理员订单抽成信息
+		// CommissionInfoByAdmin 订单抽成信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -284,7 +284,7 @@ type (
 		//   - out.CommissionAmount: 抽成金额；单位：元
 		//   - err: 错误
 		CommissionInfoByAdmin(ctx context.Context, in *dto.OrderCommissionInfoByAdminIn) (out *dto.OrderCommissionInfoByAdminOut, err error)
-		// ConfirmFeeByDriver 司机确认订单费用
+		// ConfirmFeeByDriver 确认订单费用
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -307,7 +307,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeByDriverIn) (out *dto.OrderConfirmFeeByDriverOut, err error)
-		// CreateByAdmin 管理员下单
+		// CreateByAdmin 下单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -328,7 +328,7 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByAdmin(ctx context.Context, in *dto.OrderCreateByAdminIn) (out *dto.OrderCreateByAdminOut, err error)
-		// CreateByUser 用户下单
+		// CreateByUser 下单
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -348,7 +348,7 @@ type (
 		//   - out.OrderID: 订单编号
 		//   - err: 错误
 		CreateByUser(ctx context.Context, in *dto.OrderCreateByUserIn) (out *dto.OrderCreateByUserOut, err error)
-		// CreatePrepareByAdmin 管理员下单准备
+		// CreatePrepareByAdmin 下单准备
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -373,7 +373,7 @@ type (
 		//   - out.PassengerName: 乘车人名称
 		//   - err: 错误
 		CreatePrepareByAdmin(ctx context.Context, in *dto.OrderCreatePrepareByAdminIn) (out *dto.OrderCreatePrepareByAdminOut, err error)
-		// CreatePrepareByUser 用户下单准备
+		// CreatePrepareByUser 下单准备
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -493,7 +493,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		DispatchScheduleInfoOrNil(ctx context.Context, in *dto.OrderDispatchScheduleInfoIn) (out *dto.OrderDispatchScheduleInfoOut, err error)
-		// DrivingByDriver 司机行驶
+		// DrivingByDriver 行驶
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -584,7 +584,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		EstimateInfoOrNil(ctx context.Context, in *dto.OrderEstimateInfoIn) (out *dto.OrderEstimateInfoOut, err error)
-		// EstimateInfoByAdmin 管理员订单预估信息
+		// EstimateInfoByAdmin 订单预估信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -597,7 +597,7 @@ type (
 		//   - out.EstimateAmount: 预估金额；单位：元
 		//   - err: 错误
 		EstimateInfoByAdmin(ctx context.Context, in *dto.OrderEstimateInfoByAdminIn) (out *dto.OrderEstimateInfoByAdminOut, err error)
-		// GoingOriginByDriver 司机前往出发地
+		// GoingOriginByDriver 前往出发地
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -718,7 +718,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoOrNil(ctx context.Context, in *dto.OrderInfoIn) (out *dto.OrderInfoOut, err error)
-		// InfoByAdmin 管理员订单信息
+		// InfoByAdmin 订单信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -768,7 +768,7 @@ type (
 		//   - out.CreatedAt: 创建时间
 		//   - err: 错误
 		InfoByAdmin(ctx context.Context, in *dto.OrderInfoByAdminIn) (out *dto.OrderInfoByAdminOut, err error)
-		// InfoByDriver 司机订单信息
+		// InfoByDriver 订单信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -802,7 +802,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByDriver(ctx context.Context, in *dto.OrderInfoByDriverIn) (out *dto.OrderInfoByDriverOut, err error)
-		// InfoByUser 用户订单信息
+		// InfoByUser 订单信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -834,7 +834,7 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByUser(ctx context.Context, in *dto.OrderInfoByUserIn) (out *dto.OrderInfoByUserOut, err error)
-		// ListByAdmin 管理员订单列表
+		// ListByAdmin 订单列表
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -853,7 +853,7 @@ type (
 		//   - out.TotalCount: 总数
 		//   - err: 错误
 		ListByAdmin(ctx context.Context, in *dto.OrderListByAdminIn) (out *dto.OrderListByAdminOut, err error)
-		// ListByDriver 司机订单列表
+		// ListByDriver 订单列表
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -869,7 +869,7 @@ type (
 		//   - out.TotalCount: 总数
 		//   - err: 错误
 		ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (out *dto.OrderListByDriverOut, err error)
-		// ListByUser 用户订单列表
+		// ListByUser 订单列表
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -982,7 +982,7 @@ type (
 		//   - out.RuleItem: 规则项
 		//   - err: 错误
 		ModeRuleItem(_ context.Context, in *dto.OrderModeRuleItemIn) (out *dto.OrderModeRuleItemOut, err error)
-		// PendingAcceptListByDriver 司机待接订单列表
+		// PendingAcceptListByDriver 待接订单列表
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -992,7 +992,7 @@ type (
 		//   - out.List: 列表
 		//   - err: 错误
 		PendingAcceptListByDriver(ctx context.Context, in *dto.OrderPendingAcceptListByDriverIn) (out *dto.OrderPendingAcceptListByDriverOut, err error)
-		// PendingAcceptNoticeByDriver 通知司机待接订单
+		// PendingAcceptNoticeByDriver 待接订单通知
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -1048,7 +1048,7 @@ type (
 		//   - out.After: 服务后
 		//   - err: 错误
 		PhotoInfoByUser(ctx context.Context, in *dto.OrderPhotoInfoByUserIn) (out *dto.OrderPhotoInfoByUserOut, err error)
-		// RealTimeInfoByDriver 司机订单实时信息
+		// RealTimeInfoByDriver 订单实时信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -1074,7 +1074,7 @@ type (
 		//   - out.Status: 状态；ACCEPTED=已接单，GOING_ORIGIN=前往出发地，ARRIVED_ORIGIN=到达出发地，WAITING=等候中，DRIVING=行驶中，ARRIVED_DESTINATION=到达目的地，UNPAID=未支付，PAID=已支付，CANCELLED=已取消
 		//   - err: 错误
 		RealTimeInfoByDriver(ctx context.Context, in *dto.OrderRealtimeInfoByDriverIn) (out *dto.OrderRealtimeInfoByDriverOut, err error)
-		// RealTimeInfoByUser 用户订单实时信息
+		// RealTimeInfoByUser 订单实时信息
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -1094,6 +1094,32 @@ type (
 		//   - out.DriverLocation: 司机定位
 		//   - err: 错误
 		RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInfoByUserIn) (out *dto.OrderRealtimeInfoByUserOut, err error)
+		// RecordingUploadByDriver 订单录音上传
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.OrderID: 订单编号
+		//   - in.RecordingFile: 录音文件
+		//   - in.RecordingDuration: 录音时长；单位：秒
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		RecordingUploadByDriver(ctx context.Context, in *dto.OrderRecordingUploadByDriverIn) (out *dto.OrderRecordingUploadByDriverOut, err error)
+		// RecordingUploadByUser 订单录音上传
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.OrderID: 订单编号
+		//   - in.RecordingFile: 录音文件
+		//   - in.RecordingDuration: 录音时长；单位：秒
+		//
+		// 返回:
+		//   - out: 无
+		//   - err: 错误
+		RecordingUploadByUser(ctx context.Context, in *dto.OrderRecordingUploadByUserIn) (out *dto.OrderRecordingUploadByUserOut, err error)
 		// Track 订单轨迹
 		//
 		// 参数:
@@ -1182,7 +1208,7 @@ type (
 		//   - out.Status: 状态
 		//   - err: 错误
 		TrackSync(ctx context.Context, in *dto.OrderTrackSyncIn) (out *dto.OrderTrackSyncOut, err error)
-		// WaitingByDriver 司机等候
+		// WaitingByDriver 等候
 		//
 		// 参数:
 		//   - ctx: 上下文

@@ -19,7 +19,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// ArrivedDestinationByDriver 司机到达目的地
+// ArrivedDestinationByDriver 到达目的地
 //
 // 参数:
 //   - ctx: 上下文

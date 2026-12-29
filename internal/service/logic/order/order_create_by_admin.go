@@ -21,7 +21,7 @@ import (
 	"saas-dd-business/util"
 )
 
-// CreateByAdmin 管理员下单
+// CreateByAdmin 下单
 //
 // 参数:
 //   - ctx: 上下文

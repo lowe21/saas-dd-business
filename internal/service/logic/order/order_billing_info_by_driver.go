@@ -8,7 +8,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// BillingInfoByDriver 司机订单计费信息
+// BillingInfoByDriver 订单计费信息
 //
 // 参数:
 //   - ctx: 上下文

@@ -7,7 +7,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// InfoByAdmin 管理员订单信息
+// InfoByAdmin 订单信息
 //
 // 参数:
 //   - ctx: 上下文

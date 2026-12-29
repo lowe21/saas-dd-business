@@ -8,7 +8,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// RealTimeInfoByDriver 司机订单实时信息
+// RealTimeInfoByDriver 订单实时信息
 //
 // 参数:
 //   - ctx: 上下文

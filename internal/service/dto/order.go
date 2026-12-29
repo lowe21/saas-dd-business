@@ -1,6 +1,7 @@
 package dto
 
 import (
+	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
@@ -983,6 +984,26 @@ type (
 		Longitude float64 // 经度
 		Latitude  float64 // 纬度
 	}
+)
+
+type (
+	OrderRecordingUploadByDriverIn struct {
+		DriverID          string            // 司机编号
+		OrderID           string            // 订单编号
+		RecordingFile     *ghttp.UploadFile // 录音文件
+		RecordingDuration int               // 录音时长；单位：秒
+	}
+	OrderRecordingUploadByDriverOut struct{}
+)
+
+type (
+	OrderRecordingUploadByUserIn struct {
+		UserID            string            // 用户编号
+		OrderID           string            // 订单编号
+		RecordingFile     *ghttp.UploadFile // 录音文件
+		RecordingDuration int               // 录音时长；单位：秒
+	}
+	OrderRecordingUploadByUserOut struct{}
 )
 
 type (

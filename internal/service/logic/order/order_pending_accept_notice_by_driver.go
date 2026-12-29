@@ -9,7 +9,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// PendingAcceptNoticeByDriver 通知司机待接订单
+// PendingAcceptNoticeByDriver 待接订单通知
 //
 // 参数:
 //   - ctx: 上下文

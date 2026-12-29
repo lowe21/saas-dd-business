@@ -61,7 +61,7 @@ type (
 		//   - out: 无
 		//   - err: 错误
 		OrderDispatch(ctx context.Context, in *dto.MQOrderDispatchIn) (out *dto.MQOrderDispatchOut, err error)
-		// SMSSend 发送短信
+		// SMSSend 发送短信消息
 		//
 		// 参数:
 		//   - ctx: 上下文

@@ -23,6 +23,7 @@ type IUserV1 interface {
 	OrderList(ctx context.Context, req *v1.OrderListReq) (res *v1.OrderListRes, err error)
 	OrderPhotoInfo(ctx context.Context, req *v1.OrderPhotoInfoReq) (res *v1.OrderPhotoInfoRes, err error)
 	OrderRealtimeInfo(ctx context.Context, req *v1.OrderRealtimeInfoReq) (res *v1.OrderRealtimeInfoRes, err error)
+	OrderRecordingUpload(ctx context.Context, req *v1.OrderRecordingUploadReq) (res *v1.OrderRecordingUploadRes, err error)
 	SettingChange(ctx context.Context, req *v1.SettingChangeReq) (res *v1.SettingChangeRes, err error)
 	SettingInfo(ctx context.Context, req *v1.SettingInfoReq) (res *v1.SettingInfoRes, err error)
 	Socket(ctx context.Context, req *v1.SocketReq) (res *v1.SocketRes, err error)

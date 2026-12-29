@@ -7,7 +7,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// EstimateInfoByAdmin 管理员订单预估信息
+// EstimateInfoByAdmin 订单预估信息
 //
 // 参数:
 //   - ctx: 上下文

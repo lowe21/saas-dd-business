@@ -13,7 +13,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CreatePrepareByAdmin 管理员下单准备
+// CreatePrepareByAdmin 下单准备
 //
 // 参数:
 //   - ctx: 上下文

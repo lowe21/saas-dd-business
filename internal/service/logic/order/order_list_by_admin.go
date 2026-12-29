@@ -19,7 +19,7 @@ import (
 	"saas-dd-business/util"
 )
 
-// ListByAdmin 管理员订单列表
+// ListByAdmin 订单列表
 //
 // 参数:
 //   - ctx: 上下文

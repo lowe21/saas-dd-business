@@ -7,7 +7,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// CommissionInfoByAdmin 管理员订单抽成信息
+// CommissionInfoByAdmin 订单抽成信息
 //
 // 参数:
 //   - ctx: 上下文

@@ -8,7 +8,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// BillingInfoByAdmin 管理员订单计费信息
+// BillingInfoByAdmin 订单计费信息
 //
 // 参数:
 //   - ctx: 上下文
