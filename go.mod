@@ -3,9 +3,12 @@ module saas-dd-business
 go 1.27
 
 require (
+	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.7
+	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.7
 	github.com/gogf/gf/v2 v2.10.7
+	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/lionsoul2014/ip2region/binding/golang v0.0.0-20261217094036-cbedc5162f6f
-	github.com/lowe21/lxv v0.0.0-20261224020316-75db33ad1dd5
+	github.com/lowe21/lxv v0.0.0-20261229065758-91b495839064
 	github.com/qiniu/go-sdk/v7 v7.33.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/shopspring/decimal v1.6.0
@@ -73,8 +76,6 @@ require (
 	github.com/go-sql-driver/mysql v1.11.0 // indirect
 	github.com/goccy/go-json v0.10.6 // indirect
 	github.com/gofrs/flock v0.8.1 // indirect
-	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.7 // indirect
-	github.com/gogf/gf/contrib/nosql/redis/v2 v2.10.7 // indirect
 	github.com/gogf/gf/contrib/trace/otlpgrpc/v2 v2.10.7 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
@@ -83,7 +84,6 @@ require (
 	github.com/golang/snappy v1.0.0 // indirect
 	github.com/google/pprof v0.0.0-20230207041349-798e818bf904 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect
 	github.com/grokify/html-strip-tags-go v0.1.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0 // indirect
 	github.com/hashicorp/errwrap v1.1.0 // indirect
