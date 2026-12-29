@@ -1094,6 +1094,20 @@ type (
 		//   - out.DriverLocation: 司机定位
 		//   - err: 错误
 		RealTimeInfoByUser(ctx context.Context, in *dto.OrderRealtimeInfoByUserIn) (out *dto.OrderRealtimeInfoByUserOut, err error)
+		// RecordingListByAdmin 订单录音列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.OrderID: 订单编号
+		//   - in.UploaderType: 上传人类型；USER=用户，DRIVER=司机
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		RecordingListByAdmin(ctx context.Context, in *dto.OrderRecordingListByAdminIn) (out *dto.OrderRecordingListByAdminOut, err error)
 		// RecordingUploadByDriver 订单录音上传
 		//
 		// 参数:

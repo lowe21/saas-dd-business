@@ -987,6 +987,24 @@ type (
 )
 
 type (
+	OrderRecordingListByAdminIn struct {
+		OrderID      string // 订单编号
+		UploaderType string // 上传人类型；USER=用户，DRIVER=司机
+		PageNo       int    // 页码
+		PageSize     int    // 每页条数
+	}
+	OrderRecordingListByAdminOut struct {
+		List       []*OrderRecordingItem // 列表
+		TotalCount int                   // 总数
+	}
+	OrderRecordingItem struct {
+		RecordingFile     string      // 录音文件
+		RecordingDuration int         // 录音时长；单位：秒
+		CreatedAt         *gtime.Time // 创建时间
+	}
+)
+
+type (
 	OrderRecordingUploadByDriverIn struct {
 		DriverID          string            // 司机编号
 		OrderID           string            // 订单编号
