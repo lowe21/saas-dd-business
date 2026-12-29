@@ -125,6 +125,13 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 		return
 	}
 
+	driverInfoOut, err := service.Driver().Info(ctx, &dto.DriverInfoIn{
+		DriverID: in.DriverID,
+	})
+	if err != nil {
+		return
+	}
+
 	driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
 		DriverID: in.DriverID,
 		RegionID: orderInfoOut.RegionID,
@@ -280,6 +287,17 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			}
 		}
 
+		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
+			ServiceCount: model.Increment(dao.Driver.ServiceCount, 1),
+			Version:      model.Increment(dao.Driver.Version, 1),
+		}, model.WithUK(gdb.Map{
+			dao.Driver.DriverId: in.DriverID,
+		}), model.WithInvalidateUK(gdb.Map{
+			dao.Driver.PhoneNumber: driverInfoOut.PhoneNumber,
+		})); err != nil {
+			return
+		}
+
 		if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 			OrderId: "",
 			Status:  constant.DriverWorkStatusIdle,
@@ -321,7 +339,10 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			return
 		}
 
+		incomeAmount := 0.00
 		if status == constant.OrderStatusPaid {
+			incomeAmount = util.DecimalSub(totalAmount, commissionAmount)
+
 			if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 				OrderId:      in.OrderID,
 				OperatorType: constant.IdentityTypeSystem,
@@ -330,6 +351,24 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			}); err != nil {
 				return
 			}
+		}
+
+		if _, err = model.Insert[po.DriverStatisticsDaily](ctx, dao.DriverStatisticsDaily, &do.DriverStatisticsDaily{
+			DriverId:     in.DriverID,
+			Date:         now,
+			OrderCount:   1,
+			IncomeAmount: incomeAmount,
+			CreatedAt:    now,
+		}, model.WithInvalidateUK(gdb.Map{
+			dao.DriverStatisticsDaily.DriverId: in.DriverID,
+			dao.DriverStatisticsDaily.Date:     now.Format("Y-m-d"),
+		}), model.WithDuplicate(gdb.Map{
+			dao.DriverStatisticsDaily.OrderCount:   model.Increment(dao.DriverStatisticsDaily.OrderCount, 1),
+			dao.DriverStatisticsDaily.IncomeAmount: model.Increment(dao.DriverStatisticsDaily.IncomeAmount, incomeAmount),
+			dao.DriverStatisticsDaily.Version:      model.Increment(dao.DriverStatisticsDaily.Version, 1),
+			dao.DriverStatisticsDaily.UpdatedAt:    dao.DriverStatisticsDaily.UpdatedAt,
+		})); err != nil {
+			return
 		}
 
 		for _, fileID := range []string{in.FrontPhoto, in.BackPhoto, in.LeftPhoto, in.RightPhoto, in.PlatePhoto, in.VinPhoto, in.DashboardPhoto, in.InteriorPhoto, in.TrunkPhoto} {
