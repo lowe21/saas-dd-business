@@ -8,7 +8,7 @@ require (
 	github.com/gogf/gf/v2 v2.10.7
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4
 	github.com/lionsoul2014/ip2region/binding/golang v0.0.0-20261217094036-cbedc5162f6f
-	github.com/lowe21/lxv v0.0.0-20261229065758-91b495839064
+	github.com/lowe21/lxv v0.0.0-20261230020706-94083364e15a
 	github.com/qiniu/go-sdk/v7 v7.33.0
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/shopspring/decimal v1.6.0
