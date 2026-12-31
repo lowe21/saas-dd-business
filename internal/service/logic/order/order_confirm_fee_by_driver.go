@@ -266,6 +266,7 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 				if _, err = model.Insert[po.DriverAccountLog](ctx, dao.DriverAccountLog, &do.DriverAccountLog{
 					DriverId:     in.DriverID,
 					OperatorType: constant.IdentityTypeSystem,
+					OperatorName: "系统",
 					Type:         constant.DriverAccountLogTypeOrderCommission,
 					Amount:       -commissionAmount,
 					Describe:     "订单抽成",
