@@ -12,6 +12,7 @@ import (
 
 type IUserV1 interface {
 	AccountInfo(ctx context.Context, req *v1.AccountInfoReq) (res *v1.AccountInfoRes, err error)
+	AccountLogList(ctx context.Context, req *v1.AccountLogListReq) (res *v1.AccountLogListRes, err error)
 	BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res *v1.BasicInfoRes, err error)
 	FileURL(ctx context.Context, req *v1.FileURLReq) (res *v1.FileURLRes, err error)
 	OrderBillingInfo(ctx context.Context, req *v1.OrderBillingInfoReq) (res *v1.OrderBillingInfoRes, err error)

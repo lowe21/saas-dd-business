@@ -2,6 +2,8 @@ package dto
 
 import (
 	"time"
+
+	"github.com/gogf/gf/v2/os/gtime"
 )
 
 type (
@@ -13,6 +15,28 @@ type (
 		TotalOrderCount    int     // 总订单数
 		TotalPaymentAmount float64 // 总支付金额；单位：元
 		Version            int     // 版本
+	}
+)
+
+type (
+	UserAccountLogListIn struct {
+		UserID   string // 用户编号
+		PageNo   int    // 页码
+		PageSize int    // 每页条数
+	}
+	UserAccountLogListOut struct {
+		List       []*UserAccountLogItem // 列表
+		TotalCount int                   // 总数
+	}
+	UserAccountLogItem struct {
+		OperatorID   string      // 操作人编号
+		OperatorType string      // 操作人类型；USER=用户，ADMIN=管理员，SYSTEM=系统
+		OperatorName string      // 操作人名称
+		Type         string      // 类型；BALANCE_RECHARGE=余额充值，ORDER_PAYMENT=订单支付
+		Amount       float64     // 金额；单位：元
+		Describe     string      // 描述
+		RelatedID    string      // 关联编号
+		CreatedAt    *gtime.Time // 创建时间
 	}
 )
 

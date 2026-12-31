@@ -25,6 +25,19 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error)
+		// AccountLogList 用户账户日志列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.UserID: 用户编号
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		AccountLogList(ctx context.Context, in *dto.UserAccountLogListIn) (out *dto.UserAccountLogListOut, err error)
 		// AddOrGetUserID 添加用户，存在则返回用户编号
 		//
 		// 参数:
