@@ -32,18 +32,6 @@ type (
 )
 
 type (
-	LuaTraceCheckpointIn struct {
-		Key       string        // 键
-		Mileage   float64       // 里程；单位：米
-		Longitude float64       // 经度
-		Latitude  float64       // 纬度
-		Timestamp int64         // 时间戳；单位：毫秒
-		TTL       time.Duration // 有效期
-	}
-	LuaTraceCheckpointOut struct{}
-)
-
-type (
 	LuaTrackMileageIn struct {
 		Key     string      // 键
 		StartAt *gtime.Time // 开始时间

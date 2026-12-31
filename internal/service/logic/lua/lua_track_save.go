@@ -79,9 +79,9 @@ var trackSaveScript = redis.NewScript(`
 		redis.call('EXPIRE', KEYS[3], ttl)
 	end
 
-	local function finishTrack()
+	local function finishTrack(status)
 		if not finish then
-			return {statusProcessed}
+			return {status}
 		end
 		local finishedMileage = state[2] or '0'
 		local finishedLongitude = state[4] or longitude
@@ -95,7 +95,7 @@ var trackSaveScript = redis.NewScript(`
 	end
 
 	if timestamp < tonumber(state[3]) or timestamp <= prevTimestamp then
-		return finishTrack()
+		return finishTrack(statusIgnored)
 	end
 
 	local distance = 0
@@ -110,7 +110,7 @@ var trackSaveScript = redis.NewScript(`
 			local a = math.cos(latitude * radians) * math.cos(prevLatitude * radians) * sinLon * sinLon + sinLat * sinLat
 			distance = 12742000 * math.asin(math.sqrt(math.min(1, a)))
 			if distance / seconds > maxSpeed then
-				return finishTrack()
+				return finishTrack(statusIgnored)
 			end
 		end
 	end
@@ -124,7 +124,7 @@ var trackSaveScript = redis.NewScript(`
 	saveCheckpoint(mileage, longitude, latitude, timestamp)
 
 	state[2], state[4], state[5], state[6] = mileage, longitude, latitude, timestamp
-	return finishTrack()
+	return finishTrack(statusProcessed)
 `)
 
 // TrackSave 轨迹保存

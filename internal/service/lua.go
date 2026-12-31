@@ -39,21 +39,6 @@ type (
 		//   - out.Status: 状态
 		//   - err: 错误
 		LocationReport(ctx context.Context, in *dto.LuaLocationReportIn) (out *dto.LuaLocationReportOut, err error)
-		// TrackCheckpoint 轨迹检查点
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.Key: 键
-		//   - in.Mileage: 里程；单位：米
-		//   - in.Longitude: 经度
-		//   - in.Latitude: 纬度
-		//   - in.Timestamp: 时间戳；单位：毫秒
-		//   - in.TTL: 有效期
-		//
-		// 返回:
-		//   - out: 无
-		//   - err: 错误
-		TrackCheckpoint(ctx context.Context, in *dto.LuaTraceCheckpointIn) (out *dto.LuaTraceCheckpointOut, err error)
 		// TrackMileage 轨迹里程
 		//
 		// 参数:
