@@ -22,9 +22,13 @@ import (
 //   - out.List: 列表
 //   - err: 错误
 func (u *User) UrgentContactList(ctx context.Context, in *dto.UserUrgentContactListIn) (out *dto.UserUrgentContactListOut, err error) {
-	entities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
+	entities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithFields(
+		dao.UserUrgentContact.PhoneNumber, dao.UserUrgentContact.Name,
+	), model.WithCondition(gdb.Map{
 		dao.UserUrgentContact.UserId: in.UserID,
 	}), model.WithOrder(
+		dao.UserUrgentContact.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.UserUrgentContact.Id, model.Asc,
 	))
 	if err != nil {

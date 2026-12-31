@@ -25,19 +25,6 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfo(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error)
-		// AccountInfoOrNil 用户账户信息，不存在则返回nil
-		//
-		// 参数:
-		//   - ctx: 上下文
-		//   - in.UserID: 用户编号
-		//
-		// 返回:
-		//   - out.Balance: 余额；单位：元
-		//   - out.TotalOrderCount: 总订单数
-		//   - out.TotalPaymentAmount: 总支付金额；单位：元
-		//   - out.Version: 版本
-		//   - err: 错误
-		AccountInfoOrNil(ctx context.Context, in *dto.UserAccountInfoIn) (out *dto.UserAccountInfoOut, err error)
 		// AddOrGetUserID 添加用户，存在则返回用户编号
 		//
 		// 参数:

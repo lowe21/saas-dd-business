@@ -25,6 +25,8 @@ func (r *Region) Option(ctx context.Context, _ *dto.RegionOptionIn) (out *dto.Re
 	), model.WithOrder(
 		dao.Region.Sort, model.Asc,
 	), model.WithOrder(
+		dao.Region.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.Region.Id, model.Desc,
 	))
 	if err != nil {

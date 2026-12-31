@@ -53,7 +53,9 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 			return
 		}
 
-		entities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithCondition(gdb.Map{
+		entities, err := model.FindAll[po.UserUrgentContact](ctx, dao.UserUrgentContact, model.WithFields(
+			dao.UserUrgentContact.PhoneNumber,
+		), model.WithCondition(gdb.Map{
 			dao.UserUrgentContact.UserId: in.UserID,
 		}))
 		if err != nil {
@@ -67,6 +69,7 @@ func (u *User) UrgentContactAdd(ctx context.Context, in *dto.UserUrgentContactAd
 				break
 			}
 		}
+
 		if !exist && len(entities) >= constant.UserUrgentContactLimit {
 			return errcode.New(errcode.ErrValidationFailed, fmt.Sprintf("最多只能添加%d名紧急联系人", constant.UserUrgentContactLimit))
 		}

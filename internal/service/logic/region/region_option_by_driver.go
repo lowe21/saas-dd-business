@@ -29,6 +29,8 @@ func (r *Region) OptionByDriver(ctx context.Context, _ *dto.RegionOptionByDriver
 	}), model.WithOrder(
 		dao.Region.Sort, model.Asc,
 	), model.WithOrder(
+		dao.Region.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.Region.Id, model.Desc,
 	))
 	if err != nil {

@@ -31,7 +31,7 @@ func (s *SMSSend) Consume(ctx context.Context, message *rabbitmq.Message) (err e
 		return
 	}
 
-	_, err = service.SMS().Send(ctx, &dto.SMSSentIn{
+	_, err = service.SMS().Send(ctx, &dto.SMSSendIn{
 		PhoneNumber:     in.PhoneNumber,
 		TemplateID:      in.TemplateID,
 		TemplateContent: in.TemplateContent,

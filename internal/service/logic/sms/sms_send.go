@@ -18,7 +18,7 @@ import (
 // 返回:
 //   - out.MessageID: 消息编号
 //   - err: 错误
-func (s *SMS) Send(ctx context.Context, in *dto.SMSSentIn) (out *dto.SMSSentOut, err error) {
+func (s *SMS) Send(ctx context.Context, in *dto.SMSSendIn) (out *dto.SMSSendOut, err error) {
 	instance, err := sms.Instance()
 	if err != nil {
 		return
@@ -33,7 +33,7 @@ func (s *SMS) Send(ctx context.Context, in *dto.SMSSentIn) (out *dto.SMSSentOut,
 		return
 	}
 
-	return &dto.SMSSentOut{
+	return &dto.SMSSendOut{
 		MessageID: sendResult.MessageID,
 	}, nil
 }

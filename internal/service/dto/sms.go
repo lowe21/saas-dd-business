@@ -5,12 +5,12 @@ import (
 )
 
 type (
-	SMSSentIn struct {
+	SMSSendIn struct {
 		PhoneNumber     string // 手机号码
 		TemplateID      string // 模板编号
 		TemplateContent g.Map  // 模板内容
 	}
-	SMSSentOut struct {
+	SMSSendOut struct {
 		MessageID string // 消息编号
 	}
 )

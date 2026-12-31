@@ -23,7 +23,7 @@ type (
 		// 返回:
 		//   - out.MessageID: 消息编号
 		//   - err: 错误
-		Send(ctx context.Context, in *dto.SMSSentIn) (out *dto.SMSSentOut, err error)
+		Send(ctx context.Context, in *dto.SMSSendIn) (out *dto.SMSSendOut, err error)
 	}
 )
 
