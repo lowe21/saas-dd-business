@@ -174,9 +174,11 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 	if err = model.Transaction[po.Order](ctx, dao.Order, func(ctx context.Context, _ gdb.TX) (err error) {
 		now := gtime.Now()
 		paymentAmount := 0.00
+		incomeAmount := 0.00
 		paidAt := gtime.New()
 		if status == constant.OrderStatusPaid {
 			paymentAmount = totalAmount
+			incomeAmount = util.DecimalSub(totalAmount, commissionAmount)
 			paidAt = now
 		}
 
@@ -249,16 +251,18 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 				return
 			}
 
-			if commissionAmount > 0 {
-				if err = model.UpdateOneOrFail[po.DriverAccount](ctx, dao.DriverAccount, &do.DriverAccount{
-					Balance: model.Increment(dao.DriverAccount.Balance, -commissionAmount),
-					Version: model.Increment(dao.DriverAccount.Version, 1),
-				}, model.WithUK(gdb.Map{
-					dao.DriverAccount.DriverId: in.DriverID,
-				})); err != nil {
-					return
-				}
+			if err = model.UpdateOneOrFail[po.DriverAccount](ctx, dao.DriverAccount, &do.DriverAccount{
+				Balance:           model.Increment(dao.DriverAccount.Balance, -commissionAmount),
+				TotalOrderCount:   model.Increment(dao.DriverAccount.TotalOrderCount, 1),
+				TotalIncomeAmount: model.Increment(dao.DriverAccount.TotalIncomeAmount, incomeAmount),
+				Version:           model.Increment(dao.DriverAccount.Version, 1),
+			}, model.WithUK(gdb.Map{
+				dao.DriverAccount.DriverId: in.DriverID,
+			})); err != nil {
+				return
+			}
 
+			if commissionAmount > 0 {
 				if _, err = model.Insert[po.DriverAccountLog](ctx, dao.DriverAccountLog, &do.DriverAccountLog{
 					DriverId:     in.DriverID,
 					OperatorType: constant.IdentityTypeSystem,
@@ -339,10 +343,7 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 			return
 		}
 
-		incomeAmount := 0.00
 		if status == constant.OrderStatusPaid {
-			incomeAmount = util.DecimalSub(totalAmount, commissionAmount)
-
 			if _, err = model.Insert[po.OrderLog](ctx, dao.OrderLog, &do.OrderLog{
 				OrderId:      in.OrderID,
 				OperatorType: constant.IdentityTypeSystem,
