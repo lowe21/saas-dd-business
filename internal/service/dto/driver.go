@@ -21,6 +21,19 @@ type (
 )
 
 type (
+	DriverAccountInfoByAdminIn struct {
+		DriverID string // 司机编号
+	}
+	DriverAccountInfoByAdminOut struct {
+		Balance           float64 // 余额；单位：元
+		WithdrawingAmount float64 // 提现中金额；单位：元
+		WithdrawnAmount   float64 // 已提现金额；单位：元
+		TotalOrderCount   int     // 总订单数
+		TotalIncomeAmount float64 // 总收入金额；单位：元
+	}
+)
+
+type (
 	DriverApplicationDetailsIn struct {
 		DriverID string // 司机编号
 	}

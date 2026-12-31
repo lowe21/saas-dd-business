@@ -27,6 +27,20 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		AccountInfo(ctx context.Context, in *dto.DriverAccountInfoIn) (out *dto.DriverAccountInfoOut, err error)
+		// AccountInfoByAdmin 司机账户信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//
+		// 返回:
+		//   - out.Balance: 余额；单位：元
+		//   - out.WithdrawingAmount: 提现中金额；单位：元
+		//   - out.WithdrawnAmount: 已提现金额；单位：元
+		//   - out.TotalOrderCount: 总订单数
+		//   - out.TotalIncomeAmount: 总收入金额；单位：元
+		//   - err: 错误
+		AccountInfoByAdmin(ctx context.Context, in *dto.DriverAccountInfoByAdminIn) (out *dto.DriverAccountInfoByAdminOut, err error)
 		// ApplicationDetails 司机入驻申请详情
 		//
 		// 参数:

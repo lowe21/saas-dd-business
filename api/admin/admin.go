@@ -15,6 +15,7 @@ type IAdminV1 interface {
 	ConfigEdit(ctx context.Context, req *v1.ConfigEditReq) (res *v1.ConfigEditRes, err error)
 	ConfigInfo(ctx context.Context, req *v1.ConfigInfoReq) (res *v1.ConfigInfoRes, err error)
 	ConfigList(ctx context.Context, req *v1.ConfigListReq) (res *v1.ConfigListRes, err error)
+	DriverAccountInfo(ctx context.Context, req *v1.DriverAccountInfoReq) (res *v1.DriverAccountInfoRes, err error)
 	DriverApplicationInfo(ctx context.Context, req *v1.DriverApplicationInfoReq) (res *v1.DriverApplicationInfoRes, err error)
 	DriverApplicationList(ctx context.Context, req *v1.DriverApplicationListReq) (res *v1.DriverApplicationListRes, err error)
 	DriverApplicationReview(ctx context.Context, req *v1.DriverApplicationReviewReq) (res *v1.DriverApplicationReviewRes, err error)
