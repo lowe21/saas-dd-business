@@ -384,6 +384,25 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		InfoByPhoneNumberOrNil(ctx context.Context, in *dto.DriverInfoByPhoneNumberIn) (out *dto.DriverInfoByPhoneNumberOut, err error)
+		// ListByAdmin 司机列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.StartAt: 开始时间
+		//   - in.EndAt: 结束时间
+		//   - in.Keyword: 司机编号/手机号码/名称
+		//   - in.RegionID: 区域编号
+		//   - in.EmploymentType: 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		//   - in.EmploymentSignupStatus: 用工签约状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
+		//   - in.Status: 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		ListByAdmin(ctx context.Context, in *dto.DriverListByAdminIn) (out *dto.DriverListByAdminOut, err error)
 		// ListeningChange 司机听单状态变更
 		//
 		// 参数:

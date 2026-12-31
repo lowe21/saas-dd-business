@@ -327,6 +327,41 @@ type (
 )
 
 type (
+	DriverListByAdminIn struct {
+		StartAt                *gtime.Time // 开始时间
+		EndAt                  *gtime.Time // 结束时间
+		Keyword                string      // 司机编号/手机号码/名称
+		RegionID               string      // 区域编号
+		EmploymentType         string      // 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		EmploymentSignupStatus string      // 用工签约状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
+		Status                 string      // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
+		PageNo                 int         // 页码
+		PageSize               int         // 每页条数
+	}
+	DriverListByAdminOut struct {
+		List       []*DriverItemByAdmin // 列表
+		TotalCount int                  // 总数
+	}
+	DriverItemByAdmin struct {
+		DriverID               string      // 司机编号
+		RegionID               string      // 区域编号
+		RegionName             string      // 区域名称
+		PhoneNumber            string      // 手机号码
+		Name                   string      // 名称
+		Gender                 string      // 性别；MALE=男，FEMALE=女
+		Rate                   float64     // 评分
+		ServiceCount           int         // 服务次数
+		Balance                float64     // 余额；单位：元
+		EmploymentType         string      // 用工类型；FULL_TIME=全职，PART_TIME=兼职
+		EmploymentSignupStatus string      // 用工签约状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
+		ExpiredAt              *gtime.Time // 到期时间
+		Status                 string      // 状态；UNJOINED=未入驻，NORMAL=正常，DISABLED=已禁用
+		DisableReason          string      // 禁用原因
+		CreatedAt              *gtime.Time // 创建时间
+	}
+)
+
+type (
 	DriverListeningChangeIn struct {
 		DriverID  string  // 司机编号
 		Longitude float64 // 经度
