@@ -262,7 +262,7 @@ func (o *Order) ConfirmFeeByDriver(ctx context.Context, in *dto.OrderConfirmFeeB
 				return
 			}
 
-			if commissionAmount > 0 {
+			if commissionAmount != 0 {
 				if _, err = model.Insert[po.DriverAccountLog](ctx, dao.DriverAccountLog, &do.DriverAccountLog{
 					DriverId:     in.DriverID,
 					OperatorType: constant.IdentityTypeSystem,
