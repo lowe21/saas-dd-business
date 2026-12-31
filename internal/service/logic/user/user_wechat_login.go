@@ -38,7 +38,7 @@ import (
 //   - out.SessionKey: 会话密钥
 //   - err: 错误
 func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out *dto.UserWechatLoginOut, err error) {
-	result, err := mini_program.Login(ctx, &mini_program.LoginParam{
+	loginResult, err := mini_program.Login(ctx, &mini_program.LoginParam{
 		Code:          in.Code,
 		EncryptedData: in.EncryptedData,
 		IV:            in.IV,
@@ -46,45 +46,40 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 	if err != nil {
 		return
 	}
-	if result.PhoneNumber == "" {
+	if loginResult.PhoneNumber == "" {
 		err = errcode.New(errcode.ErrValidationFailed, "未获取到手机号码")
 		return
 	}
 
 	userInfoOut, err := service.User().InfoByPhoneNumberOrNil(ctx, &dto.UserInfoByPhoneNumberIn{
-		PhoneNumber: result.PhoneNumber,
+		PhoneNumber: loginResult.PhoneNumber,
 	})
 	if err != nil {
 		return
 	}
-	if userInfoOut != nil && userInfoOut.Status == constant.UserStatusDisabled {
-		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		return
-	}
 
-	now := gtime.Now()
-	userID := util.Unique(now)
-	if userInfoOut != nil {
-		userID = userInfoOut.UserID
-	}
-	tokenID := uuid.NewV7().String()
-	sessionKey := guid.S()
 	token := ""
 	expires := time.Time{}
+	sessionKey := guid.S()
 
 	if err = model.Transaction[po.User](ctx, dao.User, func(ctx context.Context, _ gdb.TX) (err error) {
+		now := gtime.Now()
+		userID := ""
+
 		if userInfoOut == nil {
+			userID = util.Unique(now)
+
 			if _, err = model.Insert[po.User](ctx, dao.User, &do.User{
 				UserId:       userID,
-				PhoneNumber:  result.PhoneNumber,
-				Name:         "代驾用户" + gstr.SubStr(result.PhoneNumber, -4),
+				PhoneNumber:  loginResult.PhoneNumber,
+				Name:         "代驾用户" + gstr.SubStr(loginResult.PhoneNumber, -4),
 				Status:       constant.UserStatusNormal,
 				CreateReason: "小程序登录",
 				CreatedAt:    now,
 			}, model.WithInvalidateUK(gdb.Map{
 				dao.User.UserId: userID,
 			}), model.WithInvalidateUK(gdb.Map{
-				dao.User.PhoneNumber: result.PhoneNumber,
+				dao.User.PhoneNumber: loginResult.PhoneNumber,
 			}), model.WithDuplicate(gdb.Map{
 				dao.User.UserId: gdb.Raw(dao.User.UserId),
 			})); err != nil {
@@ -92,7 +87,7 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 			}
 
 			entity, modErr := model.FindOne[po.User](ctx, dao.User, model.WithUK(gdb.Map{
-				dao.User.PhoneNumber: result.PhoneNumber,
+				dao.User.PhoneNumber: loginResult.PhoneNumber,
 			}))
 			if modErr != nil {
 				err = modErr
@@ -100,7 +95,11 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 			}
 
 			userID = entity.UserId
+		} else {
+			userID = userInfoOut.UserID
 		}
+
+		tokenID := uuid.NewV7().String()
 
 		token, expires, err = jwt.Generate(&jwt.Payload{
 			IdentityID:   userID,
@@ -118,9 +117,7 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 		}, model.WithUK(gdb.Map{
 			dao.User.UserId: userID,
 		}), model.WithInvalidateUK(gdb.Map{
-			dao.User.PhoneNumber: result.PhoneNumber,
-		}), model.WithCondition(gdb.Map{
-			dao.User.Status: constant.UserStatusNormal,
+			dao.User.PhoneNumber: loginResult.PhoneNumber,
 		})); err != nil {
 			return
 		}
@@ -163,7 +160,7 @@ func (u *User) WechatLogin(ctx context.Context, in *dto.UserWechatLoginIn) (out 
 
 		_, err = model.Insert[po.UserWechat](ctx, dao.UserWechat, &do.UserWechat{
 			UserId:    userID,
-			Openid:    result.OpenID,
+			Openid:    loginResult.OpenID,
 			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.UserWechat.UserId: userID,
