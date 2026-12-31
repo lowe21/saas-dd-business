@@ -28,6 +28,8 @@ func (o *Order) ModelOption(ctx context.Context, in *dto.OrderModeOptionIn) (out
 		dao.OrderMode.RegionId: in.RegionID,
 		dao.OrderMode.Status:   true,
 	}), model.WithOrder(
+		dao.OrderMode.CreatedAt, model.Desc,
+	), model.WithOrder(
 		dao.OrderMode.Id, model.Desc,
 	))
 	if err != nil {

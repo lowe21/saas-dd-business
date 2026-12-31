@@ -3,8 +3,6 @@ package order
 import (
 	"context"
 
-	"golang.org/x/sync/errgroup"
-
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
 
@@ -162,6 +160,8 @@ func (o *Order) ListByAdmin(ctx context.Context, in *dto.OrderListByAdminIn) (ou
 	}
 
 	entities, totalCount, err := model.FindListUnionAll[po.Order](ctx, dao.Order, models, model.WithOrder(
+		dao.Order.CreatedAt, model.Desc,
+	), model.WithOrder(
 		dao.Order.Id, model.Desc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {
@@ -169,9 +169,19 @@ func (o *Order) ListByAdmin(ctx context.Context, in *dto.OrderListByAdminIn) (ou
 	}
 
 	list := make([]*dto.OrderItemByAdmin, len(entities))
-	eg := &errgroup.Group{}
-	eg.SetLimit(10)
 	for i, entity := range entities {
+		regionInfoOut, svcErr := service.Region().InfoOrNil(ctx, &dto.RegionInfoIn{
+			RegionID: entity.RegionId,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+
+		regionName := ""
+		if regionInfoOut != nil {
+			regionName = regionInfoOut.RegionName
+		}
 		userPhoneNumber := entity.OrdererPhoneNumber
 		userName := entity.OrdererName
 		if entity.PaymentType == constant.PaymentTypePassenger {
@@ -183,6 +193,7 @@ func (o *Order) ListByAdmin(ctx context.Context, in *dto.OrderListByAdminIn) (ou
 			OrderID:            entity.OrderId,
 			OrderType:          entity.OrderType,
 			OrderSource:        entity.OrderSource,
+			RegionName:         regionName,
 			UserPhoneNumber:    userPhoneNumber,
 			UserName:           userName,
 			OriginAddress:      entity.OriginAddress,
@@ -193,22 +204,6 @@ func (o *Order) ListByAdmin(ctx context.Context, in *dto.OrderListByAdminIn) (ou
 			Status:             entity.Status,
 			CreatedAt:          entity.CreatedAt,
 		}
-
-		eg.Go(func() (err error) {
-			regionInfoOut, err := service.Region().InfoOrNil(ctx, &dto.RegionInfoIn{
-				RegionID: entity.RegionId,
-			})
-			if err != nil {
-				return
-			}
-			if regionInfoOut != nil {
-				list[i].RegionName = regionInfoOut.RegionName
-			}
-			return
-		})
-	}
-	if err = eg.Wait(); err != nil {
-		return
 	}
 
 	return &dto.OrderListByAdminOut{

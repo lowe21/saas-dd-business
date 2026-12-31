@@ -2,10 +2,10 @@ package order
 
 import (
 	"context"
-	"math"
 
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
 )
 
 // BillingInfoByUser 订单计费信息
@@ -38,9 +38,9 @@ func (o *Order) BillingInfoByUser(ctx context.Context, in *dto.OrderBillingInfoB
 	}
 
 	return &dto.OrderBillingInfoByUserOut{
-		DrivingMileage:  math.Ceil(orderBillingInfoOut.DrivingMileage/100) / 10,
-		DrivingDuration: int(math.Ceil(float64(orderBillingInfoOut.DrivingDuration) / 60)),
-		WaitingDuration: int(math.Ceil(float64(orderBillingInfoOut.WaitingDuration) / 60)),
+		DrivingMileage:  util.MetersToKilometers(orderBillingInfoOut.DrivingMileage),
+		DrivingDuration: util.SecondsToMinutes(orderBillingInfoOut.DrivingDuration),
+		WaitingDuration: util.SecondsToMinutes(orderBillingInfoOut.WaitingDuration),
 		FeeDetails:      orderBillingInfoOut.FeeDetails,
 		TotalAmount:     orderBillingInfoOut.TotalAmount,
 	}, nil

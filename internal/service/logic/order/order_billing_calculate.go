@@ -114,7 +114,7 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 			totalAmount = util.DecimalAdd(totalAmount, startingPrice)
 		}
 
-		if mileage := util.DecimalSub(math.Ceil(drivingMileage/100)/10, startingPriceMileage); mileage > 0 {
+		if mileage := util.DecimalSub(util.MetersToKilometers(drivingMileage), startingPriceMileage); mileage > 0 {
 			if mileageAmount := util.DecimalMul(ruleItem.MileagePrice, math.Ceil(mileage)); mileageAmount > 0 {
 				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
 					FeeCode:     constant.FeeCodeMileageFee,
@@ -132,7 +132,7 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 			drivingDuration = max(int(in.Now.Sub(orderInfoOut.DrivingAt).Seconds()), 0)
 		}
 
-		if duration := int(math.Ceil(float64(drivingDuration)/60)) - startingPriceDuration; duration > 0 {
+		if duration := util.SecondsToMinutes(drivingDuration) - startingPriceDuration; duration > 0 {
 			if durationAmount := util.DecimalMul(ruleItem.DurationPrice, float64(duration)); durationAmount > 0 {
 				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
 					FeeCode:     constant.FeeCodeDurationFee,
@@ -162,7 +162,7 @@ func (o *Order) BillingCalculate(ctx context.Context, in *dto.OrderBillingCalcul
 			waitingDuration = max(int(in.Now.Sub(orderInfoOut.WaitingAt).Seconds()), 0)
 		}
 
-		if duration := int(math.Ceil(float64(waitingDuration)/60)) - ruleItem.FreeWaitingDuration; duration > 0 {
+		if duration := util.SecondsToMinutes(waitingDuration) - ruleItem.FreeWaitingDuration; duration > 0 {
 			if waitingAmount := util.DecimalMul(ruleItem.WaitingPrice, float64(duration)); waitingAmount > 0 {
 				feeDetails = append(feeDetails, &dto.OrderBillingFeeItem{
 					FeeCode:     constant.FeeCodeWaitingFee,

@@ -82,6 +82,8 @@ func (o *Order) ListByUser(ctx context.Context, in *dto.OrderListByUserIn) (out 
 	entities, totalCount, err := model.FindList[po.Order](ctx, dao.Order, model.WithFields(
 		dao.Order.OrderId, dao.Order.OriginAddress, dao.Order.DestinationAddress, dao.Order.TotalAmount, dao.Order.Status, dao.Order.CreatedAt,
 	), model.WithCondition(condition), model.WithConditionOr(conditionOr), model.WithOrder(
+		dao.Order.CreatedAt, model.Desc,
+	), model.WithOrder(
 		dao.Order.Id, model.Desc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {

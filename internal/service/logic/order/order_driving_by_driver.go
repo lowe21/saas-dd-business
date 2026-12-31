@@ -210,15 +210,14 @@ func (o *Order) DrivingByDriver(ctx context.Context, in *dto.OrderDrivingByDrive
 		}
 
 		for _, fileID := range []string{in.FrontPhoto, in.BackPhoto, in.LeftPhoto, in.RightPhoto, in.PlatePhoto, in.VinPhoto, in.DashboardPhoto, in.InteriorPhoto, in.TrunkPhoto} {
-			if fileID == "" {
-				continue
-			}
-			if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
-				IsUsed: true,
-			}, model.WithUK(gdb.Map{
-				dao.File.FileId: fileID,
-			})); err != nil {
-				return
+			if fileID != "" {
+				if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
+					IsUsed: true,
+				}, model.WithUK(gdb.Map{
+					dao.File.FileId: fileID,
+				})); err != nil {
+					return
+				}
 			}
 		}
 		return

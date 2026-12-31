@@ -2,7 +2,6 @@ package order
 
 import (
 	"context"
-	"math"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
@@ -17,6 +16,7 @@ import (
 	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service"
 	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
 )
 
 // ArrivedDestinationByDriver 到达目的地
@@ -191,9 +191,9 @@ func (o *Order) ArrivedDestinationByDriver(ctx context.Context, in *dto.OrderArr
 		return
 	}
 
-	drivingMileage := math.Ceil(orderBillingCalculateOut.DrivingMileage/100) / 10
-	drivingDuration := int(math.Ceil(float64(orderBillingCalculateOut.DrivingDuration) / 60))
-	waitingDuration := int(math.Ceil(float64(orderBillingCalculateOut.WaitingDuration) / 60))
+	drivingMileage := util.MetersToKilometers(orderBillingCalculateOut.DrivingMileage)
+	drivingDuration := util.SecondsToMinutes(orderBillingCalculateOut.DrivingDuration)
+	waitingDuration := util.SecondsToMinutes(orderBillingCalculateOut.WaitingDuration)
 	totalAmount := orderBillingCalculateOut.TotalAmount
 	version := orderBillingCalculateOut.Version + 1
 

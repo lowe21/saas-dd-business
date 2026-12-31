@@ -128,6 +128,8 @@ func (o *Order) ListByDriver(ctx context.Context, in *dto.OrderListByDriverIn) (
 	}
 
 	entities, totalCount, err := model.FindListUnionAll[po.Order](ctx, dao.Order, models, model.WithOrder(
+		dao.Order.CreatedAt, model.Desc,
+	), model.WithOrder(
 		dao.Order.Id, model.Desc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {

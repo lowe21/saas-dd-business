@@ -30,6 +30,8 @@ func (o *Order) LogList(ctx context.Context, in *dto.OrderLogListIn) (out *dto.O
 	), model.WithCondition(gdb.Map{
 		dao.OrderLog.OrderId: in.OrderID,
 	}), model.WithOrder(
+		dao.OrderLog.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.OrderLog.Id, model.Asc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {

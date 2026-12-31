@@ -32,6 +32,8 @@ func (o *Order) RecordingListByAdmin(ctx context.Context, in *dto.OrderRecording
 		dao.OrderRecording.OrderId:      in.OrderID,
 		dao.OrderRecording.UploaderType: in.UploaderType,
 	}), model.WithOrder(
+		dao.OrderRecording.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.OrderRecording.Id, model.Asc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {
