@@ -207,6 +207,19 @@ type (
 )
 
 type (
+	DriverAvailableInfoIn struct {
+		DriverID string // 司机编号
+		RegionID string // 区域编号
+	}
+	DriverAvailableInfoOut struct {
+		Name    string  // 名称
+		Rate    float64 // 评分
+		Status  bool    // 状态；true=可接单，false=不可接单
+		Version int     // 版本
+	}
+)
+
+type (
 	DriverAvailableListIn struct {
 		RegionID  string  // 区域编号
 		Longitude float64 // 经度

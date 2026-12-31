@@ -60,7 +60,7 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 			return
 		}
 
-		isInvalid := true
+		isAvailable := false
 		if driverEmploymentSignupInfoOut.Status == constant.DriverEmploymentSignupStatusSigned {
 			driverAccountInfoOut, svcErr := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
 				DriverID: in.DriverID,
@@ -70,11 +70,11 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 				return
 			}
 			if driverAccountInfoOut.Balance >= constant.DriverAccountMinBalance {
-				isInvalid = false
+				isAvailable = true
 			}
 		}
 
-		if isInvalid {
+		if !isAvailable {
 			if err = model.Transaction[po.DriverWork](ctx, dao.DriverWork, func(ctx context.Context, _ gdb.TX) (err error) {
 				if err = model.UpdateOneOrFail[po.DriverWork](ctx, dao.DriverWork, &do.DriverWork{
 					IsListening: false,
@@ -98,7 +98,7 @@ func (d *Driver) LocationReport(ctx context.Context, in *dto.DriverLocationRepor
 					Status:    false,
 				})
 				return
-			}, model.WithTXRetries(1)); err != nil {
+			}); err != nil {
 				if !errcode.Is(err, errcode.ErrOperationFailed) {
 					return
 				}

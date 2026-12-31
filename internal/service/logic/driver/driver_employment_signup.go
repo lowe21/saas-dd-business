@@ -66,7 +66,7 @@ func (d *Driver) EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentS
 		return
 	}
 	if driverEmploymentSignupInfoOut.Status == constant.DriverEmploymentSignupStatusSigned && driverEmploymentSignupInfoOut.EmploymentType != driverEmploymentInfoOut.EmploymentType {
-		err = errcode.New(errcode.ErrValidationFailed, "签约未到期，不能更换用工类型")
+		err = errcode.New(errcode.ErrValidationFailed, "签约未到期，不能变更用工类型")
 		return
 	}
 
@@ -136,7 +136,10 @@ func (d *Driver) EmploymentSignup(ctx context.Context, in *dto.DriverEmploymentS
 			Content:      fmt.Sprintf("%s签约%d个月，总费用：%.2f，到期时间：%s", employmentType, in.Months, totalFee, expiredAt.String()),
 		})
 		return
-	}, model.WithTXRetries(1)); err != nil {
+	}); err != nil {
+		if errcode.Is(err, errcode.ErrOperationFailed) {
+			err = errcode.New(err, "用工签约失败")
+		}
 		return
 	}
 

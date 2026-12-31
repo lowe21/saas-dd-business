@@ -2,7 +2,6 @@ package driver
 
 import (
 	"context"
-	"math"
 
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -12,6 +11,7 @@ import (
 	"saas-dd-business/internal/dao"
 	"saas-dd-business/internal/dao/po"
 	"saas-dd-business/internal/service/dto"
+	"saas-dd-business/util"
 )
 
 // StatisticsDailyInfo 司机每日统计信息
@@ -54,7 +54,7 @@ func (d *Driver) StatisticsDailyInfo(ctx context.Context, in *dto.DriverStatisti
 		Date:           entity.Date.Format("Y-m-d"),
 		OrderCount:     entity.OrderCount,
 		IncomeAmount:   entity.IncomeAmount,
-		OnlineDuration: math.Round(float64(entity.OnlineDuration)/360) / 10,
+		OnlineDuration: util.SecondsToHours(entity.OnlineDuration),
 		Version:        entity.Version,
 	}, nil
 }

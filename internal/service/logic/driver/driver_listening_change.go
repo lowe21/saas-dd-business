@@ -177,7 +177,7 @@ func (d *Driver) ListeningChange(ctx context.Context, in *dto.DriverListeningCha
 			Status:    in.Status,
 		})
 		return
-	}, model.WithTXRetries(1)); err != nil {
+	}); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "听单状态变更失败")
 		}

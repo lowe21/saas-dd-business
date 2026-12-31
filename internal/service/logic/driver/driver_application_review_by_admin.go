@@ -62,17 +62,14 @@ func (d *Driver) ApplicationReviewByAdmin(ctx context.Context, in *dto.DriverApp
 		return
 	}
 
-	now := gtime.Now()
-	rejectReason := ""
-	content := "恭喜，您入驻申请审核已通过"
-	if in.Status == constant.DriverApplicationStatusRejected {
-		rejectReason = in.RejectReason
-		content = "抱歉，您入驻申请审核已驳回，原因：" + rejectReason
-	}
-
 	if err = model.Transaction[po.DriverApplication](ctx, dao.DriverApplication, func(ctx context.Context, _ gdb.TX) (err error) {
+		now := gtime.Now()
+
 		if in.Status == constant.DriverApplicationStatusApproved {
 			if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
+				Name:    driverApplicationInfoOut.Name,
+				Gender:  driverApplicationInfoOut.Gender,
+				Address: driverApplicationInfoOut.Address,
 				Status:  constant.DriverStatusNormal,
 				Version: model.Increment(dao.Driver.Version, 1),
 			}, model.WithUK(gdb.Map{
@@ -85,6 +82,13 @@ func (d *Driver) ApplicationReviewByAdmin(ctx context.Context, in *dto.DriverApp
 			})); err != nil {
 				return
 			}
+		}
+
+		rejectReason := ""
+		content := "恭喜，您入驻申请审核已通过"
+		if in.Status == constant.DriverApplicationStatusRejected {
+			rejectReason = in.RejectReason
+			content = "抱歉，您入驻申请审核已驳回，原因：" + rejectReason
 		}
 
 		if err = model.UpdateOneOrFail[po.DriverApplication](ctx, dao.DriverApplication, &do.DriverApplication{
@@ -160,7 +164,7 @@ func (d *Driver) ApplicationReviewByAdmin(ctx context.Context, in *dto.DriverApp
 			}))
 		}
 		return
-	}, model.WithTXRetries(1)); err != nil {
+	}); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			driverApplicationInfoOut, err = service.Driver().ApplicationInfo(ctx, &dto.DriverApplicationInfoIn{
 				ApplicationID: in.ApplicationID,

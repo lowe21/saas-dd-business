@@ -216,6 +216,20 @@ type (
 		//   - out.ApplicationID: 申请编号
 		//   - err: 错误
 		ApplicationSubmit(ctx context.Context, in *dto.DriverApplicationSubmitIn) (out *dto.DriverApplicationSubmitOut, err error)
+		// AvailableInfo 可接单司机信息
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
+		//
+		// 返回:
+		//   - out.Name: 名称
+		//   - out.Rate: 评分
+		//   - out.Status: 状态；true=可接单，false=不可接单
+		//   - out.Version: 版本
+		//   - err: 错误
+		AvailableInfo(ctx context.Context, in *dto.DriverAvailableInfoIn) (out *dto.DriverAvailableInfoOut, err error)
 		// AvailableList 可接单司机列表
 		//
 		// 参数:

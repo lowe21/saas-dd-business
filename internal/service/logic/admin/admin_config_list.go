@@ -29,6 +29,8 @@ func (a *Admin) ConfigList(ctx context.Context, in *dto.AdminConfigListIn) (out 
 	), model.WithOrder(
 		dao.Region.Sort, model.Asc,
 	), model.WithOrder(
+		dao.Region.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.Region.Id, model.Asc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {

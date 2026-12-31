@@ -38,7 +38,7 @@ import (
 //   - out.SessionKey: 会话密钥
 //   - err: 错误
 func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (out *dto.DriverWechatLoginOut, err error) {
-	result, err := mini_program.Login(ctx, &mini_program.LoginParam{
+	loginResult, err := mini_program.Login(ctx, &mini_program.LoginParam{
 		Code:          in.Code,
 		EncryptedData: in.EncryptedData,
 		IV:            in.IV,
@@ -46,44 +46,39 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 	if err != nil {
 		return
 	}
-	if result.PhoneNumber == "" {
+	if loginResult.PhoneNumber == "" {
 		err = errcode.New(errcode.ErrValidationFailed, "未获取到手机号码")
 		return
 	}
 
 	driverInfoOut, err := service.Driver().InfoByPhoneNumberOrNil(ctx, &dto.DriverInfoByPhoneNumberIn{
-		PhoneNumber: result.PhoneNumber,
+		PhoneNumber: loginResult.PhoneNumber,
 	})
 	if err != nil {
 		return
 	}
-	if driverInfoOut != nil && driverInfoOut.Status == constant.DriverStatusDisabled {
-		err = errcode.New(errcode.ErrValidationFailed, "账号已禁用")
-		return
-	}
 
-	now := gtime.Now()
-	driverID := util.Unique(now)
-	if driverInfoOut != nil {
-		driverID = driverInfoOut.DriverID
-	}
-	tokenID := uuid.NewV7().String()
-	sessionKey := guid.S()
 	token := ""
 	expires := time.Time{}
+	sessionKey := guid.S()
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
+		now := gtime.Now()
+		driverID := ""
+
 		if driverInfoOut == nil {
+			driverID = util.Unique(now)
+
 			if _, err = model.Insert[po.Driver](ctx, dao.Driver, &do.Driver{
 				DriverId:    driverID,
-				PhoneNumber: result.PhoneNumber,
-				Name:        "代驾司机" + gstr.SubStr(result.PhoneNumber, -4),
+				PhoneNumber: loginResult.PhoneNumber,
+				Name:        "代驾司机" + gstr.SubStr(loginResult.PhoneNumber, -4),
 				Status:      constant.DriverStatusUnjoined,
 				CreatedAt:   now,
 			}, model.WithInvalidateUK(gdb.Map{
 				dao.Driver.DriverId: driverID,
 			}), model.WithInvalidateUK(gdb.Map{
-				dao.Driver.PhoneNumber: result.PhoneNumber,
+				dao.Driver.PhoneNumber: loginResult.PhoneNumber,
 			}), model.WithDuplicate(gdb.Map{
 				dao.Driver.DriverId: gdb.Raw(dao.Driver.DriverId),
 			})); err != nil {
@@ -91,7 +86,7 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 			}
 
 			entity, modErr := model.FindOne[po.Driver](ctx, dao.Driver, model.WithUK(gdb.Map{
-				dao.Driver.PhoneNumber: result.PhoneNumber,
+				dao.Driver.PhoneNumber: loginResult.PhoneNumber,
 			}))
 			if modErr != nil {
 				err = modErr
@@ -99,7 +94,11 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 			}
 
 			driverID = entity.DriverId
+		} else {
+			driverID = driverInfoOut.DriverID
 		}
+
+		tokenID := uuid.NewV7().String()
 
 		token, expires, err = jwt.Generate(&jwt.Payload{
 			IdentityID:   driverID,
@@ -117,9 +116,7 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 		}, model.WithUK(gdb.Map{
 			dao.Driver.DriverId: driverID,
 		}), model.WithInvalidateUK(gdb.Map{
-			dao.Driver.PhoneNumber: result.PhoneNumber,
-		}), model.WithCondition(gdb.Map{
-			model.WhereNotEqual(dao.Driver.Status): constant.DriverStatusDisabled,
+			dao.Driver.PhoneNumber: loginResult.PhoneNumber,
 		})); err != nil {
 			return
 		}
@@ -151,7 +148,7 @@ func (d *Driver) WechatLogin(ctx context.Context, in *dto.DriverWechatLoginIn) (
 
 		_, err = model.Insert[po.DriverWechat](ctx, dao.DriverWechat, &do.DriverWechat{
 			DriverId:  driverID,
-			Openid:    result.OpenID,
+			Openid:    loginResult.OpenID,
 			CreatedAt: now,
 		}, model.WithInvalidateUK(gdb.Map{
 			dao.DriverWechat.DriverId: driverID,

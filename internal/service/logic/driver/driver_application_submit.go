@@ -107,14 +107,6 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 
 	now := gtime.Now()
 	applicationID := util.Unique(now)
-	idCardEndDate := in.IDCardEndDate
-	if in.IDCardIsLongterm {
-		idCardEndDate = gtime.New()
-	}
-	driverLicenseExpiryDate := in.DriverLicenseExpiryDate
-	if in.DriverLicenseIsLongterm {
-		driverLicenseExpiryDate = gtime.New()
-	}
 
 	if err = model.Transaction[po.Driver](ctx, dao.Driver, func(ctx context.Context, _ gdb.TX) (err error) {
 		if err = model.UpdateOneOrFail[po.Driver](ctx, dao.Driver, &do.Driver{
@@ -130,6 +122,15 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 			dao.Driver.Version:       driverInfoOut.Version,
 		})); err != nil {
 			return
+		}
+
+		idCardEndDate := in.IDCardEndDate
+		if in.IDCardIsLongterm {
+			idCardEndDate = gtime.New()
+		}
+		driverLicenseExpiryDate := in.DriverLicenseExpiryDate
+		if in.DriverLicenseIsLongterm {
+			driverLicenseExpiryDate = gtime.New()
 		}
 
 		if _, err = model.Insert[po.DriverApplication](ctx, dao.DriverApplication, &do.DriverApplication{
@@ -176,19 +177,18 @@ func (d *Driver) ApplicationSubmit(ctx context.Context, in *dto.DriverApplicatio
 		}
 
 		for _, fileID := range []string{in.IDCardPortrait, in.IDCardNational, in.IDCardHandheld, in.DriverLicenseOriginal, in.DriverLicenseCopy, in.NoCriminalLetter} {
-			if fileID == "" {
-				continue
-			}
-			if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
-				IsUsed: true,
-			}, model.WithUK(gdb.Map{
-				dao.File.FileId: fileID,
-			})); err != nil {
-				return
+			if fileID != "" {
+				if _, err = model.UpdateOne[po.File](ctx, dao.File, &do.File{
+					IsUsed: true,
+				}, model.WithUK(gdb.Map{
+					dao.File.FileId: fileID,
+				})); err != nil {
+					return
+				}
 			}
 		}
 		return
-	}, model.WithTXRetries(1)); err != nil {
+	}); err != nil {
 		if errcode.Is(err, errcode.ErrOperationFailed) {
 			err = errcode.New(err, "提交入驻申请失败")
 		}

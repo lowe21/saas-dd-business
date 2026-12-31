@@ -3,8 +3,6 @@ package driver
 import (
 	"context"
 
-	"golang.org/x/sync/errgroup"
-
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/os/gtime"
 
@@ -46,13 +44,16 @@ func (d *Driver) ApplicationListByAdmin(ctx context.Context, in *dto.DriverAppli
 
 	conditionOr := gdb.Map{}
 	if in.Keyword != "" {
-		conditionOr[model.WhereLike(dao.DriverApplication.ApplicationId)] = "%" + in.Keyword + "%"
-		conditionOr[model.WhereLike(dao.DriverApplication.Name)] = "%" + in.Keyword + "%"
+		keyword := "%" + in.Keyword + "%"
+		conditionOr[model.WhereLike(dao.DriverApplication.ApplicationId)] = keyword
+		conditionOr[model.WhereLike(dao.DriverApplication.Name)] = keyword
 	}
 
 	entities, totalCount, err := model.FindList[po.DriverApplication](ctx, dao.DriverApplication, model.WithFields(
 		dao.DriverApplication.ApplicationId, dao.DriverApplication.RegionId, dao.DriverApplication.Name, dao.DriverApplication.Gender, dao.DriverApplication.Status, dao.DriverApplication.RejectReason, dao.DriverApplication.CreatedAt,
 	), model.WithCondition(condition), model.WithConditionOr(conditionOr), model.WithOrder(
+		dao.DriverApplication.CreatedAt, model.Desc,
+	), model.WithOrder(
 		dao.DriverApplication.Id, model.Desc,
 	), model.WithPage(in.PageNo), model.WithLimit(in.PageSize))
 	if err != nil {
@@ -60,33 +61,29 @@ func (d *Driver) ApplicationListByAdmin(ctx context.Context, in *dto.DriverAppli
 	}
 
 	list := make([]*dto.DriverApplicationItemByAdmin, len(entities))
-	eg := &errgroup.Group{}
-	eg.SetLimit(10)
 	for i, entity := range entities {
+		regionInfoOut, svcErr := service.Region().InfoOrNil(ctx, &dto.RegionInfoIn{
+			RegionID: entity.RegionId,
+		})
+		if svcErr != nil {
+			err = svcErr
+			return
+		}
+
+		regionName := ""
+		if regionInfoOut != nil {
+			regionName = regionInfoOut.RegionName
+		}
+
 		list[i] = &dto.DriverApplicationItemByAdmin{
 			ApplicationID: entity.ApplicationId,
+			RegionName:    regionName,
 			Name:          entity.Name,
 			Gender:        entity.Gender,
 			Status:        entity.Status,
 			RejectReason:  entity.RejectReason,
 			CreatedAt:     entity.CreatedAt,
 		}
-
-		eg.Go(func() (err error) {
-			regionInfoOut, err := service.Region().InfoOrNil(ctx, &dto.RegionInfoIn{
-				RegionID: entity.RegionId,
-			})
-			if err != nil {
-				return
-			}
-			if regionInfoOut != nil {
-				list[i].RegionName = regionInfoOut.RegionName
-			}
-			return
-		})
-	}
-	if err = eg.Wait(); err != nil {
-		return
 	}
 
 	return &dto.DriverApplicationListByAdminOut{

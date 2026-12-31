@@ -54,7 +54,6 @@ func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploym
 	monthlyFee := entity.MonthlyFee
 	commissionRatio := entity.CommissionRatio
 	commissionFee := entity.CommissionFee
-
 	if entity.EmploymentId != "" {
 		driverEmploymentInfoOut, svcErr := service.Driver().EmploymentInfoOrNil(ctx, &dto.DriverEmploymentInfoIn{
 			EmploymentID: entity.EmploymentId,
@@ -70,7 +69,6 @@ func (d *Driver) EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploym
 			commissionFee = driverEmploymentInfoOut.CommissionFee
 		}
 	}
-
 	status := constant.DriverEmploymentSignupStatusSigned
 	if !entity.ExpiredAt.After(gtime.Now()) {
 		status = constant.DriverEmploymentSignupStatusExpired

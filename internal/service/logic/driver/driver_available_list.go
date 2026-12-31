@@ -40,57 +40,25 @@ func (d *Driver) AvailableList(ctx context.Context, in *dto.DriverAvailableListI
 	eg.SetLimit(10)
 	for _, item := range geoSearchIdleDriverOut.List {
 		eg.Go(func() (err error) {
-			driverInfoOut, err := service.Driver().InfoOrNil(ctx, &dto.DriverInfoIn{
-				DriverID: item.DriverID,
-			})
-			if err != nil || driverInfoOut == nil {
-				return
-			}
-			if driverInfoOut.Status != constant.DriverStatusNormal {
-				return
-			}
-
-			driverWorkInfoOut, err := service.Driver().WorkInfo(ctx, &dto.DriverWorkInfoIn{
-				DriverID: item.DriverID,
-			})
-			if err != nil {
-				return
-			}
-			if driverWorkInfoOut.RegionID != in.RegionID || !driverWorkInfoOut.IsListening || driverWorkInfoOut.Status != constant.DriverWorkStatusIdle {
-				return
-			}
-
-			driverEmploymentSignupInfoOut, err := service.Driver().EmploymentSignupInfo(ctx, &dto.DriverEmploymentSignupInfoIn{
+			driverAvailableInfoOut, err := service.Driver().AvailableInfo(ctx, &dto.DriverAvailableInfoIn{
 				DriverID: item.DriverID,
 				RegionID: in.RegionID,
 			})
 			if err != nil {
 				return
 			}
-			if driverEmploymentSignupInfoOut.Status != constant.DriverEmploymentSignupStatusSigned {
-				return
-			}
+			if driverAvailableInfoOut.Status {
+				mutex.Lock()
+				defer mutex.Unlock()
 
-			driverAccountInfoOut, err := service.Driver().AccountInfo(ctx, &dto.DriverAccountInfoIn{
-				DriverID: item.DriverID,
-			})
-			if err != nil {
-				return
+				list = append(list, &dto.DriverAvailableItem{
+					DriverID: item.DriverID,
+					Name:     driverAvailableInfoOut.Name,
+					Rate:     driverAvailableInfoOut.Rate,
+					Distance: item.Distance,
+					Version:  driverAvailableInfoOut.Version,
+				})
 			}
-			if driverAccountInfoOut.Balance < constant.DriverAccountMinBalance {
-				return
-			}
-
-			mutex.Lock()
-			defer mutex.Unlock()
-
-			list = append(list, &dto.DriverAvailableItem{
-				DriverID: item.DriverID,
-				Name:     driverInfoOut.Name,
-				Rate:     driverInfoOut.Rate,
-				Distance: item.Distance,
-				Version:  driverWorkInfoOut.Version,
-			})
 			return
 		})
 	}

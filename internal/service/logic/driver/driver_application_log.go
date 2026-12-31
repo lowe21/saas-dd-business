@@ -27,6 +27,8 @@ func (d *Driver) ApplicationLog(ctx context.Context, in *dto.DriverApplicationLo
 	), model.WithCondition(gdb.Map{
 		dao.DriverApplicationLog.ApplicationId: in.ApplicationID,
 	}), model.WithOrder(
+		dao.DriverApplicationLog.CreatedAt, model.Asc,
+	), model.WithOrder(
 		dao.DriverApplicationLog.Id, model.Asc,
 	))
 	if err != nil {
