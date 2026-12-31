@@ -21,6 +21,7 @@ type IAdminV1 interface {
 	DriverApplicationList(ctx context.Context, req *v1.DriverApplicationListReq) (res *v1.DriverApplicationListRes, err error)
 	DriverApplicationLogList(ctx context.Context, req *v1.DriverApplicationLogListReq) (res *v1.DriverApplicationLogListRes, err error)
 	DriverApplicationReview(ctx context.Context, req *v1.DriverApplicationReviewReq) (res *v1.DriverApplicationReviewRes, err error)
+	DriverDocumentInfo(ctx context.Context, req *v1.DriverDocumentInfoReq) (res *v1.DriverDocumentInfoRes, err error)
 	DriverList(ctx context.Context, req *v1.DriverListReq) (res *v1.DriverListRes, err error)
 	FileURL(ctx context.Context, req *v1.FileURLReq) (res *v1.FileURLRes, err error)
 	OrderBillingInfo(ctx context.Context, req *v1.OrderBillingInfoReq) (res *v1.OrderBillingInfoRes, err error)

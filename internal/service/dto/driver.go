@@ -273,6 +273,51 @@ type (
 )
 
 type (
+	DriverDocumentInfoIn struct {
+		DriverID string // 司机编号
+	}
+	DriverDocumentInfoOut struct {
+		IDCardNumber            string      // 身份证号码
+		IDCardStartDate         *gtime.Time // 身份证有效期起始日期
+		IDCardEndDate           *gtime.Time // 身份证有效期结束日期
+		IDCardIsLongterm        bool        // 身份证是否长期
+		IDCardPortrait          string      // 身份证人像面照片
+		IDCardNational          string      // 身份证国徽面照片
+		IDCardHandheld          string      // 身份证手持照片
+		DriverLicenseType       string      // 驾驶证类型
+		DriverLicenseIssueDate  *gtime.Time // 驾驶证领取日期
+		DriverLicenseExpiryDate *gtime.Time // 驾驶证到期日期
+		DriverLicenseIsLongterm bool        // 驾驶证是否长期
+		DriverLicenseOriginal   string      // 驾驶证正本照片
+		DriverLicenseCopy       string      // 驾驶证副本照片
+		NoCriminalLetter        string      // 无犯罪记录证明照片
+		Version                 int         // 版本
+	}
+)
+
+type (
+	DriverDocumentInfoByAdminIn struct {
+		DriverID string // 司机编号
+	}
+	DriverDocumentInfoByAdminOut struct {
+		IDCardNumber            string      // 身份证号码
+		IDCardStartDate         *gtime.Time // 身份证有效期起始日期
+		IDCardEndDate           *gtime.Time // 身份证有效期结束日期
+		IDCardIsLongterm        bool        // 身份证是否长期
+		IDCardPortrait          string      // 身份证人像面照片
+		IDCardNational          string      // 身份证国徽面照片
+		IDCardHandheld          string      // 身份证手持照片
+		DriverLicenseType       string      // 驾驶证类型
+		DriverLicenseIssueDate  *gtime.Time // 驾驶证领取日期
+		DriverLicenseExpiryDate *gtime.Time // 驾驶证到期日期
+		DriverLicenseIsLongterm bool        // 驾驶证是否长期
+		DriverLicenseOriginal   string      // 驾驶证正本照片
+		DriverLicenseCopy       string      // 驾驶证副本照片
+		NoCriminalLetter        string      // 无犯罪记录证明照片
+	}
+)
+
+type (
 	DriverEmploymentInfoIn struct {
 		EmploymentID string // 用工编号
 	}
