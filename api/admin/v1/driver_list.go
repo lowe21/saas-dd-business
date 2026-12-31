@@ -26,6 +26,7 @@ type (
 	}
 	DriverItem struct {
 		DriverID               string  `json:"driverID"               description:"司机编号"`
+		RegionID               string  `json:"regionID"               description:"区域编号"`
 		RegionName             string  `json:"regionName"             description:"区域名称"`
 		PhoneNumber            string  `json:"phoneNumber"            description:"手机号码"`
 		Name                   string  `json:"name"                   description:"名称"`

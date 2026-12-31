@@ -30,6 +30,7 @@ func (c *ControllerV1) DriverList(ctx context.Context, req *v1.DriverListReq) (r
 	for i, item := range out.List {
 		list[i] = &v1.DriverItem{
 			DriverID:               item.DriverID,
+			RegionID:               item.RegionID,
 			RegionName:             item.RegionName,
 			PhoneNumber:            item.PhoneNumber,
 			Name:                   item.Name,
