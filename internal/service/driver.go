@@ -41,6 +41,19 @@ type (
 		//   - out.TotalIncomeAmount: 总收入金额；单位：元
 		//   - err: 错误
 		AccountInfoByAdmin(ctx context.Context, in *dto.DriverAccountInfoByAdminIn) (out *dto.DriverAccountInfoByAdminOut, err error)
+		// AccountLogList 司机账户日志列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		AccountLogList(ctx context.Context, in *dto.DriverAccountLogListIn) (out *dto.DriverAccountLogListOut, err error)
 		// ApplicationDetails 司机入驻申请详情
 		//
 		// 参数:
@@ -177,7 +190,7 @@ type (
 		//   - out.TotalCount: 总数
 		//   - err: 错误
 		ApplicationListByAdmin(ctx context.Context, in *dto.DriverApplicationListByAdminIn) (out *dto.DriverApplicationListByAdminOut, err error)
-		// ApplicationLog 司机入驻申请日志
+		// ApplicationLogList 司机入驻申请日志列表
 		//
 		// 参数:
 		//   - ctx: 上下文
@@ -186,7 +199,7 @@ type (
 		// 返回:
 		//   - out.List: 列表
 		//   - err: 错误
-		ApplicationLog(ctx context.Context, in *dto.DriverApplicationLogIn) (out *dto.DriverApplicationLogOut, err error)
+		ApplicationLogList(ctx context.Context, in *dto.DriverApplicationLogListIn) (out *dto.DriverApplicationLogListOut, err error)
 		// ApplicationReviewByAdmin 司机入驻申请审核
 		//
 		// 参数:
@@ -328,6 +341,20 @@ type (
 		//   - out.Version: 版本
 		//   - err: 错误
 		EmploymentSignupInfo(ctx context.Context, in *dto.DriverEmploymentSignupInfoIn) (out *dto.DriverEmploymentSignupInfoOut, err error)
+		// EmploymentSignupLogList 司机用工签约日志列表
+		//
+		// 参数:
+		//   - ctx: 上下文
+		//   - in.DriverID: 司机编号
+		//   - in.RegionID: 区域编号
+		//   - in.PageNo: 页码
+		//   - in.PageSize: 每页条数
+		//
+		// 返回:
+		//   - out.List: 列表
+		//   - out.TotalCount: 总数
+		//   - err: 错误
+		EmploymentSignupLogList(ctx context.Context, in *dto.DriverEmploymentSignupLogListIn) (out *dto.DriverEmploymentSignupLogListOut, err error)
 		// Info 司机信息
 		//
 		// 参数:

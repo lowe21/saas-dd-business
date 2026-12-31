@@ -25,7 +25,8 @@ type DriverAccountLogColumns struct {
 	DriverId     string // 司机编号
 	OperatorId   string // 操作人编号
 	OperatorType string // 操作人类型；DRIVER=司机，ADMIN=管理员，SYSTEM=系统
-	Type         string // 类型；ORDER_COMMISSION=订单抽成
+	OperatorName string // 操作人名称
+	Type         string // 类型；BALANCE_RECHARGE=余额充值，ORDER_COMMISSION=订单抽成
 	Amount       string // 金额；单位：元
 	Describe     string // 描述
 	RelatedId    string // 关联编号
@@ -40,6 +41,7 @@ var driverAccountLogColumns = DriverAccountLogColumns{
 	DriverId:     "driver_id",
 	OperatorId:   "operator_id",
 	OperatorType: "operator_type",
+	OperatorName: "operator_name",
 	Type:         "type",
 	Amount:       "amount",
 	Describe:     "describe",

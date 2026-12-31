@@ -12,7 +12,7 @@ import (
 	"saas-dd-business/internal/service/dto"
 )
 
-// ApplicationLog 司机入驻申请日志
+// ApplicationLogList 司机入驻申请日志列表
 //
 // 参数:
 //   - ctx: 上下文
@@ -21,7 +21,7 @@ import (
 // 返回:
 //   - out.List: 列表
 //   - err: 错误
-func (d *Driver) ApplicationLog(ctx context.Context, in *dto.DriverApplicationLogIn) (out *dto.DriverApplicationLogOut, err error) {
+func (d *Driver) ApplicationLogList(ctx context.Context, in *dto.DriverApplicationLogListIn) (out *dto.DriverApplicationLogListOut, err error) {
 	entities, err := model.FindAll[po.DriverApplicationLog](ctx, dao.DriverApplicationLog, model.WithFields(
 		dao.DriverApplicationLog.OperatorId, dao.DriverApplicationLog.OperatorType, dao.DriverApplicationLog.OperatorName, dao.DriverApplicationLog.Title, dao.DriverApplicationLog.Content, dao.DriverApplicationLog.CreatedAt,
 	), model.WithCondition(gdb.Map{
@@ -47,7 +47,7 @@ func (d *Driver) ApplicationLog(ctx context.Context, in *dto.DriverApplicationLo
 		}
 	}
 
-	return &dto.DriverApplicationLogOut{
+	return &dto.DriverApplicationLogListOut{
 		List: list,
 	}, nil
 }

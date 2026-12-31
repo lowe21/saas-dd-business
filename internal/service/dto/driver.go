@@ -34,6 +34,28 @@ type (
 )
 
 type (
+	DriverAccountLogListIn struct {
+		DriverID string // 司机编号
+		PageNo   int    // 页码
+		PageSize int    // 每页条数
+	}
+	DriverAccountLogListOut struct {
+		List       []*DriverAccountLogItem // 列表
+		TotalCount int                     // 总数
+	}
+	DriverAccountLogItem struct {
+		OperatorID   string      // 操作人编号
+		OperatorType string      // 操作人类型；DRIVER=司机，ADMIN=管理员，SYSTEM=系统
+		OperatorName string      // 操作人名称
+		Type         string      // 类型；BALANCE_RECHARGE=余额充值，ORDER_COMMISSION=订单抽成
+		Amount       float64     // 金额；单位：元
+		Describe     string      // 描述
+		RelatedID    string      // 关联编号
+		CreatedAt    *gtime.Time // 创建时间
+	}
+)
+
+type (
 	DriverApplicationDetailsIn struct {
 		DriverID string // 司机编号
 	}
@@ -164,10 +186,10 @@ type (
 )
 
 type (
-	DriverApplicationLogIn struct {
+	DriverApplicationLogListIn struct {
 		ApplicationID string // 申请编号
 	}
-	DriverApplicationLogOut struct {
+	DriverApplicationLogListOut struct {
 		List []*DriverApplicationLogItem // 列表
 	}
 	DriverApplicationLogItem struct {
@@ -309,6 +331,25 @@ type (
 		ExpiredAt       *gtime.Time // 到期时间
 		Status          string      // 状态；SIGNED=已签约，UNSIGNED=未签约，EXPIRED=已过期
 		Version         int         // 版本
+	}
+)
+
+type (
+	DriverEmploymentSignupLogListIn struct {
+		DriverID string // 司机编号
+		RegionID string // 区域编号
+		PageNo   int    // 页码
+		PageSize int    // 每页条数
+	}
+	DriverEmploymentSignupLogListOut struct {
+		List       []*DriverEmploymentSignupLogItem // 列表
+		TotalCount int                              // 总数
+	}
+	DriverEmploymentSignupLogItem struct {
+		OperatorID   string      // 操作人编号
+		OperatorType string      // 操作人类型；DRIVER=司机，ADMIN=管理员
+		Content      string      // 内容
+		CreatedAt    *gtime.Time // 创建时间
 	}
 )
 

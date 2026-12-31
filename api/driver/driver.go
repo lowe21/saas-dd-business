@@ -12,12 +12,14 @@ import (
 
 type IDriverV1 interface {
 	AccountInfo(ctx context.Context, req *v1.AccountInfoReq) (res *v1.AccountInfoRes, err error)
+	AccountLogList(ctx context.Context, req *v1.AccountLogListReq) (res *v1.AccountLogListRes, err error)
 	ApplicationDetails(ctx context.Context, req *v1.ApplicationDetailsReq) (res *v1.ApplicationDetailsRes, err error)
 	ApplicationSubmit(ctx context.Context, req *v1.ApplicationSubmitReq) (res *v1.ApplicationSubmitRes, err error)
 	BasicInfo(ctx context.Context, req *v1.BasicInfoReq) (res *v1.BasicInfoRes, err error)
 	EmploymentList(ctx context.Context, req *v1.EmploymentListReq) (res *v1.EmploymentListRes, err error)
 	EmploymentSignup(ctx context.Context, req *v1.EmploymentSignupReq) (res *v1.EmploymentSignupRes, err error)
 	EmploymentSignupInfo(ctx context.Context, req *v1.EmploymentSignupInfoReq) (res *v1.EmploymentSignupInfoRes, err error)
+	EmploymentSignupLogList(ctx context.Context, req *v1.EmploymentSignupLogListReq) (res *v1.EmploymentSignupLogListRes, err error)
 	FileUpload(ctx context.Context, req *v1.FileUploadReq) (res *v1.FileUploadRes, err error)
 	FileURL(ctx context.Context, req *v1.FileURLReq) (res *v1.FileURLRes, err error)
 	ListeningChange(ctx context.Context, req *v1.ListeningChangeReq) (res *v1.ListeningChangeRes, err error)

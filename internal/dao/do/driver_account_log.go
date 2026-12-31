@@ -16,7 +16,8 @@ type DriverAccountLog struct {
 	DriverId     any         // 司机编号
 	OperatorId   any         // 操作人编号
 	OperatorType any         // 操作人类型；DRIVER=司机，ADMIN=管理员，SYSTEM=系统
-	Type         any         // 类型；ORDER_COMMISSION=订单抽成
+	OperatorName any         // 操作人名称
+	Type         any         // 类型；BALANCE_RECHARGE=余额充值，ORDER_COMMISSION=订单抽成
 	Amount       any         // 金额；单位：元
 	Describe     any         // 描述
 	RelatedId    any         // 关联编号

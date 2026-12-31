@@ -38,7 +38,7 @@ func (d *Driver) ApplicationDetails(ctx context.Context, in *dto.DriverApplicati
 		return
 	}
 
-	driverApplicationLogOut, err := service.Driver().ApplicationLog(ctx, &dto.DriverApplicationLogIn{
+	driverApplicationLogListOut, err := service.Driver().ApplicationLogList(ctx, &dto.DriverApplicationLogListIn{
 		ApplicationID: driverInfoOut.ApplicationID,
 	})
 	if err != nil {
@@ -72,6 +72,6 @@ func (d *Driver) ApplicationDetails(ctx context.Context, in *dto.DriverApplicati
 			RejectReason:             driverApplicationInfoOut.RejectReason,
 			CreatedAt:                driverApplicationInfoOut.CreatedAt,
 		},
-		LogList: driverApplicationLogOut.List,
+		LogList: driverApplicationLogListOut.List,
 	}, nil
 }

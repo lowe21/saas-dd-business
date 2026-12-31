@@ -104,6 +104,12 @@ const (
 	UserSettingItemTravelSharing   = "TRAVEL_SHARING"   // 行程共享
 )
 
+// 用户账户日志类型
+const (
+	UserAccountLogTypeBalanceRecharge = "BALANCE_RECHARGE" // 余额充值
+	UserAccountLogTypeOrderPayment    = "ORDER_PAYMENT"    // 支付订单
+)
+
 // 司机状态
 const (
 	DriverStatusUnjoined = "UNJOINED" // 未入驻
@@ -145,8 +151,8 @@ const (
 
 // 司机账户日志类型
 const (
-	DriverAccountLogTypeOrderCommission = "ORDER_COMMISSION" // 订单抽成
 	DriverAccountLogTypeBalanceRecharge = "BALANCE_RECHARGE" // 余额充值
+	DriverAccountLogTypeOrderCommission = "ORDER_COMMISSION" // 订单抽成
 )
 
 // 订单类型
